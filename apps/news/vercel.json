@@ -5,6 +5,10 @@
     {
       "path": "/api/cron/news-daily",
       "schedule": "50 0 * * *"
+    },
+    {
+      "path": "/api/cron/news-weekly",
+      "schedule": "30 0 * * 1"
     }
   ],
   "headers": [

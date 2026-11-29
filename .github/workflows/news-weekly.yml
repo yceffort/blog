@@ -1,6 +1,7 @@
 name: news-weekly
 
-# schedule은 첫 수동 실행이 성공한 뒤 따로 넣는다. 올리는 순간 크론이 켜지는 것을 피한다.
+# 매주 실행은 news 앱의 Vercel Cron(apps/news/vercel.json)이 이 workflow_dispatch로 시작한다.
+# GitHub 예약 실행은 부하가 몰리면 늦거나 빠져서 쓰지 않는다.
 on:
   workflow_dispatch:
 
