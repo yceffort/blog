@@ -40,7 +40,10 @@ jobs:
           TO_DAY: ${{ inputs.to }}
           FEATURED: ${{ inputs.featured }}
           SEGMENT: ${{ inputs.segment }}
+          # 저장소 변수 NEWSLETTER_DRY_RUN이 true면 보내지 않고 Resend에 초안만 만든다. 크론은 입력을 넘기지 못하므로 크론 경로를 시험할 때 이것을 켠다
+          DRY_RUN: ${{ vars.NEWSLETTER_DRY_RUN }}
         run: |
           npm install --no-save --prefix apps/blog/scripts/newsletter front-matter@4 reading-time@1
           node apps/blog/scripts/newsletter/send.mjs \
-            --from "$FROM_DAY" --to "$TO_DAY" --featured "$FEATURED" --segment "$SEGMENT"
+            --from "$FROM_DAY" --to "$TO_DAY" --featured "$FEATURED" --segment "$SEGMENT" \
+            $([ "$DRY_RUN" = true ] && echo --draft)
