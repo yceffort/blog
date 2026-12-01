@@ -1,0 +1,44 @@
+.bar {
+  overflow-x: auto;
+  position: relative;
+  height: 48px;
+  background-color: #f2f3f5;
+  scrollbar-width: none;
+}
+.bar::-webkit-scrollbar {
+  display: none;
+}
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  height: 100%;
+  padding: 0 24px;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.label {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #8b8f96;
+}
+[aria-selected='true'] .label {
+  color: #111;
+}
+.indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background-color: #111;
+  transform: translateX(0) scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 200ms ease-out;
+}

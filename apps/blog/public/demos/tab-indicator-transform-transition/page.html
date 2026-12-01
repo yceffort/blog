@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>tab indicator</title>
+  <style>
+    body {
+      margin: 0;
+      font:
+        14px -apple-system,
+        system-ui,
+        sans-serif;
+      background: #fff;
+      color: #111;
+    }
+    #root {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    .sticky {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .title {
+      font-weight: 600;
+    }
+    .meta {
+      color: #888;
+      font-size: 12px;
+    }
+  </style>
+
+  <div id="root"></div>
+
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script>
+    const P = new URLSearchParams(location.search);
+    // v: variants/ 아래의 디렉터리 이름
+    const VARIANT = P.get('v') || 'left-width';
+    document.write(
+      `<link rel="stylesheet" href="variants/${VARIANT}/TabBar.css" /><script src="variants/${VARIANT}/TabBar.js"><\/script>`,
+    );
+  </script>
+  <script>
+    const ROWS = P.has('rows') ? +P.get('rows') : 200;
+    // 줄 하나를 그리는 데 드는 시간(ms)
+    const ROW_COST = P.has('rowCost') ? +P.get('rowCost') : 1.5;
+    // 탭을 누른 뒤 목록 데이터가 도착하기까지의 시간(ms). sync 면 클릭을 처리하는 작업 안에서 바로 그린다
+    const DATA_DELAY = P.get('dataDelay') === 'sync' ? 'sync' : P.has('dataDelay') ? +P.get('dataDelay') : 30;
+
+    const { createElement: h, useState, memo } = React;
+
+    // lang=en 이면 탭과 목록의 글자를 영어로 쓴다
+    const EN = P.get('lang') === 'en';
+    const TABS = EN
+      ? ['All', 'Frontend', 'Backend', 'Design', 'Data', 'Infra', 'Security', 'Mobile', 'Open source news', 'Jobs', 'Retro', 'Misc']
+      : ['전체', '프론트엔드', '백엔드', '디자인', '데이터', '인프라', '보안', '모바일', '오픈소스 소식', '채용', '회고', '기타'];
+
+    const spin = ms => {
+      const end = performance.now() + ms;
+      while (performance.now() < end);
+    };
+
+    const Row = memo(function Row({ tab, i }) {
+      spin(ROW_COST);
+      return h(
+        'div',
+        { className: 'row' },
+        h('div', null, h('div', { className: 'title' }, `${TABS[tab]} ${EN ? 'post' : '글'} ${i + 1}`), h('div', { className: 'meta' }, `${(i * 7 + tab) % 28 + 1}${EN ? 'd ago' : '일 전'}`)),
+        h('div', { className: 'meta' }, EN ? `${1000 + i * 113 + tab * 7} views` : `조회 ${1000 + i * 113 + tab * 7}`),
+      );
+    });
+
+    const List = memo(function List({ tab }) {
+      return h(
+        'div',
+        null,
+        Array.from({ length: ROWS }, (_, i) => h(Row, { key: i, tab, i })),
+      );
+    });
+
+    function App() {
+      const [active, setActive] = useState(0);
+      const [listTab, setListTab] = useState(0);
+
+      const onSelect = index => {
+        setActive(index);
+        // 목록 데이터는 늦게 도착하고, 도착하면 목록을 통째로 새로 그린다
+        if (DATA_DELAY === 'sync') {
+          setListTab(index);
+        } else {
+          setTimeout(() => setListTab(index), DATA_DELAY);
+        }
+      };
+
+      return h(
+        React.Fragment,
+        null,
+        h('div', { className: 'sticky' }, h(TabBar, { active, tabs: TABS, onSelect })),
+        h(List, { key: listTab, tab: listTab }),
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+  </script>
+</html>
