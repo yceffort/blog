@@ -7,7 +7,7 @@ tags:
   - career
 published: true
 date: 2026-06-12
-updated: 2026-10-19 13:52:52
+updated: 2026-12-03 11:34:36
 description: 'AI 도구로 다른 직군의 산출물까지 직접 만들 수 있게 되면서 나오는 "직군의 경계가 무너진다"는 말. 이 말에 섞여 있는 "만들 수 있는 능력"과 "결과가 맞는지 아는 능력"을 나눠, 경계가 어떻게 다시 그어지는지 생각해보기'
 series: 'AI 시대의 판단'
 seriesOrder: 2
@@ -63,7 +63,7 @@ art:
 
 찬성 측 첫째 논증("경계는 도구가 만든 칸막이")은 손기술 경계에는 맞지만 판단 경계에는 맞지 않는다. 실제 사용 데이터로도 이 구분이 뒷받침된다. Anthropic이 Claude와의 대화 수백만 건을 익명화해 직업 단위로 분석한 [Economic Index](https://www.anthropic.com/news/the-anthropic-economic-index)에서, AI 사용의 57%는 사람의 작업을 거드는 증강이었고 43%가 통째로 맡기는 자동화였다. 그리고 업무의 75% 이상을 AI에 맡기는 직업은 약 4%에 불과했다. 직군이 통째로 대체된다기보다, 직군 안의 생산 작업부터 잠식되고 판단 작업이 남는 그림에 가깝다.
 
-채용 시장의 반응은 예상과 다르다. 생산이 자동화되면 디자이너 수요가 줄어야 할 것 같은데, Figma가 채용 책임자들을 조사한 [2026년 리포트](https://www.figma.com/reports/design-hiring-study-2026/)에서는 47%가 디자이너 수요가 늘었다고 답했다(늘었거나 유지라는 답은 82%). 리포트가 인용한 디자인 전문 VC Designer Fund의 추정으로는, 포트폴리오 회사들의 디자인 채용 공고가 2025년 한 해 전년 대비 약 60% 늘었다. 디자인 도구를 파는 회사의 조사라는 점은 감안해야 한다. 다만 눈여겨볼 것은 늘어난 수요가 무엇을 찾느냐다. 채용 담당자의 45% 이상이 시각적 완성도보다 협업, 시스템 사고, 제품 전략처럼 판단에 속하는 능력을 찾는다고 답했다. 생산이 싸지니, 시장은 판단에 값을 더 쳐주기 시작했다.
+채용 시장의 반응은 예상과 다르다. 생산이 자동화되면 디자이너 수요가 줄어야 할 것 같은데, Figma가 채용 책임자들을 조사한 [2026년 리포트](https://www.figma.com/blog/why-demand-for-designers-is-on-the-rise/)에서는 47%가 디자이너 수요가 늘었다고 답했다(늘었거나 유지라는 답은 82%). 리포트가 인용한 디자인 전문 VC Designer Fund의 추정으로는, 포트폴리오 회사들의 디자인 채용 공고가 2025년 한 해 전년 대비 약 60% 늘었다. 디자인 도구를 파는 회사의 조사라는 점은 감안해야 한다. 다만 눈여겨볼 것은 늘어난 수요가 무엇을 찾느냐다. 채용 담당자의 58%가 시각적 완성도를 가장 중요한 다섯 가지 역량 중 하나로 꼽았고, 45% 이상은 협업, 시스템 사고, 제품 전략처럼 판단에 속하는 능력도 꼽았다. 생산이 싸지니, 시장은 판단에 값을 더 쳐주기 시작했다.
 
 ### 2. 핸드오프는 비용이자 검증이었다
 
@@ -176,7 +176,7 @@ art:
 - [How Linear builds product](https://www.lennysnewsletter.com/p/how-linear-builds-product) (Linear는 어떻게 제품을 만드는가) - Lenny's Newsletter
 - [Design Engineering at Vercel](https://vercel.com/blog/design-engineering-at-vercel) (Vercel의 디자인 엔지니어링) - Vercel
 - [Are Roles and Responsibilities a Thing of the Past?](https://www.figma.com/blog/2025-shifting-roles-report/) (직무와 역할 구분은 과거의 유물인가?) - Figma (2025)
-- [Why Demand for Designers Is on the Rise](https://www.figma.com/reports/design-hiring-study-2026/) (디자이너 수요가 늘고 있는 이유) - Figma (2026)
+- [Why Demand for Designers Is on the Rise](https://www.figma.com/blog/why-demand-for-designers-is-on-the-rise/) (디자이너 수요가 늘고 있는 이유) - Figma (2026)
 - [Designer and Developer Trends Report](https://www.figma.com/reports/designer-developer-trends/) (디자이너와 개발자 트렌드 리포트) - Figma (2025)
 - [The Anthropic Economic Index](https://www.anthropic.com/news/the-anthropic-economic-index) (앤트로픽 경제 지수) - Anthropic
 - ['Guys, I'm under attack': AI vibe coding in the wild](https://pivot-to-ai.com/2025/03/18/guys-im-under-attack-ai-vibe-coding-in-the-wild/) (실전에서 벌어진 AI 바이브 코딩 사고) - Pivot to AI
