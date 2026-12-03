@@ -39,16 +39,22 @@ node apps/blog/scripts/retag-posts.mjs <파일> --apply
 
 ## 4. 썸네일 (unDraw)
 
+일러스트는 직접 고른다. 스크립트의 자동 선택은 Anthropic API를 호출하므로 쓰지 않는다.
+
+1. 카탈로그(`packages/shared/node_modules/undraw-svg/svgs`)의 파일 이름에서 글의 소재에 맞는 후보를 3\~4개 찾는다. 올해 글에서 이미 쓴 이름은 뺀다(`grep -rh "undraw:" apps/blog/posts/<연도>`).
+2. 후보 SVG를 png로 바꿔 직접 열어 보고 하나를 고른다(`sharp(svg).png().toFile(...)`).
+3. 한국어본과 영문본 frontmatter에 `art:\n  undraw: <이름>`을 넣는다.
+4. 아래 명령으로 webp를 만든다.
+
 ```bash
 node apps/blog/scripts/generate-undraw-thumbnail.mjs <파일>
 ```
 
-frontmatter `art.undraw`를 고르고 `apps/blog/public/thumbnails/{slug}.webp`를 만든다.
+`art.undraw`가 이미 있으면 스크립트는 API를 호출하지 않고 그 그림으로 `apps/blog/public/thumbnails/{year}/{month}/{slug}.webp`만 만든다(출력에 `to pick 0`). `--force`는 적어 둔 이름을 무시하고 API로 다시 고르므로 쓰지 않는다.
 
 - 만든 webp를 png로 바꿔 직접 열어 보고 확인한다(`sharp(webp).png().toFile(...)`).
-- 사람이 들어간 그림도 써도 된다(2026-11-14 확인). 일러스트는 스크립트가 고르는 것이 기본이다.
-- 스크립트가 고르지 못하면 카탈로그(`packages/shared/node_modules/undraw-svg/svgs`)에서 후보를 골라 한국어본과 영문본 frontmatter에 `art:\n  undraw: <이름>`을 넣고 같은 명령을 다시 실행한다.
-- 최근 글들과 같은 이름이 겹치지 않게 한다(`grep -rh "undraw:" apps/blog/posts/<최근 월>`).
+- 사람이 들어간 그림도 써도 된다(2026-11-14 확인).
+- 고른 이름과 나머지 후보는 6번 확인 단계에서 사용자에게 보여 준다.
 
 ## 5. 검증
 
