@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust로 만든 체결 서버</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fbfaf7; --ink:#252338; --ink2:#55526a; --muted:#706d7d; --grid:#e9e6ee; --axis:#cfcbd8; --chip:#f1eff5;
+    --a:#2a6fd6; --a-bg:rgba(42,111,214,.08); --b:#eb6834; --b-bg:rgba(235,104,52,.08); --k:#8a63d2; --k-bg:rgba(138,99,210,.10);
+    --g:#14946a; --g-bg:rgba(20,148,106,.09); --red:#d93a3f; --red-bg:rgba(217,58,63,.10); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#181820; --ink:#f0eef8; --ink2:#c9c5d8; --muted:#a9a4ba; --grid:#2e2c3a; --axis:#474459; --chip:#25242f;
+    --a:#5b9bf5; --a-bg:rgba(91,155,245,.12); --b:#f0814f; --b-bg:rgba(240,129,79,.12); --k:#a98bf0; --k-bg:rgba(169,139,240,.14);
+    --g:#2fc28f; --g-bg:rgba(47,194,143,.13); --red:#ff6b70; --red-bg:rgba(255,107,112,.14); } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { padding: 16px 14px 12px; background: var(--bg); color: var(--ink); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; word-break: keep-all; }
+  .view { display: none; flex-direction: column; max-width: 680px; margin: 0 auto; }
+  .view.on { display: flex; }
+
+  /* 공통 부품 */
+  .mode { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .box { --tc: var(--ink); border: 1.5px solid var(--axis); border-radius: 12px; padding: 10px; background: var(--chip); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .box.a { --tc: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .box.b { --tc: var(--b); border-color: var(--b); background: var(--b-bg); }
+  .box.k { --tc: var(--k); border-color: var(--k); background: var(--k-bg); }
+  .box.g { --tc: var(--g); border-color: var(--g); background: var(--g-bg); }
+  .box.red { --tc: var(--red); border-color: var(--red); background: var(--red-bg); }
+  .box.c { align-items: center; justify-content: center; text-align: center; }
+  .box.tight { padding: 7px 10px; gap: 4px; }
+  .box.inner { background: var(--bg); }
+  .ttl { font-weight: 700; font-size: 13.5px; line-height: 1.35; color: var(--tc); }
+  .sub { font-size: 11.5px; line-height: 1.4; color: var(--ink2); }
+  .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .chip { font-size: 12px; line-height: 1.4; padding: 4px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--axis); min-width: 0; }
+  .chip.c { text-align: center; }
+  .chip.stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; }
+  .chip.stack b { font-size: 12.5px; }
+  .chip.red { border-color: var(--red); color: var(--red); background: var(--red-bg); font-weight: 600; }
+  .chip.off { opacity: .55; border-style: dashed; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; flex: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--ink2); margin-bottom: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 22px; border-top: 2px solid var(--ink2); }
+  .legend i.a { border-color: var(--a); } .legend i.b { border-color: var(--b); }
+  .legend i.dash { border-top-style: dashed; }
+  .legend i.sq { width: 12px; height: 12px; border: 0; border-radius: 3px; }
+
+  /* 세로 화살표 */
+  .arr { --c: var(--axis); --lc: var(--ink2); --w: 2px; position: relative; min-height: 34px; display: flex; align-items: center; justify-content: center;
+    background-image: linear-gradient(var(--c), var(--c)); background-repeat: no-repeat; background-position: center top; background-size: var(--w) calc(100% - 7px); }
+  .arr.dash { --c: var(--muted); background-image: repeating-linear-gradient(to bottom, var(--c) 0 5px, transparent 5px 9px); }
+  .arr::after { content: ""; position: absolute; bottom: 0; left: 50%; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--c); }
+  .arr.a { --c: var(--a); --lc: var(--a); } .arr.b { --c: var(--b); --lc: var(--b); } .arr.k { --c: var(--k); --lc: var(--k); } .arr.g { --c: var(--g); --lc: var(--g); }
+  .arr.red { --c: var(--red); --lc: var(--red); }
+  .arr span { position: relative; background: var(--bg); color: var(--lc); font-size: 12px; font-weight: 600; line-height: 1.35; padding: 2px 6px; text-align: center; max-width: 92%; }
+  .arr.sm { min-height: 22px; }
+  .arr:has(> span) { padding: 4px 0 12px; }
+  .box > .arr span { background: var(--chip); }
+
+  /* 가로 화살표 */
+  .hx { --c: var(--axis); position: relative; height: 12px; align-self: center; min-width: 14px; }
+  .hx::before { content: ""; position: absolute; left: 0; right: 6px; top: 5px; border-top: 2px solid var(--c); }
+  .hx::after { content: ""; position: absolute; right: 0; top: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid var(--c); }
+  .hx.dash { --c: var(--muted); }
+  .hx.dash::before { border-top-style: dashed; }
+  .hx.none::before { border-top-style: dotted; opacity: .6; }
+  .hx.none::after { display: none; }
+  .hx.both::before { left: 6px; }
+  .hx.both > i { position: absolute; left: 0; top: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 8px solid var(--c); }
+  .hx.a { --c: var(--a); } .hx.b { --c: var(--b); } .hx.g { --c: var(--g); } .hx.k { --c: var(--k); } .hx.red { --c: var(--red); }
+  .hx.x > b { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); color: var(--red); font-size: 13px; font-weight: 800; background: var(--bg); line-height: 1; padding: 0 1px; }
+
+  /* 단계 */
+  .stage { display: flex; flex-direction: column; gap: 7px; padding: 11px 0; border-bottom: 1px solid var(--grid); }
+  .stage:first-child { padding-top: 0; }
+  .stage:last-child { border-bottom: 0; padding-bottom: 0; }
+  .st { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+  .cap2 { font-size: 12px; color: var(--ink2); line-height: 1.45; }
+  .cap2 b { color: var(--ink); }
+  .pipe4 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14px, 26px) minmax(0, 1fr) minmax(14px, 26px) minmax(0, 1fr) minmax(14px, 26px) minmax(0, 1fr); align-items: center; gap: 4px; }
+  .pipe3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14px, 26px) minmax(0, 1fr) minmax(14px, 26px) minmax(0, 1fr); align-items: stretch; gap: 4px; }
+  .pipe3 .hx { align-self: center; }
+  .node { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; font-weight: 700; padding: 5px 4px; border-radius: 8px; border: 1.5px solid var(--axis); background: var(--chip); text-align: center; line-height: 1.3; min-width: 0; height: 100%; }
+  .node small { font-size: 10.5px; font-weight: 500; color: var(--ink2); }
+  .node.a { color: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .node.b { color: var(--b); border-color: var(--b); background: var(--b-bg); }
+  .node.g { color: var(--g); border-color: var(--g); background: var(--g-bg); }
+  .node.k { color: var(--k); border-color: var(--k); background: var(--k-bg); }
+  .node.red { color: var(--red); border-color: var(--red); background: var(--red-bg); }
+  .node.off { opacity: .5; border-style: dashed; }
+
+  /* 칸 */
+  .cells { display: flex; gap: 3px; }
+  .cells i { flex: 1; height: 12px; border-radius: 3px; border: 1px solid var(--axis); background: var(--bg); }
+  .cells i.on { background: var(--k); border-color: var(--k); }
+  .box.red .cells i.on { background: var(--red); border-color: var(--red); }
+  .box.b .cells i.on { background: var(--b); border-color: var(--b); }
+
+  /* 링 파일 */
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fields .chip { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; }
+  .fields .chip .mono { color: var(--muted); font-size: 10.5px; }
+  .fields .chip b { font-size: 12px; }
+  .fields .chip .sub { font-size: 11px; }
+  .strip { display: flex; gap: 3px; height: 26px; font-size: 11px; }
+  .strip > * { display: flex; align-items: center; justify-content: center; border-radius: 4px; font-style: normal; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 0; }
+  .strip .r { flex: 60; background: var(--b-bg); border: 1.5px solid var(--b); color: var(--b); }
+  .strip .dots3 { flex: 20; color: var(--muted); font-weight: 800; }
+  .strip .skip { flex: 90; background: repeating-linear-gradient(45deg, var(--grid) 0 4px, var(--chip) 4px 8px); color: var(--ink2); box-shadow: inset 0 0 0 1px var(--axis); }
+  .zoom { display: flex; gap: 3px; height: 40px; }
+  .zoom > * { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 5px; font-style: normal; text-align: center; line-height: 1.25; min-width: 0; overflow: hidden; }
+  .zoom b { font-size: 11.5px; } .zoom small { font-size: 10.5px; color: var(--ink2); }
+  .zoom .len { flex: 14; background: var(--bg); border: 1.5px solid var(--b); }
+  .zoom .body { flex: 46; background: var(--b-bg); border: 1.5px solid var(--b); }
+  .zoom .pad { flex: 12; border: 1.5px dashed var(--axis); }
+  .zoomcap { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  /* tail_intent */
+  .torn { display: grid; grid-template-columns: 66px 1fr; gap: 9px 10px; align-items: center; }
+  .who { font-size: 12px; font-weight: 700; text-align: center; padding: 4px 0; border-radius: 8px; border: 1.5px solid; }
+  .who.b { color: var(--b); border-color: var(--b); background: var(--b-bg); }
+  .who.a { color: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .act { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.4; }
+  .act .lbl { font-size: 11px; color: var(--muted); }
+  .rec { display: flex; gap: 3px; height: 22px; font-size: 11px; }
+  .rec > i { display: flex; align-items: center; justify-content: center; border-radius: 4px; font-style: normal; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .rec .len { flex: 14; } .rec .h1, .rec .h2 { flex: 43; }
+  .new { background: var(--b); color: #fff; }
+  .old { background: repeating-linear-gradient(45deg, var(--grid) 0 4px, var(--chip) 4px 8px); color: var(--muted); box-shadow: inset 0 0 0 1px var(--axis); }
+  .emp { border: 1.5px dashed var(--axis); color: var(--muted); }
+  .warn { color: var(--red); font-size: 12px; font-weight: 600; }
+  .check { border: 1.5px solid var(--red); background: var(--red-bg); color: var(--red); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; line-height: 1.45; }
+  .check .mono { font-weight: 700; }
+  .legend i.sq.new { background: var(--b); }
+  .legend i.sq.old { background: repeating-linear-gradient(45deg, var(--grid) 0 3px, var(--chip) 3px 6px); box-shadow: inset 0 0 0 1px var(--axis); }
+
+  @media (max-width: 480px) {
+    .pipe4 { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr) 12px minmax(0, 1fr) 12px minmax(0, 1fr); gap: 3px; }
+    .pipe4 .node { font-size: 11px; padding: 5px 2px; }
+    .pipe4 .node small { font-size: 10px; }
+    .pipe4 .hx { min-width: 0; }
+    .strip .skip { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="view" id="v-restart">
+  <div class="legend"><span><i class="b"></i><span data-t="lgTrade">체결</span></span><span><i class="a"></i><span data-t="lgFrame">클라이언트로 나가는 프레임</span></span></div>
+  <div class="stage">
+    <div class="st"><b class="no">1</b><span data-t="rs1">평소</span></div>
+    <div class="pipe4">
+      <div class="node b">feed<small data-t="rs1Feed">seq 326까지</small></div><div class="hx b"></div>
+      <div class="node" data-t="ring">링</div><div class="hx b"></div>
+      <div class="node a">gateway</div><div class="hx a"></div>
+      <div class="node g"><span data-t="client">클라이언트</span><small data-t="rs1Cli">순번 86까지</small></div>
+    </div>
+    <div class="cap2" data-t="rs1Cap">feed가 쓴 체결을 gateway가 링에서 읽어 MESSAGE로 보낸다.</div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">2</b><span data-t="rs2">feed를 kill -9로 종료</span></div>
+    <div class="pipe4">
+      <div class="node red off">feed<small data-t="rs2Feed">종료됨</small></div><div class="hx red x"><b>×</b></div>
+      <div class="node" data-t="ring">링</div><div class="hx none"></div>
+      <div class="node a">gateway<small data-t="rs2Gw">heartbeat 타이머</small></div><div class="hx a dash"></div>
+      <div class="node g"><span data-t="client">클라이언트</span><small data-t="rs2Cli">연결 유지</small></div>
+    </div>
+    <div class="cap2" data-t="rs2Cap">새 체결이 없을 뿐 웹소켓 연결은 끊기지 않는다. gateway의 heartbeat 타이머도 계속 돈다.</div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">3</b><span data-t="rs3">3초 뒤 feed를 다시 실행</span></div>
+    <div class="pipe4">
+      <div class="node b">feed<small data-t="rs3Feed">seq 1부터</small></div><div class="hx b"></div>
+      <div class="node" data-t="ring">링</div><div class="hx b"></div>
+      <div class="node a">gateway<small data-t="rs3Gw">재시작으로 판단</small></div><div class="hx a"></div>
+      <div class="node g"><span data-t="client">클라이언트</span><small data-t="rs3Cli">순번 87부터</small></div>
+    </div>
+    <div class="cap2" data-t="rs3Cap">feed의 내부 번호는 1부터 다시 시작하고, gateway가 연결마다 매기는 message-id는 87로 이어진다.</div>
+  </div>
+</section>
+
+<section class="view" id="v-ring">
+  <div class="box">
+    <div class="hd"><div class="ttl" data-t="rgFile">링 파일</div><div class="mode" data-t="rgSize">64 + capacity 바이트</div></div>
+    <div class="box inner tight">
+      <div class="hd"><div class="ttl" data-t="rgHeader">헤더 64바이트</div><div class="mode" data-t="rgRest">32~63바이트는 비어 있다</div></div>
+      <div class="fields">
+        <div class="chip"><span class="mono" data-t="rgOff0">오프셋 0</span><b class="mono">WSRING01</b><span class="sub" data-t="rgMagic">링 파일 표시</span></div>
+        <div class="chip"><span class="mono" data-t="rgOff8">오프셋 8</span><b class="mono">capacity</b><span class="sub" data-t="rgCap">데이터 영역 크기</span></div>
+        <div class="chip"><span class="mono" data-t="rgOff16">오프셋 16</span><b class="mono">tail_intent</b><span class="sub" data-t="rgIntent">여기까지 덮어쓸 예정</span></div>
+        <div class="chip"><span class="mono" data-t="rgOff24">오프셋 24</span><b class="mono">tail</b><span class="sub" data-t="rgTail">여기까지 다 썼다</span></div>
+      </div>
+    </div>
+    <div class="box inner tight">
+      <div class="hd"><div class="ttl" data-t="rgData">데이터 영역</div><div class="mode" data-t="rgDataSize">capacity 바이트, 예시는 8,192바이트</div></div>
+      <div class="strip"><i class="r" data-t="rgRec1">레코드</i><i class="r" data-t="rgRec2">레코드</i><i class="r" data-t="rgRec3">레코드</i><i class="dots3">⋯</i><i class="skip mono">ff ff ff ff</i></div>
+      <div class="zoomcap"><span data-t="rgZoom">레코드 하나 (72바이트)</span><span data-t="rgSkip">끝에 남은 56바이트는 건너뛴다</span></div>
+      <div class="zoom">
+        <i class="len"><b data-t="rgLen">길이</b><small data-t="rgLenSub">4바이트</small></i>
+        <i class="body"><b data-t="rgBody">protobuf 내용</b><small data-t="rgBodySub">65바이트</small></i>
+        <i class="pad"><b data-t="rgPad">여백</b><small data-t="rgPadSub">3바이트</small></i>
+      </div>
+      <div class="sub" data-t="rgCapNote">레코드는 8바이트 경계에서 시작한다. 끝에 레코드 하나가 들어가지 않으면 길이 칸에 ff ff ff ff를 적고 처음으로 돌아간다.</div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-intent">
+  <div class="legend"><span><i class="sq old"></i><span data-t="inLgOld">gateway가 읽으려던 레코드</span></span><span><i class="sq new"></i><span data-t="inLgNew">feed가 한 바퀴 돌아 덮어쓴 바이트</span></span></div>
+  <div class="torn">
+    <div class="who a">gateway</div>
+    <div class="act"><span data-t="in1">tail을 읽어 새 레코드가 있는지 확인한다</span></div>
+    <div class="who a">gateway</div>
+    <div class="act"><span data-t="in2">레코드를 복사하기 시작한다</span><span class="lbl" data-t="inCopy">gateway의 복사본</span><div class="rec"><i class="len old" data-t="inLen">길이</i><i class="h1 old" data-t="inH1">앞부분</i><i class="h2 emp" data-t="inH2">뒷부분</i></div></div>
+    <div class="who b">feed</div>
+    <div class="act"><span data-t="in3">tail_intent를 올린다. 한 바퀴 돌아 같은 곳을 덮어쓸 예정이다</span></div>
+    <div class="who b">feed</div>
+    <div class="act"><span data-t="in4">같은 곳의 바이트를 덮어쓴다</span><span class="lbl" data-t="inRing">링의 바이트</span><div class="rec"><i class="len new" data-t="inLen">길이</i><i class="h1 new" data-t="inH1">앞부분</i><i class="h2 new" data-t="inH2">뒷부분</i></div></div>
+    <div class="who a">gateway</div>
+    <div class="act"><span data-t="in5">복사를 마친다</span><span class="lbl" data-t="inCopy">gateway의 복사본</span><div class="rec"><i class="len old" data-t="inLen">길이</i><i class="h1 old" data-t="inH1">앞부분</i><i class="h2 new" data-t="inH2">뒷부분</i></div><span class="warn" data-t="in5Warn">옛 내용과 새 내용이 섞였다</span></div>
+    <div class="who a">gateway</div>
+    <div class="act"><span data-t="in6">tail_intent를 읽는다</span><div class="check"><span class="mono">tail_intent - pos &gt; capacity</span><br><span data-t="in6Check">복사본을 버리고 유실로 처리한다</span></div></div>
+    <div class="who b">feed</div>
+    <div class="act"><span data-t="in7">tail을 올린다</span></div>
+  </div>
+</section>
+
+<section class="view" id="v-hub">
+  <div class="three">
+    <div class="chip stack"><b data-t="hbC1">연결 1의 태스크</b></div>
+    <div class="chip stack"><b data-t="hbC2">연결 2의 태스크</b></div>
+    <div class="chip stack"><b data-t="hbBr">링을 읽는 스레드</b></div>
+  </div>
+  <div class="three">
+    <div class="arr a"><span class="mono">Subscribe</span></div>
+    <div class="arr a"><span class="mono">Unsubscribe</span></div>
+    <div class="arr b"><span class="mono">Publish</span></div>
+  </div>
+  <div class="box k tight">
+    <div class="hd"><div class="ttl" data-t="hbCh">명령 채널</div><div class="mode" data-t="hbChSize">1,024칸</div></div>
+    <div class="cells" data-n="16" data-on="5"></div>
+  </div>
+  <div class="arr k"><span data-t="hbOne">명령을 하나씩 꺼낸다</span></div>
+  <div class="box a">
+    <div class="hd"><div class="ttl" data-t="hbHub">hub 태스크</div><div class="mode" data-t="hbOwn">색인을 혼자 소유한다</div></div>
+    <div class="chip"><b data-t="hbIdx">구독 색인</b> <span class="mono">topic → [(conn, id), ...]</span></div>
+  </div>
+  <div class="two"><div class="arr a"><span data-t="hbPush">큐에 넣기</span></div><div class="arr a"><span data-t="hbPush">큐에 넣기</span></div></div>
+  <div class="two">
+    <div class="box tight"><div class="ttl" data-t="hbQ1">연결 1의 큐</div><div class="cells" data-n="8" data-on="2"></div></div>
+    <div class="box tight"><div class="ttl" data-t="hbQ2">연결 2의 큐</div><div class="cells" data-n="8" data-on="1"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-slow">
+  <div class="box a tight c"><div class="ttl">hub</div><div class="sub" data-t="slHub">체결 1건을 구독한 연결의 큐마다 try_send</div></div>
+  <div class="three">
+    <div class="arr a"></div>
+    <div class="arr a"></div>
+    <div class="arr red"><span data-t="slFull">빈칸 없음</span></div>
+  </div>
+  <div class="three">
+    <div class="box tight"><div class="ttl" data-t="slQ1">연결 1의 큐</div><div class="cells" data-n="6" data-on="1"></div><div class="sub" data-t="slRoom">여유 있음</div></div>
+    <div class="box tight"><div class="ttl" data-t="slQ2">연결 2의 큐</div><div class="cells" data-n="6" data-on="2"></div><div class="sub" data-t="slRoom">여유 있음</div></div>
+    <div class="box red tight"><div class="ttl" data-t="slQ3">연결 3의 큐</div><div class="cells" data-n="6" data-on="6"></div><div class="sub" data-t="slQ3Sub">1,024칸 가득</div></div>
+  </div>
+  <div class="three"><div class="arr sm"></div><div class="arr sm"></div><div class="arr sm"></div></div>
+  <div class="three">
+    <div class="chip stack"><b data-t="slT1">연결 1의 태스크</b></div>
+    <div class="chip stack"><b data-t="slT2">연결 2의 태스크</b></div>
+    <div class="chip stack red"><b data-t="slT3">연결 3의 태스크</b><span data-t="slT3Sub">send에서 멈춤</span></div>
+  </div>
+  <div class="three">
+    <div class="arr g"><span class="mono">send</span></div>
+    <div class="arr g"><span class="mono">send</span></div>
+    <div class="arr dash"><span data-t="slSock">소켓 버퍼 가득</span></div>
+  </div>
+  <div class="three">
+    <div class="box g tight c"><div class="ttl" data-t="slB1">브라우저 1</div></div>
+    <div class="box g tight c"><div class="ttl" data-t="slB2">브라우저 2</div></div>
+    <div class="box g tight c" style="opacity:.55;border-style:dashed"><div class="ttl" data-t="slB3">브라우저 3</div><div class="sub" data-t="slB3Sub">읽지 않음</div></div>
+  </div>
+  <div class="check" style="margin-top:10px" data-t="slKick">hub는 연결 3의 큐가 빌 때까지 기다리지 않고 연결 3을 끊는다. 연결 1과 2로의 발행은 멈추지 않는다.</div>
+</section>
+
+<section class="view" id="v-contract">
+  <div class="stage">
+    <div class="st"><b class="no">1</b><span data-t="ct1">실제 캡처에서 모양만 뽑는다</span></div>
+    <div class="pipe3">
+      <div class="node"><span data-t="ctCap">실제 캡처</span><small data-t="ctCapSub">토큰과 시세 값 포함</small></div><div class="hx"></div>
+      <div class="node k" data-t="ctExt">추출기</div><div class="hx k"></div>
+      <div class="node a"><span data-t="ctA">모양 A</span></div>
+    </div>
+    <div class="cap2" data-t="ct1Cap">헤더 순서, 키 순서와 자료형, 순번 규칙, 선후 관계만 남긴다. 인증 헤더와 기기 식별자는 지우고, 시세는 자료형과 자릿수만 남긴다.</div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">2</b><span data-t="ct2">같은 요청을 직접 만든 서버에 재생한다</span></div>
+    <div class="pipe3">
+      <div class="node"><span data-t="ctReplay">재생 클라이언트</span></div><div class="hx"></div>
+      <div class="node a"><span data-t="ctMine">직접 만든 서버</span></div><div class="hx"></div>
+      <div class="node"><span data-t="ctCap2">재생 캡처</span></div>
+    </div>
+    <div class="cap2" data-t="ct2Cap">모양 A에 든 클라이언트 프레임 56개(연결 1, 구독 31, 해지 17, heartbeat 7)를 보낸 시각에 맞춰 보낸다.</div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">3</b><span data-t="ct3">같은 추출기로 다시 뽑는다</span></div>
+    <div class="pipe3">
+      <div class="node"><span data-t="ctCap2">재생 캡처</span></div><div class="hx"></div>
+      <div class="node k" data-t="ctExt2">같은 추출기</div><div class="hx k"></div>
+      <div class="node a"><span data-t="ctB">모양 B</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">4</b><span data-t="ct4">두 모양을 비교한다</span></div>
+    <div class="pipe3">
+      <div class="node a"><span data-t="ctA">모양 A</span></div><div class="hx both k"><i></i></div>
+      <div class="node k" data-t="ctDiff">비교</div><div class="hx both k"><i></i></div>
+      <div class="node a"><span data-t="ctB">모양 B</span></div>
+    </div>
+    <div class="cap2" data-t="ct4Cap">74개 항목 중 59개가 같고 15개가 달랐다.</div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search)
+  const lang = params.get('lang') === 'en' ? 'en' : 'ko'
+  const text = {
+    ko: {},
+    en: {
+      lgTrade: 'Trades', lgFrame: 'Frames to the client', ring: 'Ring', client: 'Client',
+      rs1: 'Normal operation', rs1Feed: 'seq up to 326', rs1Cli: 'up to 86', rs1Cap: 'gateway reads the trades feed wrote from the ring and sends them as MESSAGE frames.',
+      rs2: 'feed killed with kill -9', rs2Feed: 'stopped', rs2Gw: 'heartbeat timer', rs2Cli: 'still connected',
+      rs2Cap: 'No new trades arrive, but the WebSocket connection stays open. gateway’s heartbeat timer keeps running.',
+      rs3: 'feed restarted 3 seconds later', rs3Feed: 'seq from 1', rs3Gw: 'treats it as a restart', rs3Cli: 'from 87',
+      rs3Cap: 'feed’s internal number restarts at 1, while the message-id gateway assigns per connection continues at 87.',
+      rgFile: 'Ring file', rgSize: '64 + capacity bytes', rgHeader: '64-byte header', rgRest: 'bytes 32 to 63 are unused',
+      rgOff0: 'offset 0', rgOff8: 'offset 8', rgOff16: 'offset 16', rgOff24: 'offset 24',
+      rgMagic: 'Marks a ring file', rgCap: 'Size of the data area', rgIntent: 'Will overwrite up to here', rgTail: 'Fully written up to here',
+      rgData: 'Data area', rgDataSize: 'capacity bytes, 8,192 in the example', rgRec1: 'record', rgRec2: 'record', rgRec3: 'record',
+      rgZoom: 'One record (72 bytes)', rgSkip: 'The last 56 bytes are skipped',
+      rgLen: 'Length', rgLenSub: '4 bytes', rgBody: 'protobuf content', rgBodySub: '65 bytes', rgPad: 'Padding', rgPadSub: '3 bytes',
+      rgCapNote: 'Records start on an 8-byte boundary. When a record does not fit at the end, the writer puts ff ff ff ff in the length slot and wraps to the start.',
+      inLgOld: 'The record gateway meant to read', inLgNew: 'Bytes feed overwrote after a full lap',
+      in1: 'Reads tail to see whether a new record exists', in2: 'Starts copying the record', inCopy: 'gateway’s copy',
+      inLen: 'length', inH1: 'first part', inH2: 'last part',
+      in3: 'Raises tail_intent, announcing it will lap around and overwrite this spot', in4: 'Overwrites the bytes at the same spot', inRing: 'Bytes in the ring',
+      in5: 'Finishes copying', in5Warn: 'Old and new content are mixed', in6: 'Reads tail_intent', in6Check: 'Discards the copy and reports a loss', in7: 'Raises tail',
+      hbC1: 'Connection 1’s task', hbC2: 'Connection 2’s task', hbBr: 'Thread reading the ring', hbCh: 'Command channel', hbChSize: '1,024 slots',
+      hbOne: 'Takes commands one at a time', hbHub: 'hub task', hbOwn: 'Sole owner of the index', hbIdx: 'Subscription index',
+      hbPush: 'Enqueue', hbQ1: 'Connection 1’s queue', hbQ2: 'Connection 2’s queue',
+      slHub: 'try_send into the queue of every connection subscribed to the trade', slFull: 'No free slot',
+      slQ1: 'Connection 1’s queue', slQ2: 'Connection 2’s queue', slQ3: 'Connection 3’s queue', slRoom: 'Has room', slQ3Sub: 'All 1,024 slots full',
+      slT1: 'Connection 1’s task', slT2: 'Connection 2’s task', slT3: 'Connection 3’s task', slT3Sub: 'Stuck in send', slSock: 'Socket buffer full',
+      slB1: 'Browser 1', slB2: 'Browser 2', slB3: 'Browser 3', slB3Sub: 'Not reading',
+      slKick: 'hub does not wait for connection 3’s queue to drain. It drops connection 3, and publishing to connections 1 and 2 never stops.',
+      ct1: 'Extract only the shape from the real capture', ctCap: 'Real capture', ctCapSub: 'includes tokens and quotes', ctExt: 'Extractor', ctA: 'Shape A',
+      ct1Cap: 'Only header order, key order and types, numbering rules, and ordering remain. Auth headers and device ids are removed, and quotes keep only their type and digits.',
+      ct2: 'Replay the same requests against my server', ctReplay: 'Replay client', ctMine: 'My server', ctCap2: 'Replay capture',
+      ct2Cap: 'The 56 client frames in shape A (1 connect, 31 subscribe, 17 unsubscribe, 7 heartbeats) are sent at their recorded times.',
+      ct3: 'Extract again with the same extractor', ctExt2: 'Same extractor', ctB: 'Shape B',
+      ct4: 'Compare the two shapes', ctDiff: 'Compare', ct4Cap: '59 of 74 items matched and 15 differed.',
+    },
+  }[lang]
+  if (lang === 'en') {
+    document.documentElement.lang = 'en'
+    document.title = 'A trade server built in Rust'
+    for (const el of document.querySelectorAll('[data-t]')) {
+      const v = text[el.dataset.t]
+      if (v != null) el.textContent = v
+    }
+  }
+  for (const el of document.querySelectorAll('.cells')) {
+    const n = Number(el.dataset.n), on = Number(el.dataset.on)
+    el.innerHTML = Array.from({length: n}, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')
+  }
+  const view = params.get('view') || 'restart'
+  const sec = document.getElementById('v-' + view) || document.getElementById('v-restart')
+  sec.classList.add('on')
+})()
+</script>
+</body>
+</html>
