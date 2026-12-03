@@ -7,12 +7,15 @@ tags:
   - rust
 published: true
 date: 2026-11-23 13:14:00
+updated: 2026-12-03 16:02:25
 series: 'Building a Stock Trade WebSocket Server'
 seriesOrder: 2
 description: 'The path a single trade takes from the server to the browser, what the trade frames you can receive without logging in tell you at the end of that path, and the processes, kernel, socket buffers, epoll, and shared memory along the way, compared to things frontend developers already know and backed by numbers I measured myself.'
 art:
   undraw: server-cluster
 ---
+
+> The server in this series is one I built myself for learning. I did not refer to any company's private source code, and it has nothing to do with the code or systems of the company I work for. The only sources were frames anyone can observe in a browser, public documents, and open source.
 
 The price on a stock screen changes every time a buy order and a sell order meet at the same price and a trade happens. At that moment the browser receives a WebSocket message of a little over 400 bytes once decompressed. In frontend code, you just read the `data` of the `MessageEvent` that the `onmessage` handler receives. But where that message was made and what it went through before being sent cannot be learned from frontend code alone.
 
