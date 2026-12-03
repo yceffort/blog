@@ -37,11 +37,8 @@
     align-items: center;
     gap: 12px;
     margin-bottom: 16px;
-    font-family: var(--font-mono), monospace;
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
     color: var(--primary);
   }
   .news-section > h2::after {
@@ -112,7 +109,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--primary-2);
+    background: var(--primary);
     opacity: 0.85;
   }
   .news-why {
@@ -243,7 +240,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--primary-2);
+    background: var(--primary);
   }
 
   @media (max-width: 640px) {

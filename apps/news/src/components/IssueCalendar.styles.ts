@@ -106,10 +106,8 @@ const sx = stylex.create({
   cardLabel: {
     '@layer site': {
       marginBottom: '12px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
+      fontSize: '12px',
       fontWeight: '600',
-      letterSpacing: '0.1em',
       color: 'var(--primary)',
     },
   },
