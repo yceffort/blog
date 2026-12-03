@@ -50,13 +50,13 @@ export const openSourceProjects: OpenSourceProject[] = [
     },
   },
   {
-    name: 'yc.clipboard',
-    tags: ['swift', 'swiftui', 'appkit'],
-    category: {ko: 'macOS 앱', en: 'macOS app'},
-    href: 'https://github.com/yceffort/yc-clipboard',
+    name: 'bumplens',
+    tags: ['typescript', 'github-actions', 'npm'],
+    category: {ko: '개발 도구', en: 'Developer tool'},
+    href: 'https://github.com/yceffort/bumplens',
     description: {
-      ko: '텍스트, 이미지, 파일 등 클립보드 이력을 검색하고 다시 사용하는 macOS 메뉴 막대 앱입니다. 항목 고정과 미리보기, 이전 앱으로 붙여넣기를 지원합니다.',
-      en: 'A macOS menu bar app for searching and reusing your clipboard history, including text, images, and files. It supports pinning, previews, and pasting back into the previous app.',
+      ko: 'npm 의존성 버전을 올리는 풀 리퀘스트를 분석하는 GitHub Action과 CLI입니다. 패키지마다 배포된 두 버전의 차이를 비교하고, 그 구간의 알려진 취약점과 이슈를 모으고, 저장소 코드에서 해당 패키지를 쓰는 곳을 찾아 안전, 검토, 위험 중 하나로 판정한 댓글을 남깁니다.',
+      en: 'A GitHub Action and CLI that reviews pull requests bumping npm dependency versions. For each package it compares the two published tarballs, collects known issues for the version range, finds where your code uses the package, and posts one comment with a verdict: safe, review, or risky.',
     },
   },
 ]
