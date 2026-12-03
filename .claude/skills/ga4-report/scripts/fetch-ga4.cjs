@@ -91,6 +91,15 @@ const humanOnly = {
     ],
   },
 }
+// 성과 타일의 "4주 독자". 해외는 사람으로 판별된 크롤러가 섞여서 한국으로 한정한다.
+const krHuman = {
+  andGroup: {
+    expressions: [
+      {filter: {fieldName: 'eventName', stringFilter: {value: 'human_visit'}}},
+      ...krBlog.andGroup.expressions,
+    ],
+  },
+}
 
 // dotenv가 큰따옴표 값의 \n을 실제 개행으로 확장하는 경우 재시도 (apps/blog/src/utils/analytics.ts와 동일)
 function parseCredentials(credentialsJson) {
@@ -156,6 +165,137 @@ function recentMonthPrefixes() {
     prefixes.push(ym, `/en${ym}`)
   }
   return prefixes
+}
+
+// 추세 창 안에 낸 한국어 글. 경로는 apps/blog/posts/{연도}/{월}/{slug}.md에서 온다.
+function recentPosts() {
+  const postsDir = path.join(blogDir, 'posts')
+  return fs
+    .readdirSync(postsDir, {recursive: true})
+    .filter(
+      (f) => /^\d{4}\/\d{2}\/[^/]+\.mdx?$/.test(f) && !/\.en\.mdx?$/.test(f),
+    )
+    .map((f) => {
+      const front = fs
+        .readFileSync(path.join(postsDir, f), 'utf8')
+        .split('\n---')[0]
+      if (!/^published: true/m.test(front)) return null
+      return {
+        path: `/${f.replace(/\.mdx?$/, '')}`,
+        title: (/^title: (.*)$/m.exec(front)?.[1] || '')
+          .replace(/^['"]|['"]$/g, '')
+          .replace(/<[^>]+>/g, ''),
+        date: /^date: (\d{4}-\d{2}-\d{2})/m.exec(front)?.[1],
+      }
+    })
+    .filter((p) => p && p.date >= weekRange.trend.startDate)
+}
+
+// 글별 공개 뒤 첫 8일 독자. postReaders는 창 안에서 읽힌 수라 늦게 낸 글이 불리하므로, 낸 글끼리는 같은 길이로 견준다.
+// 공개일은 블로그 호스트에서 하루 3명 이상 처음 읽은 날로 잡는다 (frontmatter date는 초안을 쓴 날일 수 있고, 한두 명은 공개 전 404 조회일 수 있다).
+async function postFirstWeek() {
+  const posts = recentPosts()
+  const inPosts = (fieldName) => ({
+    filter: {fieldName, inListFilter: {values: posts.map((p) => p.path)}},
+  })
+  const [daily, surfit] = await Promise.all([
+    run('postDaily', {
+      dateRanges: [weekRange.trend],
+      dimensions: [{name: 'pagePath'}, {name: 'date'}],
+      metrics: [{name: 'activeUsers'}],
+      dimensionFilter: {
+        andGroup: {expressions: [blogHost, inPosts('pagePath')]},
+      },
+      orderBys: [{dimension: {dimensionName: 'date'}}],
+      limit: 20000,
+    }),
+    // 서피트 지문 세션. Direct로 분류되는 몫이 있어 ref 쿼리와 세션 소스의 합집합으로 센다.
+    run('postSurfit', {
+      dateRanges: [weekRange.trend],
+      dimensions: [{name: 'landingPage'}],
+      metrics: [{name: 'sessions'}],
+      dimensionFilter: {
+        andGroup: {
+          expressions: [
+            inPosts('landingPage'),
+            {
+              orGroup: {
+                expressions: [
+                  ['landingPagePlusQueryString', 'ref=surfit'],
+                  ['sessionSource', 'surfit'],
+                ].map(([fieldName, value]) => ({
+                  filter: {
+                    fieldName,
+                    stringFilter: {matchType: 'CONTAINS', value},
+                  },
+                })),
+              },
+            },
+          ],
+        },
+      },
+      limit: 500,
+    }),
+  ])
+  const today = ymd(new Date())
+  const rows = await Promise.all(
+    posts.map(async (post) => {
+      const days = daily.rows.filter(
+        (r) => r.d[0] === post.path && r.d[1] >= post.date.replaceAll('-', ''),
+      )
+      const first = (days.find((r) => Number(r.m[0]) >= 3) || days[0])?.d[1]
+      if (!first) return {...post, firstDay: null}
+      const start = new Date(
+        Number(first.slice(0, 4)),
+        Number(first.slice(4, 6)) - 1,
+        Number(first.slice(6)),
+      )
+      const end = ymd(addDays(start, 7))
+      const res = await run(post.path, {
+        dateRanges: [
+          {startDate: ymd(start), endDate: end < today ? end : 'today'},
+        ],
+        dimensions: [{name: 'newVsReturning'}],
+        metrics: [{name: 'activeUsers'}, {name: 'userEngagementDuration'}],
+        dimensionFilter: {
+          andGroup: {
+            expressions: [
+              blogHost,
+              {
+                filter: {
+                  fieldName: 'pagePath',
+                  stringFilter: {value: post.path},
+                },
+              },
+            ],
+          },
+        },
+      })
+      const users = (kind) =>
+        Number(res.rows.find((r) => r.d[0] === kind)?.m[0] || 0)
+      const ret = users('returning')
+      const neu = users('new')
+      const seconds = res.rows.reduce((sum, r) => sum + Number(r.m[1]), 0)
+      return {
+        ...post,
+        firstDay: ymd(start),
+        // 8일이 다 지나지 않은 글은 순위와 중앙값에서 뺀다.
+        closed: end < today,
+        ret,
+        neu,
+        eng: ret + neu ? Math.round(seconds / (ret + neu)) : 0,
+        surfit: Number(
+          surfit.rows.find((r) => r.d[0] === post.path)?.m[0] || 0,
+        ),
+      }
+    }),
+  )
+  return {
+    name: 'postFirstWeek',
+    rows: rows.sort((a, b) =>
+      (a.firstDay || '').localeCompare(b.firstDay || ''),
+    ),
+  }
 }
 
 async function main() {
@@ -472,6 +612,19 @@ async function main() {
       orderBys: [{dimension: {dimensionName: 'isoYearIsoWeek'}}],
       limit: 300,
     }),
+  )
+
+  // ── 성과 ──
+  reports.push(
+    run('readersWeeks', {
+      dateRanges: ['current', 'previous'].map((name) => ({
+        ...weekRange[name],
+        name,
+      })),
+      metrics: [{name: 'activeUsers'}],
+      dimensionFilter: krHuman,
+    }),
+    postFirstWeek(),
   )
 
   const out = {

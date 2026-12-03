@@ -330,31 +330,75 @@
   .next { font-size: 15px; margin: 32px 0 0; padding: 14px 18px; border-left: 3px solid var(--s1); background: var(--surface); border-radius: 0 12px 12px 0; color: var(--ink-2); }
   .next b { color: var(--ink); }
   .appendix-body > section, .appendix-body > .kpis { margin-top: 0; }
+  /* 첫 화면: 성과 */
+  .score-lede { font-size: 15px; color: var(--ink); margin: 0; max-width: 72ch; }
+  section.first .kpis { margin-top: 14px; }
+  .kpis.two { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 760px) { #score-table .t-title { max-width: 150px; } }
 </style>
 
 
 <div class="wrap">
   <header class="masthead">
     <p class="eyebrow">yceffort.kr 독자 리포트</p>
-    <h1>알림 버튼의 source 파라미터를 바꾸고, CWV 남은 두 편을 낸다. 판정 셋은 10/26, 11/9, 11/13까지 기다린다</h1>
+    <h1>실적 에세이를 발행하고, 11/30 아침 주간 메일 예약 발송을 확인한다. 고정 독자와 메일 구독 판정은 12/6까지 기다린다</h1>
     <p class="period">
-      <span><b>2026-09-21 ~ 10-18</b> (ISO 4주, 직전 4주 08-24 ~ 09-20과 비교)</span>
-      <span class="badge">⚠ 10/19 리포트와 KPI 기간이 같음, 새 데이터는 10/19 ~ 10/21 사흘</span>
-      <span class="badge">⚠ 10/19 주는 집계 중(10/21 밤까지)</span>
-      <span class="badge plain">다음 실행 11/16 (월)</span>
+      <span><b>2026-10-26 ~ 11-22</b> (ISO 4주, 직전 4주 09-28 ~ 10-25와 비교)</span>
+      <span class="badge">⚠ 11/18 리포트와 세 주(10/26 ~ 11/15)가 겹침, 새로 닫힌 주는 11/16 주</span>
+      <span class="badge">⚠ 11/23 주는 집계 중(11/29 14시까지)</span>
+      <span class="badge plain">예정일(12/7)보다 8일 일찍 실행</span>
+      <span class="badge plain">다음 실행 12/7 (월)</span>
     </p>
   </header>
 
   <section class="first">
+    <h2>성과</h2>
+    <p class="score-lede">4주 동안 한국 독자 1,204명이 읽었고, 주 평균 162명이 다시 왔다. 창 안에 낸 15편 가운데 7편이 26주 중앙값(재방문 29명)을 넘겼다. 주의력 에세이(117명), 코드 리뷰 에세이(87명), 성능 개선 글(71명), z-index 글(49명), 잡코리아 발표 공지(44명), View Transition 글(41명), Suspense 글(34명)이다. 주의력 에세이는 26주 59편 중 4위이고, 11/16 주의 재방문 독자 186명은 8/10 주(211명) 뒤로 가장 많다.</p>
+    <div class="kpis">
+      <div class="card kpi">
+        <p class="label">4주 독자</p>
+        <div class="value">1,204<small>명</small></div>
+        <div class="delta flat">▲ 8.5% (직전 1,110명)</div>
+        <div class="note">yceffort.kr을 읽은 한국 사람 독자. 해외는 크롤러가 섞여 뺌</div>
+      </div>
+      <div class="card kpi">
+        <p class="label">주간 재방문 독자</p>
+        <div class="value">162<small>명</small></div>
+        <div class="delta flat">▲ 7.3%, 흔들림 안쪽</div>
+        <div class="note">네 주 평균 161.5명, 직전 4주 150.5명. 봄(4/13 ~ 6/14) 평균 104명의 1.6배</div>
+      </div>
+      <div class="card kpi">
+        <p class="label">낸 글</p>
+        <div class="value" id="score-count"></div>
+        <div class="delta flat" id="score-over"></div>
+        <div class="note" id="score-note"></div>
+      </div>
+      <div class="card kpi">
+        <p class="label">웹 푸시 구독자</p>
+        <div class="value">17<small>명</small></div>
+        <div class="delta flat">변화 없음 (11/9 이후)</div>
+        <div class="note">11/23 발송 기준. 11/18에 연 주간 메일은 구독 확인 6건</div>
+      </div>
+    </div>
+    <div class="card tbl-wrap" style="margin-top: 12px;">
+      <table id="score-table">
+        <thead><tr><th>낸 글</th><th>공개</th><th class="num">첫 8일 재방문</th><th class="num">신규</th><th class="num">독자당 체류</th><th class="num">서피트 세션</th><th class="num">순위</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="sub" id="score-base" style="margin: 10px 0 0;"></p>
+    </div>
+  </section>
+
+  <section>
     <h2>지금 할 것</h2>
     <ol class="todo">
       <li>
-        <span class="act"><code>usePushSubscription.ts</code>의 gtag 파라미터 <code>source</code>를 <code>placement</code>로 바꾼다.</span>
-        <span class="why">GA4가 이벤트의 <code>source</code>를 세션 소스로 읽어, 10/16부터 세션 11개(post_end 9, tweaks 2)가 외부 유입처럼 분류됐다. 둘수록 "처음 어디서 온 사람이 돌아오나"가 오염된다. 코드 한 줄, 5분.</span>
+        <span class="act">실적 에세이 초안(실적이 좋으면 일을 잘한 걸까)을 리뷰하고 발행한다.</span>
+        <span class="why">26주 동안 첫 8일 재방문 상위 여섯 편 중 다섯이 <code>essay</code> 태그 글이고(203, 197, 148, 117, 87명), 11/14 주의력 에세이는 117명으로 59편 중 4위다. 그 뒤로 낸 다섯 편은 모두 기술 글이다. 초안은 158줄이고 11/14 커밋 뒤로 고친 적이 없으며 영문판이 없다. 선행 조건은 지금 회사를 실명으로 쓸지 정하는 것과 영문 번역.</span>
       </li>
       <li>
-        <span class="act">CWV 시리즈 남은 두 편(<code>cwv-self-hosted-blog</code>, <code>cwv-to-tempo-and-mimir</code>)을 발행한다.</span>
-        <span class="why">10/18에 낸 앞 두 편이 나흘 동안 고정 독자에게 닿았다. web-vitals 보고 시점 글은 독자 55명 중 37명, 페이지를 떠나는 순간 글은 24명 중 22명이 재방문 독자다. 선행 조건은 3편 갱신(다른 세션, 미커밋)이 끝나는 것. 발행 요일은 정하지 않는다(서피트 수록 예측은 10/2에 접었다).</span>
+        <span class="act">11/30(월) 08:00 주간 메일 예약 발송이 떴는지 확인한다.</span>
+        <span class="why">발송 예약을 Vercel Cron으로 바꾼(<code>3b68b98c</code>) 뒤 첫 예약 발송이다. 11/23의 GitHub 예약은 뜨지 않아 11:10에 수동으로 보냈고, 지금 워크플로에는 대신 보내 줄 예약이 없다. 오늘 12:08에 초안 모드(<code>NEWSLETTER_DRY_RUN</code>)로 돌린 실행은 초안 생성까지 성공했고, 그 변수는 지금 저장소에 없다. <code>gh run list --workflow newsletter-weekly.yaml</code>에 08:00대 실행이 없으면 수동으로 보낸다. 실리는 글은 지금 기준 한 편(체결 한 건은 어떤 길로 브라우저까지 오는가)이다.</span>
       </li>
     </ol>
   </section>
@@ -366,22 +410,16 @@
         <thead><tr><th>항목</th><th>언제까지</th><th>그날 정하는 것</th><th>지금</th></tr></thead>
         <tbody>
           <tr>
-            <td>관련 글 Jev 순위 (9/25 교체)</td>
-            <td class="when">10/26</td>
-            <td>10/12 주와 10/19 주 합산 사람 기준 클릭률이 14.5% 미만이면 하락, 아니면 Jev 유지로 닫는다</td>
-            <td><b>20.2%</b> <span class="muted">(178명 중 36, 10/19 주 집계 중)</span>. 남은 나흘에 클릭이 0이어도 본 사람이 133명을 넘어야 기준 아래</td>
+            <td>고정 독자 증감 (11/14 등록)</td>
+            <td class="when">12/6</td>
+            <td>11/9 ~ 12/6 네 주 평균이 130명 아래면 감소, 183명 위면 증가, 사이면 변화 없음으로 닫는다. 감소면 그 네 주의 발행 간격과 유입 경로를 직전 4주와 대조하고, 증가나 변화 없음이면 같은 식으로 다음 4주 기준을 등록한다</td>
+            <td>11/9 주 <b>165명</b>, 11/16 주 <b>186명</b>으로 닫혔다. 11/23 주는 일요일 14시까지 139명이다. 11/23 주가 이대로 닫히면 11/30 주가 30명 아래일 때 감소, 242명 위일 때 증가다</td>
           </tr>
           <tr>
-            <td>글 끝 알림 버튼 (10/16)</td>
-            <td class="when">11/13</td>
-            <td>4주 구독 10건 이상이면 효과, 미만이면 효과 없음으로 닫고 다른 방법을 정한다. 그 전에 버튼을 바꾸면 판정이 깨진다</td>
-            <td>엿새 동안 <b>1건</b>, 권한 거부 4명. 이 페이스면 기준 미달</td>
-          </tr>
-          <tr>
-            <td>고정 독자 증감 (10/14 등록)</td>
-            <td class="when">11/9</td>
-            <td>10/12 ~ 11/8 네 주 평균이 117명 아래면 감소, 171명 위면 증가, 사이면 변화 없음으로 닫는다</td>
-            <td>10/12 주 <b>156명</b>, 10/19 주 집계 중 93명</td>
+            <td>주간 메일 구독 (11/29 등록)</td>
+            <td class="when">12/6</td>
+            <td>11/18 ~ 12/6 구독 확인(<code>newsletter_confirm</code>)이 10건 이상이면 글 끝 구독 칸과 공지 배너를 그대로 두고, 미만이면 구독 칸의 위치와 문구를 바꿀지 정한다. 견줄 값은 푸시 버튼의 4주(10/16 ~ 11/13) 구독 8건이다</td>
+            <td>11/28까지 <b>6건</b>(신청 7건). 11/19 ~ 11/28에 구독 칸을 본 사람은 165명이고, 공지 배너는 216명이 보고 8명이 눌렀다</td>
           </tr>
         </tbody>
       </table>
@@ -391,56 +429,48 @@
   <section>
     <h2>데이터로 못 정하는 것</h2>
     <ul class="plain">
-      <li><b>다음 글이 SWE-bench 2편인지 SSR 로깅 딥다이브인지.</b> 근거가 "실측 글이 고정 독자에게 읽힌다"뿐인데, 푸시와 홈을 거치는 새 글은 전부 그렇다. 저자 판단.</li>
-      <li><b>10/19 주 재방문이 늘었는지.</b> 사흘치 93명이고, 날짜별(월 46, 화 35, 수 29명)로는 10/12 주 같은 요일(39, 47, 35명)과 비슷하다. 11/9 판정에 넣는다.</li>
+      <li><b>재방문 독자가 늘었는지.</b> 4주 평균이 151명에서 162명으로 올랐지만 여덟 주 표준편차(21.5명)로 보면 흔들림 안쪽이다(z ≈ 0.7). 11/16 주 186명에는 서피트가 주의력 에세이를 실은 월요일(73명)이 들어 있고, 새 글은 푸시와 홈을 거쳐 고정 독자에게 먼저 닿으므로 재방문 수만으로는 원인과 결과를 나눌 수 없다. 12/6 판정으로 본다.</li>
+      <li><b>웹소켓 체결 서버 시리즈의 남은 네 편을 언제 낼지.</b> 1편(주식 체결 프레임의 필드)의 첫 8일 재방문은 23명으로 59편 중 35위이고, 2편은 이레째인 11/29 14시까지 25명이다. 두 편 모두 서피트에 실리지 않았다. 지난 시리즈의 후속편은 k8s 2편 78명, 앱 웹뷰 CWV 글 48명부터 k8s 3 ~ 5편 12, 8, 6명, 11/1에 한꺼번에 낸 네 편 4 ~ 10명까지 갈렸다. 초안 네 편(232 ~ 586줄)은 커밋 전이고 영문판이 없다. 저자 판단.</li>
+      <li><b>10/26 주부터 한국 독자 세션이 짧아진 이유.</b> 블로그 한국 세션당 페이지는 10/19 주 2.31에서 1.98, 2.02, 2.13, 1.83으로, 평균 세션 시간은 336초에서 211초, 197초, 241초, 246초로 내려와 있다. 후보 셋 중 하나를 부분 확인했다(1/3). 서피트 지문이나 소스가 붙은 세션은 세션당 1.4 ~ 1.7쪽이고 이번 4주에 951세션으로 직전 4주(331세션)의 2.9배라 평균을 끌어내린다. 다만 그 세션을 빼도 2.15, 2.09, 2.30, 2.09로 9/21 ~ 10/5 주(2.55 ~ 2.80)보다 낮다. 남은 둘(10/28 공유 패키지 이동, 맥에서 여러 페이지를 넘기는 저자 본인 방문 감소)은 확인하지 못했다. 고정 독자 지표는 사용자 수라 영향이 없다.</li>
     </ul>
   </section>
 
   <section>
     <h2>할 필요 없는 것</h2>
     <ul class="plain">
-      <li><b>중국, 싱가포르 1:1:1 크롤러.</b> 한국 기준 지표만 보면 된다. 중국발은 10/18부터 하루 7 ~ 8명으로 줄었고 이유는 모른다.</li>
-      <li><b>사이트 전체 사용자 +19%.</b> 크롤러와 세이셸 스팸 몫이다. 사람 판별 한국 독자는 -16.9%인데 이것도 4주 비교라 잡음 안이다.</li>
-      <li><b>서피트 수록.</b> 10/19 월요일에 web-vitals 보고 시점 글 수록(지문 23세션). 기록만 한다.</li>
+      <li><b>11/18판의 할 일 1번과 3번.</b> View Transition 글은 11/18 19:57에 공개됐고 첫 8일 재방문 41명(59편 중 22위), 11/20에 서피트에 실렸다(지문 43세션). 알림 구독을 늘릴 다른 방법은 같은 날 글 끝 구독 칸을 주간 메일 폼으로 바꾸면서 정해졌다.</li>
+      <li><b>웹 푸시 구독 늘리기.</b> 구독자는 11/9부터 17명 그대로이고 그 뒤 구독 이벤트는 0건이다. 이번 4주의 푸시 채널 113세션은 사용자 3명(iOS 2명 92세션, 맥 1명 21세션)에게서 나왔다.</li>
+      <li><b>11/26의 신규 114명.</b> 잡코리아 프로덕트 컨퍼런스 발표 날이고, 블로그 <code>/series/ai-era-judgment</code> 랜딩이 88세션(68명), QR 유입이 28세션이었다. 이들이 다시 왔는지는 12/7판 코호트에 나온다.</li>
+      <li><b>싱가포르 크롤러와 aocr.org.</b> 싱가포르는 11/18 뒤로도 하루 8 ~ 19명이 사용자, 세션, 페이지뷰 1:1:1로 오고 참여 세션은 하루 0 ~ 1이다. aocr.org는 11/13(12세션) 뒤로 오지 않았다. 재방문 비율 26.3%(-5.5%p)에는 aocr.org 신규 524명이 섞여 있고, 한국만 보면 39.4% 대 39.9%다.</li>
+      <li><b>트래픽 총량.</b> 사용자 2,963명(+5.1%), 세션 5,533(+6.5%), 페이지뷰 9,724(-9.5%)다. 한국만 보면 사용자 1,440명(+1.6%), 페이지뷰 7,792(-12.9%)이고, 페이지뷰가 준 것은 위의 세션 길이 항목과 같은 현상이다.</li>
+      <li><b>서피트 수록 기록.</b> 11/16 주의력 에세이(지문 190세션), 11/20 View Transition 글(43세션), 11/24 z-index 글(32세션). CLS 글과 웹소켓 시리즈 두 편은 실리지 않았다. 기록만 한다.</li>
     </ul>
   </section>
 
-  <p class="next">다음 실행은 <b>11/16 (월)</b>. 그날 위 세 판정이 모두 닫히고 ISO 4주(10/19 ~ 11/15)가 새로 쌓인다. 그 전에 돌리면 같은 숫자가 나온다.</p>
+  <p class="next">다음 실행은 <b>12/7 (월)</b>. 그날 고정 독자 증감(11/9 ~ 12/6)과 주간 메일 구독(11/18 ~ 12/6) 판정이 닫히고, ISO 4주 창도 같은 11/9 ~ 12/6이 된다. 그 전에 돌리면 판정 창이 덜 찬 채로 본다.</p>
 
   <section>
     <details class="appendix">
       <summary>근거: 고정 독자 지표 (KPI, 26주 추세, 경로별 재방문, 글별 고정 독자)</summary>
       <div class="appendix-body">
-  <div class="kpis">
-    <div class="card kpi">
-      <p class="label">주간 재방문 독자</p>
-      <div class="value">141<small>명</small></div>
-      <div class="delta flat">▼ 12.7%, 흔들림 안쪽</div>
-      <div class="note">직전 4주 162명. 봄(4/13 ~ 6/14) 평균 104명의 1.4배</div>
-    </div>
+  <div class="kpis two">
     <div class="card kpi">
       <p class="label">재방문 비율</p>
-      <div class="value">32.3<small>%</small></div>
-      <div class="delta flat">-0.3%p</div>
-      <div class="note">주간 신규 297명, 직전 334명</div>
+      <div class="value">26.3<small>%</small></div>
+      <div class="delta flat">-5.5%p, 크롤러 신규 탓</div>
+      <div class="note">주간 신규 452명, 직전 323명. aocr.org 신규 524명을 빼면 33.5%. 한국만 39.4% 대 39.9%</div>
     </div>
     <div class="card kpi">
       <p class="label">새 독자의 다음 주 재방문</p>
-      <div class="value">5.8<small>%</small></div>
-      <div class="delta flat">-0.6%p (직전 6.4%)</div>
-      <div class="note">한국 독자 코호트. 9/21 ~ 10/5 주에 처음 온 669명 중 39명</div>
-    </div>
-    <div class="card kpi">
-      <p class="label">웹 푸시 구독자</p>
-      <div class="value">10<small>명</small></div>
-      <div class="delta up">▲ 4명 (한 달)</div>
-      <div class="note">10/18 발송 기준, 이후 발송 없음. 9/17 6명, 10/10 8명</div>
+      <div class="value">5.9<small>%</small></div>
+      <div class="delta flat">변화 없음 (직전 5.9%)</div>
+      <div class="note">한국 독자 코호트. 10/26 ~ 11/9 주에 처음 온 732명 중 43명</div>
     </div>
   </div>
 
   <section>
     <h2>고정 독자 추세 (26주)</h2>
-    <p class="sub">사람 판별(<code>human_visit</code>) 기준으로 yceffort.kr에 다시 온 독자를 주 단위(월요일 시작)로 셌습니다. 막대 아래 숫자는 그 주에 발행한 글 수입니다. 점선은 10/14에 고정한 봄 평균(4/13 ~ 6/14 아홉 주, 104명)과 최근 여덟 주 평균(152명)입니다. 점선 테두리 막대는 집계 중인 10/19 주(10/21 밤까지)이고, 평균에는 넣지 않았습니다.</p>
+    <p class="sub">사람 판별(<code>human_visit</code>) 기준으로 yceffort.kr에 다시 온 독자를 주 단위(월요일 시작)로 셌습니다. 막대 아래 숫자는 그 주에 발행한 글 수입니다. 점선은 10/14에 고정한 봄 평균(4/13 ~ 6/14 아홉 주, 104명)과 최근 여덟 주 평균(156명)입니다. 점선 테두리 막대는 집계 중인 11/23 주(11/29 14시까지)이고, 평균에는 넣지 않았습니다.</p>
     <div class="card">
       <div class="legend">
         <span class="key"><span class="swatch-bar"></span>재방문 독자 (주)</span>
@@ -448,7 +478,7 @@
         <span class="key"><span class="swatch-dash" style="border-color: var(--ink-2)"></span>최근 8주 평균</span>
       </div>
       <div class="chart-shell" id="weekly-shell">
-        <svg id="weekly" role="img" aria-label="26주간 주별 재방문 독자 막대 차트. 봄 평균 104명, 최근 8주 평균 152명" tabindex="0"></svg>
+        <svg id="weekly" role="img" aria-label="26주와 집계 중인 한 주의 주별 재방문 독자 막대 차트. 봄 평균 104명, 최근 8주 평균 156명" tabindex="0"></svg>
         <div class="viz-tip" id="weekly-tip"></div>
       </div>
       <details>
@@ -463,16 +493,16 @@
     </div>
 
     <div class="card callout" style="margin-top: 14px;">
-      <h3>발행 수는 같았고, 낮았던 두 주는 휴일 주였습니다</h3>
-      <p>이번 4주 주간 재방문 독자는 138, 146, 125, 156명이고, 직전 4주는 160, 138, 181, 168명입니다. 발행은 두 기간 모두 11편으로 같습니다(frontmatter 날짜 기준). 낮았던 두 주는 추석 연휴(9/24 ~ 9/26)와 한글날(10/9)이 낀 주이고, 휴일이 없던 두 주(146, 156명)만 보면 평균 151명입니다.</p>
-      <p>다만 휴일 주를 빼고 보는 것은 결과를 본 뒤의 해석이라 판정에는 쓰지 않습니다. 직전 4주에는 서피트 수록이 여섯 번, 이번 4주에는 세 번이었다는 차이도 함께 있어, 무엇이 얼마나 끌어내렸는지는 가르지 못했습니다(0/2). 10/14에 적어 둔 기준(10/12 ~ 11/8 네 주 평균이 117명 아래면 감소, 171명 위면 증가)은 그대로 둡니다.</p>
-      <p>10/19 주는 10/21 밤까지 재방문 93명입니다. 날짜별로는 월 46명, 화 35명, 수 29명(집계 중)으로, 10/12 주의 같은 요일(39, 47, 35명)과 비슷한 출발입니다. 월요일이 더 많았던 몫은 10/19 서피트 수록과 겹치지만, 하루치라 따로 가르지 않았습니다.</p>
+      <h3>이번 4주는 166, 129, 165, 186명이고, 직전 4주와의 차이는 흔들림 안쪽입니다</h3>
+      <p>이번 4주 주간 재방문 독자는 166, 129, 165, 186명이고, 직전 4주는 146, 125, 156, 175명입니다. 평균 161.5명 대 150.5명이고, 여덟 주 표준편차(21.5명)로 본 차이는 z ≈ 0.7이라 증가로 단정하지 않습니다. 발행은 frontmatter 날짜 기준으로 이번 4주 15편, 직전 4주 9편입니다.</p>
+      <p>11/16 주는 186명으로 닫혔습니다. 일별로는 월 73, 화 35, 수 37, 목 30, 금 46, 토 15, 일 20명이고(일별 합이 주 합계보다 큰 것은 여러 날 온 사람이 날마다 잡히기 때문입니다), 월요일은 서피트가 주의력 에세이를, 금요일은 View Transition 글을 실은 날입니다. 11/18판에 적은 집계 중 값 106명에서 80명이 더 들어왔습니다.</p>
+      <p>11/23 주는 일요일 14시까지 139명입니다. 월 40, 화 41, 수 39, 목 43, 금 26, 토 9명이고, 목요일(11/26)은 잡코리아 발표 날이라 신규가 114명이었습니다. 11/14에 등록한 기준(11/9 ~ 12/6 네 주 평균이 130명 아래면 감소, 183명 위면 증가)은 12/7에 닫습니다. 세 주 합이 490명이라, 11/23 주가 이대로 닫히면 11/30 주가 30명 아래일 때 감소, 242명 위일 때 증가입니다.</p>
     </div>
   </section>
 
   <section>
     <h2>처음 어디서 온 사람이 돌아오나</h2>
-    <p class="sub">8/17 ~ 10/5 여덟 주 동안 처음 온 한국 독자를 처음 들어온 경로로 나누고, 다음 주에 다시 온 비율을 셌습니다(주 단위 코호트). 크롤러가 분모를 키우지 않도록 한국으로 한정했습니다.</p>
+    <p class="sub">9/21 ~ 11/9 여덟 주 동안 처음 온 한국 독자를 처음 들어온 경로로 나누고, 다음 주에 다시 온 비율을 셌습니다(주 단위 코호트). 크롤러가 분모를 키우지 않도록 한국으로 한정했습니다.</p>
     <div class="split">
       <div class="card">
         <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">다음 주 재방문율</b>, 처음 들어온 경로별</p>
@@ -481,19 +511,19 @@
       <div class="card">
         <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">누가 데려오고, 누가 남나</b>, 채널 그룹 기준</p>
         <div class="share-row">
-          <span class="lbl">새 독자 2,016명</span>
-          <div class="shares" role="img" aria-label="새 독자 중 검색 54%, 직접 38%, 리퍼럴 8%">
-            <div style="width: 54.0%; background: var(--muted);">검색 54%</div>
-            <div style="width: 37.5%; background: var(--s1);">직접 38%</div>
-            <div style="width: 8.5%; background: var(--s2);">8%</div>
+          <span class="lbl">새 독자 1,955명</span>
+          <div class="shares" role="img" aria-label="새 독자 중 검색 54%, 직접 38%, 리퍼럴 7%">
+            <div style="width: 54.4%; background: var(--muted);">검색 54%</div>
+            <div style="width: 37.9%; background: var(--s1);">직접 38%</div>
+            <div style="width: 7.0%; background: var(--s2);">7%</div>
           </div>
         </div>
         <div class="share-row">
-          <span class="lbl">다음 주 재방문 104명</span>
-          <div class="shares" role="img" aria-label="다음 주에 돌아온 사람 중 검색 33%, 직접 50%, 리퍼럴 17%">
-            <div style="width: 32.7%; background: var(--muted);">검색 33%</div>
-            <div style="width: 50.0%; background: var(--s1);">직접 50%</div>
-            <div style="width: 17.3%; background: var(--s2);">17%</div>
+          <span class="lbl">다음 주 재방문 95명</span>
+          <div class="shares" role="img" aria-label="다음 주에 돌아온 사람 중 검색 37%, 직접 52%, 리퍼럴 12%">
+            <div style="width: 36.8%; background: var(--muted);">검색 37%</div>
+            <div style="width: 51.6%; background: var(--s1);">직접 52%</div>
+            <div style="width: 11.6%; background: var(--s2);">12%</div>
           </div>
         </div>
         <div class="chips">
@@ -501,13 +531,13 @@
           <span class="chip"><span class="sw" style="background: var(--s1)"></span>Direct</span>
           <span class="chip"><span class="sw" style="background: var(--s2)"></span>Referral (서피트, GitHub 등)</span>
         </div>
-        <p class="sub" style="margin: 14px 0 0;">리퍼럴로 온 171명 중 18명(10.5%)과 검색으로 온 1,088명 중 34명(3.1%)의 차이는 우연으로 보기 어려운 크기입니다(z ≈ 4.5). AI Assistant(11명)와 소셜(6명)은 다음 주 재방문이 0이라 막대에서 뺐습니다.</p>
+        <p class="sub" style="margin: 14px 0 0;">리퍼럴로 온 137명 중 11명(8.0%)과 검색으로 온 1,064명 중 35명(3.3%)의 차이는 우연으로 보기 어려운 크기입니다(z ≈ 2.7). AI Assistant(4명), 소셜(4명), Unassigned(5명)는 다음 주 재방문이 0이라 막대에서 뺐습니다.</p>
       </div>
     </div>
 
     <div class="card callout info" style="margin-top: 14px;">
-      <h3>10/14 시안과 같은 방향이지만, 여덟 코호트 중 일곱이 겹친 같은 데이터입니다</h3>
-      <p>10/14 시안(8/10 ~ 9/28 주 코호트)은 서피트 10.4%, GitHub 8.3%, 직접 7.3%, 구글 2.8%였고, 이번(8/17 ~ 10/5 주)은 11.3%, 10.5%, 6.9%, 3.2%입니다. 창이 한 주 밀렸을 뿐이라 새로운 확인이라기보다 같은 결과가 유지된 정도로 읽는 편이 맞습니다. 서피트와 GitHub는 다음 주 재방문이 9명, 6명뿐이라 두 경로의 순서는 의미가 없습니다.</p>
+      <h3>11/18 판과 같은 방향이고, 여덟 코호트 중 일곱이 겹친 데이터입니다</h3>
+      <p>11/18 판(9/14 ~ 11/2 주 코호트)은 GitHub 11.5%, 서피트 5.9%, 직접 6.6%, 구글 2.9%였고, 이번(9/21 ~ 11/9 주)은 12.5%, 6.0%, 6.6%, 3.2%입니다. GitHub와 서피트는 다음 주 재방문이 5명씩뿐이라 두 경로의 순서에는 의미가 없습니다. 리퍼럴 대 검색 차이는 z ≈ 3.1에서 2.7로 줄었고 방향은 그대로입니다.</p>
       <p>직접 유입에는 레퍼러가 지워진 서피트 유입과 메신저 공유가 섞여 있어 실제 서피트 몫은 더 클 수 있고, 같은 글을 다시 검색해 오는 검색 독자는 재방문으로 잡히지 않을 수 있습니다. 두 방향 모두 크기는 재지 못했습니다.</p>
     </div>
   </section>
@@ -523,10 +553,9 @@
     </div>
 
     <div class="card callout info" style="margin-top: 14px;">
-      <h3>새 글에서는 직접 잰 글과 에세이가 고정 독자에게 읽혔고, 번들러 글은 덜 닿았습니다</h3>
-      <p>이번 4주에 나온 글 중에서는 토스증권 추적(68명), Rails 에세이(47명), SWE-bench 글(45명), number-flow 2편(38명) 순입니다. Rails 에세이는 재방문 47명에 신규 10명이라 거의 고정 독자에게만 읽혔고, number-flow 2편은 독자당 체류가 2분 04초로 새 글 중 가장 깁니다.</p>
-      <p>반대로 10/8 번들러 글은 재방문 16명, 신규 10명, 독자당 체류 15초로 같은 시리즈 앞 편들보다 적게, 짧게 읽혔습니다. 오래된 글 가운데서는 6월 에세이(59명, 9/26 ~ 10/3 급등이 창에 들어 있음), k8s 개념 지도(46명), 베타리더 마감 공지(42명)가 계속 읽힙니다.</p>
-      <p>10/18에 낸 핵심 웹 지표 두 편은 이번 4주 창 밖이라 표에 없습니다. 10/18 ~ 10/21 나흘 동안 web-vitals 보고 시점 글은 재방문 37명, 신규 18명(독자당 체류 1분 09초), 페이지를 떠나는 순간 글은 재방문 22명, 신규 2명(30초)입니다. 앞 편에 랜딩한 세션의 소스는 직접 23, 서피트 20, 구글 13세션이고, 뒤 편은 서피트 지문이 한 건도 없습니다.</p>
+      <h3>이번 4주에 낸 글 다섯과 6월 에세이가 고정 독자에게 가장 많이 읽혔습니다</h3>
+      <p>재방문 독자가 많이 읽은 글은 주의력 에세이(120명, 신규 155명), 코드 리뷰 에세이(93명), 성능 개선 글(85명), 6월 에세이 「코드를 읽거나 설명할 줄 몰라도」(51명, 신규 64명), 잡코리아 발표 공지(47명), Suspense 글(38명) 순입니다. 창 밖에 나온 글 가운데서는 6월 에세이와 cacheComponents 글(36명), 앱 웹뷰 CWV 글(33명)이 계속 읽힙니다.</p>
+      <p>이 표는 창 안에서 읽힌 수라 첫 화면 성적표의 첫 8일 값과 다릅니다. 주의력 에세이는 첫 8일(11/14 ~ 11/21) 117명, 창 안(11/14 ~ 11/22) 120명이고, 코드 리뷰 에세이는 첫 8일 87명, 창 안 93명입니다. 11/21에 낸 z-index 글과 웹소켓 1편은 창 안에 이틀만 들어 있어 이 표에 없습니다.</p>
     </div>
 
     <div class="split" style="margin-top: 14px;">
@@ -538,7 +567,7 @@
             <tbody></tbody>
           </table>
         </div>
-        <p class="sub" style="margin: 12px 0 0;">검색 유입이 중심인 글입니다. 새 독자를 데려오는 역할은 크지만, 위 코호트대로라면 검색 독자는 다음 주에 3.2%만 돌아옵니다.</p>
+        <p class="sub" style="margin: 12px 0 0;">검색 유입이 중심인 글입니다. 새 독자를 데려오는 역할은 크지만, 위 코호트대로라면 검색 독자는 다음 주에 3.3%만 돌아옵니다. 영문판 두 편의 신규에는 11/5 ~ 11/8 미국, 싱가포르 크롤러 랜딩이 섞여 있습니다(11/14판에서 12, 8세션으로 셌고 이번에도 다시 세지 않았습니다).</p>
       </div>
       <div class="card">
         <p class="sub" style="margin-bottom: 10px;"><b style="color: var(--ink);">이어 읽기</b>, 본 사람 중 누른 사람 (주별 합)</p>
@@ -546,13 +575,13 @@
           <table>
             <thead><tr><th>블록</th><th class="num">이번 4주</th><th class="num">직전 4주</th></tr></thead>
             <tbody>
-              <tr><td>관련 글</td><td class="num">15.9% <span class="muted">(484명 중 77)</span></td><td class="num">17.7% <span class="muted">(621명 중 110)</span></td></tr>
-              <tr><td>시리즈 목차</td><td class="num">11.8% <span class="muted">(382명 중 45)</span></td><td class="num">10.3% <span class="muted">(582명 중 60)</span></td></tr>
-              <tr><td>이전/다음 편</td><td class="num">11.2% <span class="muted">(169명 중 19)</span></td><td class="num">6.1% <span class="muted">(198명 중 12)</span></td></tr>
+              <tr><td>관련 글</td><td class="num">13.9% <span class="muted">(596명 중 83)</span></td><td class="num">16.2% <span class="muted">(487명 중 79)</span></td></tr>
+              <tr><td>시리즈 목차</td><td class="num">9.8% <span class="muted">(518명 중 51)</span></td><td class="num">11.7% <span class="muted">(486명 중 57)</span></td></tr>
+              <tr><td>이전/다음 편</td><td class="num">4.1% <span class="muted">(219명 중 9)</span></td><td class="num">8.7% <span class="muted">(184명 중 16)</span></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="sub" style="margin: 12px 0 0;">주별 사람 수를 더한 값이라 여러 주에 걸친 사람은 중복으로 셉니다. 10/16부터 알림 버튼 영역(<code>subscribe</code>)도 같은 이벤트로 잡혀 이 표에서는 뺐습니다.</p>
+        <p class="sub" style="margin: 12px 0 0;">주별 사람 수를 더한 값이라 여러 주에 걸친 사람은 중복으로 셉니다. 글 끝 구독 칸 영역(<code>subscribe</code>)도 같은 이벤트로 잡히는데 이 표에서는 빼고 따로 적으면 511명 중 3명(0.6%)입니다. 11/18부터 이 칸의 주 동작은 메일 주소 입력이고, 메일 구독 신청은 <code>newsletter_subscribe_request</code>로 따로 잡힙니다.</p>
       </div>
     </div>
   </section>
@@ -570,29 +599,29 @@
           <p class="sub">고정 독자 지표와 달리 크롤러와 스팸, 저자 방문이 모두 섞인 총량입니다.</p>
           <div class="card tbl-wrap">
             <table>
-              <thead><tr><th>지표</th><th class="num">9/21 ~ 10/18</th><th class="num">8/24 ~ 9/20</th><th class="num">변화</th><th>주의</th></tr></thead>
+              <thead><tr><th>지표</th><th class="num">10/26 ~ 11/22</th><th class="num">9/28 ~ 10/25</th><th class="num">변화</th><th>주의</th></tr></thead>
               <tbody>
-                <tr><td>사용자</td><td class="num">2,627</td><td class="num">2,203</td><td class="num">+19.2%</td><td class="muted">중국, 싱가포르 1:1 사용자와 스팸 1,025명 포함</td></tr>
-                <tr><td>사람 판별 사용자</td><td class="num">1,474</td><td class="num">1,641</td><td class="num">-10.2%</td><td class="muted">한국만 1,039 대 1,251 (-16.9%)</td></tr>
-                <tr><td>세션</td><td class="num">4,779</td><td class="num">4,425</td><td class="num">+8.0%</td><td class="muted">세 곳을 빼면 3,750 대 3,990 (-6.0%)</td></tr>
-                <tr><td>페이지뷰</td><td class="num">9,996</td><td class="num">9,070</td><td class="num">+10.2%</td><td class="muted">직전 기간 중 8/24 ~ 9/11은 9/11 계측 수정(bfcache 복원 page_view) 전</td></tr>
-                <tr><td>참여율</td><td class="num">44.7%</td><td class="num">51.7%</td><td class="num">-7.1%p</td><td class="muted">세 곳을 빼면 53.5% 대 56.3% (-2.7%p), 한국만 56.0% 대 58.6%</td></tr>
-                <tr><td>평균 세션 시간</td><td class="num">3분 58초</td><td class="num">5분 28초</td><td class="num">-1분 30초</td><td class="muted">크롤러 세션이 분모에 들어감</td></tr>
+                <tr><td>사용자</td><td class="num">2,963</td><td class="num">2,820</td><td class="num">+5.1%</td><td class="muted">싱가포르 620명, 미국 479명 포함 (직전 401명, 187명). 대부분 1:1 크롤러</td></tr>
+                <tr><td>사람 판별 사용자</td><td class="num">2,230</td><td class="num">1,734</td><td class="num">+28.6%</td><td class="muted">aocr.org 524명 포함. 한국만 1,249 대 1,186 (+5.3%). research 110명 포함 (직전 185명)</td></tr>
+                <tr><td>세션</td><td class="num">5,533</td><td class="num">5,197</td><td class="num">+6.5%</td><td class="muted">한국만 3,784 대 3,617 (+4.6%)</td></tr>
+                <tr><td>페이지뷰</td><td class="num">9,724</td><td class="num">10,745</td><td class="num">-9.5%</td><td class="muted">한국만 7,792 대 8,950 (-12.9%). 두 기간 모두 9/11 계측 수정 뒤</td></tr>
+                <tr><td>참여율</td><td class="num">40.4%</td><td class="num">44.9%</td><td class="num">-4.6%p</td><td class="muted">한국만 53.5% 대 55.7% (-2.2%p)</td></tr>
+                <tr><td>평균 세션 시간</td><td class="num">3분 02초</td><td class="num">4분 15초</td><td class="num">-74초</td><td class="muted">한국만 3분 52초 대 5분 42초. 크롤러 세션이 분모에 들어감</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="card callout">
-          <h3>늘어난 사용자는 크롤러 쪽이었고, 사람 판별도 그 일부를 통과시킵니다</h3>
-          <p>중국발 사용자가 146명에서 448명(참여 세션 5), 싱가포르가 285명에서 381명(참여 세션 15)으로 늘었고, 9/27 ~ 9/28 세이셸 스팸 196명이 더해졌습니다. 세 곳의 증가분(594명)이 전체 증가분(424명)보다 큽니다. 중국은 10/7부터 하루 20 ~ 30명, 싱가포르는 10/10부터 하루 15 ~ 33명이 날마다 사용자, 세션, 페이지뷰가 거의 같은 모양으로 들어옵니다.</p>
-          <p>그런데 싱가포르 381명 중 104명, 중국 448명 중 73명이 <code>human_visit</code>을 보내 사람으로 판별됐습니다(직전 4주 77명, 68명). 이 사용자들은 대부분 신규로 잡히므로 위 주간 재방문 독자에는 영향이 작아 보이지만, 주간 신규 독자와 사람 판별 총량에는 섞여 있습니다.</p>
-          <p>10/18부터 중국발 1:1:1 사용자는 하루 7 ~ 8명으로 줄었고, 싱가포르는 하루 11 ~ 14명이 이어집니다(10/21 밤까지). 줄어든 이유는 확인하지 못했습니다.</p>
+          <h3>해외 사용자는 싱가포르와 미국 쪽이 늘었고, 대부분 창 앞쪽의 aocr.org 리퍼럴입니다</h3>
+          <p>싱가포르 사용자가 401명에서 620명(참여 세션 37), 미국이 187명에서 479명(참여 세션 49)으로 늘었고, 중국은 448명에서 187명으로 줄었으며 세이셸 스팸(직전 164명)은 이번 창에 없습니다. 한국은 1,417명에서 1,440명입니다.</p>
+          <p><code>aocr.org</code>를 레퍼러로 단 세션은 10/28 ~ 10/31에 173세션, 11/5 ~ 11/9에 343세션, 11/12 ~ 11/13에 14세션이고, 그 뒤로는 11/29까지 없습니다. 이번 창에는 530세션(참여 29)이고, 이 중 524명이 <code>human_visit</code>을 보내 사람 신규로 판별됐습니다. 블로그 호스트의 사람 신규 가운데 미국 358명, 싱가포르 322명이 대부분 이 몫입니다. 재방문으로 잡힌 사용자는 없어 주간 재방문 독자에는 영향이 없지만, 10/26 주와 11/2 주의 신규(470명, 660명)와 재방문 비율, 사람 판별 총량은 부풀었습니다.</p>
+          <p>aocr.org가 멈춘 뒤에도 싱가포르는 11/18 ~ 11/28에 하루 8 ~ 19명이 사용자, 세션, 페이지뷰 1:1:1로 왔고, 참여 세션은 열하루 합쳐 3입니다. 크롤러로 추정합니다.</p>
         </div>
 
         <div>
           <h3>일별 트렌드 (92일)</h3>
-          <p class="sub">8/10 세로선 이후 페이지뷰가 사용자와 벌어지는 것은 SPA 계측이 켜진 효과이고, 9/11 세로선은 세션 재개와 bfcache 복원 page_view가 들어간 시점입니다. 10/21은 23시 조회라 아직 처리되지 않은 몫이 있습니다.</p>
+          <p class="sub">9/11 세로선은 세션 재개와 bfcache 복원 page_view가 들어간 시점입니다. 11/5 ~ 11/8 사용자 급증은 aocr.org 크롤러이고, 11/16의 266명은 서피트가 주의력 에세이를 실은 날, 11/26의 186명은 잡코리아 발표 날입니다. 11/29는 14시 조회라 대부분 처리되지 않았습니다.</p>
           <div class="card">
             <div class="legend">
               <span class="key"><span class="swatch-line" style="border-color: var(--s1)"></span>사용자</span>
@@ -608,19 +637,19 @@
 
         <div class="split">
           <div class="card">
-            <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">인기 글 TOP 10</b>, 페이지뷰 (9/23 ~ 10/21)</p>
+            <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">인기 글 TOP 10</b>, 페이지뷰 (11/1 ~ 11/29)</p>
             <div class="bars" id="top-posts"></div>
           </div>
           <div class="card">
-            <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">채널별 세션</b>, 4,885세션 기준</p>
+            <p class="sub" style="margin-bottom: 12px;"><b style="color: var(--ink);">채널별 세션</b>, 5,285세션 기준 (11/1 ~ 11/29)</p>
             <div class="bars" id="channels" style="gap: 11px;"></div>
-            <p class="sub" style="margin: 14px 0 0;">서피트는 지문(<code>?ref=surfit.io</code>)이나 레퍼러가 남은 세션을 합치면 <b>287세션</b>(5.8%, 10/19 리포트의 9/21 ~ 10/19 창은 312세션 6.5%)이고, 지문만 남은 96세션 중 85세션이 Direct로 잡혔습니다. Referral 660세션에는 스팸 196세션이 들어 있습니다. 세션 소스 <code>post_end</code> 9세션은 외부 사이트가 아니라 알림 버튼 이벤트의 파라미터 값입니다.</p>
+            <p class="sub" style="margin: 14px 0 0;">서피트는 지문(<code>?ref=surfit.io</code>)이나 레퍼러가 남은 세션을 합치면 ISO 4주 창에서 <b>980세션</b>(17.7%, 직전 4주 347세션 6.7%)이고, 지문만 남은 527세션 중 444세션이 Direct, 69세션이 Organic Search로 잡혔습니다. Referral 905세션에는 aocr.org 357세션이, Unassigned 152세션에는 QR 45세션이 들어 있습니다. 푸시 링크는 Mobile Push Notifications 채널로 102세션, 주간 메일 링크는 Email 채널로 9세션(11/18 시험 발송 4, 11/23 첫 발송 5) 잡힙니다.</p>
           </div>
         </div>
 
         <div>
           <h3>도선 주별 (사람 기준)</h3>
-          <p class="sub">한 번이라도 누른 사람을 한 번이라도 본 사람으로 나눈 값입니다. 8/23에 계측을 시작했고, 8/24 ~ 10/18 여덟 주는 10/19 리포트 값과 같음을 확인했습니다. 마지막 줄은 집계 중입니다.</p>
+          <p class="sub">한 번이라도 누른 사람을 한 번이라도 본 사람으로 나눈 값입니다. 8/23에 계측을 시작했고, 8/24 ~ 11/9 열두 주는 11/18 리포트 값과 같음을 확인했습니다. 마지막 줄은 집계 중입니다.</p>
           <div class="card tbl-wrap">
             <table id="nav-table">
               <thead><tr><th>주 (월요일)</th><th class="num">관련 글</th><th class="num">시리즈 목차</th><th class="num">이전/다음 편</th><th>메모</th></tr></thead>
@@ -635,12 +664,17 @@
             <table>
               <thead><tr><th>날짜</th><th>변경</th><th>지표 영향</th></tr></thead>
               <tbody>
-                <tr><td>9/25</td><td>관련 글을 Jev 순위로 교체, 오래된 글 일괄 비공개</td><td class="muted">관련 글 클릭률 판정 대상</td></tr>
-                <tr><td>9/28</td><td>홈 개편, 본문 폭 920px</td><td class="muted">홈 랜딩 판정 대상 (10/14 확정)</td></tr>
-                <tr><td>10/8</td><td>research GA hostname 가드 (<code>ebb74337</code>, 12:01), GA 스크립트와 트래커를 공유 패키지로 이동 (<code>28af74da</code>, <code>e0a2ae11</code>, 16:19와 17:37)</td><td class="muted">localhost 세션은 이후 0. 랜딩 미상은 주 2.4%, 2.8%, 3.3%로 이전 범위</td></tr>
-                <tr><td>10/16</td><td>글 끝 알림 버튼, 첫 방문 툴팁 삭제 (<code>46fbf81d</code>, 12:02)</td><td><span class="warn-inline">⚠ <code>source</code> 파라미터가 세션 소스로 잡힘</span></td></tr>
-                <tr><td>10/17</td><td>CWV를 자체 OTel 수집기로 전송 (<code>f719e19a</code> 외, 12:42 이후)</td><td class="muted">GA와 별도 경로. GA 지표에는 영향 없음</td></tr>
-                <tr><td>10/19 ~ 10/21</td><td>계측 변경 없음 (ga4-report 스킬 커밋 <code>8dcf7a50</code>만)</td><td class="muted">없음</td></tr>
+                <tr><td>10/27</td><td>페이지 전환 view transitions (<code>d72df1cd</code>), news.yceffort.kr 공개 (같은 측정 ID)</td><td class="muted">news 호스트는 총량에만 섞임 (10/26 ~ 11/22 사람 판별 48명). 고정 독자 지표는 <code>hostName</code> 필터로 제외</td></tr>
+                <tr><td>10/28</td><td>헤더, 푸시 구독, 플로팅 목차, 푸터를 공유 패키지로 이동 (<code>47cffb32</code>, <code>851f39eb</code>, <code>4e8ba25a</code>, <code>b4129ceb</code>, <code>4cd3f53c</code> 외)</td><td class="muted">gtag 호출은 파일만 옮겨졌고 이벤트 이름과 파라미터는 그대로 (11/14판에서 diff 확인)</td></tr>
+                <tr><td>11/1</td><td>모바일 헤더 전환 폭을 53rem으로 (<code>44651f12</code>, 08:44)</td><td class="muted">gtag 호출 변경 없음</td></tr>
+                <tr><td>11/3</td><td>크롤러용 정적 셸에 본문 유지, 레이아웃의 Suspense 경계 제거 (<code>b74ccf5a</code>, 14:14). page_view 트래커도 경계 밖으로 나옴</td><td class="muted">gtag 호출 변경 없음. 한국 세션당 페이지 하락(10/26 주부터)보다 뒤라 그 첫 원인은 아님</td></tr>
+                <tr><td>11/14</td><td>포스트 차트를 워커의 Chart.js로 (<code>fceebb99</code>, 18:30), 페이지 전환 view transitions 제거 (<code>5d42d2b8</code>, 23:56)</td><td class="muted">gtag 호출 변경 없음. 제거 뒤 두 주(11/16, 11/23 주) 한국 맥 세션당 페이지는 1.91, 2.13</td></tr>
+                <tr><td>11/16</td><td>CLS 글 발행 (<code>ff2c8f79</code>, 22:16), OG 폰트 번들과 OG 이미지 개편 (<code>19731098</code>, <code>3dea9e36</code>, <code>dc56311a</code>), 홈 대표 카드 수정 (<code>620740a0</code>)</td><td class="muted">발행 커밋의 배포가 실패해 알림 자동 발송이 배포 대기 시간 초과로 끝남. 22:54에 수동 발송 (17명). gtag 호출 변경 없음</td></tr>
+                <tr><td>11/18</td><td>View Transition 글 공개, 글 끝 구독 칸을 주간 메일 폼으로 (<code>ed818613</code>), 구독 공지 배너 (<code>80eb3087</code>), 구독 API (<code>3e129107</code>), 19:57 푸시</td><td class="muted">새 이벤트 <code>newsletter_subscribe_request</code>, <code>newsletter_confirm</code>, <code>newsletter_notice_view</code>, <code>newsletter_notice_click</code>, <code>newsletter_notice_dismiss</code>. 구독 칸 영역(<code>subscribe</code>)의 누름은 메일 구독 신청을 세지 않음</td></tr>
+                <tr><td>11/21</td><td>헤더 로고 회전 수정 (<code>cdea88da</code>, PR #892, 19:17 병합)</td><td class="muted">gtag 호출 변경 없음</td></tr>
+                <tr><td>11/23</td><td>주간 메일 첫 발송 (11:10 수동, 글 4편), 발송 예약을 Vercel Cron으로 (<code>3b68b98c</code>)</td><td class="muted">메일 링크는 newsletter / email 소스로 Email 채널에 잡힘 (11/18 시험 발송 4세션, 11/23 5세션)</td></tr>
+                <tr><td>11/24</td><td>홈 인기 글을 5편으로 (<code>c08f3dde</code>, 19:06), Google Discover용 큰 이미지 미리보기 허용 (<code>0561ad1e</code>, 19:21)</td><td class="muted">gtag 호출 변경 없음. 홈 섹션 클릭 추적이 없어 지표로는 못 봄. Discover 유입은 확인하지 않음</td></tr>
+                <tr><td>11/29</td><td>news 주간 호와 크론, 주간 메일 초안 모드 변수 (<code>b9493242</code> 외 14커밋, 원격 main)</td><td class="muted">로컬 저장소가 15커밋 뒤라 커밋 제목만 확인. gtag 변경 여부는 보지 못함</td></tr>
               </tbody>
             </table>
           </div>
@@ -650,53 +684,61 @@
   </section>
 
   <footer class="notes">
-    <p>데이터: GA4 Data API (G-ND58S24JBX), 생성 2026-10-21 23:12 KST. 기간은 ISO 주(월요일 시작)로 끊었고, 집계 중인 10/19 주는 추세 차트에 점선 테두리 막대로만 넣고 KPI와 평균에서는 뺐습니다. 4주 KPI 기간은 10/19 리포트와 같아 값이 그대로이고(사용자, 세션, 페이지뷰 세 값이 일치함을 확인), 새로 들어온 데이터는 10/19 ~ 10/21 사흘치입니다. 인기 글과 채널은 9/23 ~ 10/21(마지막 날 집계 중) 기준입니다.</p>
-    <p>고정 독자 지표는 <code>hostName</code>이 yceffort.kr이고 <code>human_visit</code>을 보낸 활성 사용자의 <code>newVsReturning</code> 값입니다. research.yceffort.kr은 같은 측정 ID를 쓰지만 발표 연습 같은 저자 방문이 몰려 뺐습니다. <code>human_visit</code>은 두 판별 이벤트를 모두 보내지 않는 사람을 놓치는 한편, 이번 창의 싱가포르 104명과 중국 73명처럼 1:1 크롤러 일부를 사람으로 판별하므로 하한이 아니라 근사치입니다. 봄 평균 104명은 10/14에 4/13 ~ 6/14 아홉 주로 고정한 값이고, 추세 창이 밀려도 다시 계산하지 않습니다.</p>
-    <p>"흔들림 안쪽"은 최근 여덟 주 주간 재방문 독자의 표준편차(18.25명)로 4주 평균 두 개의 차이를 본 값입니다(z ≈ -1.6). 발행 수는 frontmatter의 <code>date</code>로 셌습니다(서비스 워커 시리즈처럼 공개가 늦은 글은 실제 공개 주와 다를 수 있습니다).</p>
-    <p>코호트는 <code>firstSessionDate</code> 기준 주 단위이고, <code>country</code>가 South Korea, <code>hostName</code>이 yceffort.kr인 사용자입니다. KPI의 "새 독자의 다음 주 재방문"은 처음 온 주가 이번 기간 안이고 다음 주가 끝난 코호트(9/21, 9/28, 10/5 주)만 썼고, 직전 값은 8/24 ~ 9/14 네 코호트(1,132명 중 72명)입니다. 경로별 막대는 <code>firstUserSource</code>, 비중 비교는 <code>firstUserDefaultChannelGroup</code>이라 검색 인원이 1,067명과 1,088명으로 조금 다릅니다. z는 두 비율 차이의 정규 근사입니다.</p>
-    <p>글별 재방문과 신규는 <code>pagePath</code> x <code>newVsReturning</code>이라, 한 사람이 같은 기간에 처음 오고 다시 오면 양쪽에 모두 잡힐 수 있습니다. 독자당 체류는 <code>userEngagementDuration</code>을 두 행의 사용자 합으로 나눈 값입니다.</p>
-    <p>웹 푸시 구독자는 notify-push 워크플로 로그의 <code>done: N sent</code> 줄입니다(10/18 실행 39054533589, 39114987054에서 10명. 10/19 이후 글을 보낸 실행이 없어 새 값은 없습니다). 로컬 <code>.env.local</code>의 Upstash 토큰은 401이라 구독 저장소를 직접 읽지 못했습니다. 알림 버튼 판정의 직전 4주 4건은 9/17, 9/19, 9/22, 10/9의 <code>push_subscribe</code>이고, 10/12 1건은 배포 전이라 어느 쪽에도 넣지 않았습니다.</p>
-    <p>관련 글 판정의 사람 기준은 블록을 본 활성 사용자 중 누른 활성 사용자의 비율입니다. 홈 개편 값은 10/14 시안에서 같은 정의로 집계한 것을 옮겼고, 이번에 다시 질의하지 않았습니다. 서피트 수록일은 지문이 하루 10세션 이상 처음 생긴 날로 판정한 추정입니다.</p>
-    <p><code>totalsWeeks</code>는 행 순서가 아니라 dateRange 이름으로 골랐고, 두 기간의 페이지뷰가 일별 합계(9,996, 9,070)와 정확히 일치하는 것으로 검증했습니다. 크롤러 제외 값은 중국, 싱가포르, 세이셸 세션과 참여 세션을 단순히 뺀 것입니다.</p>
-    <p>알림 버튼 이벤트의 <code>source</code> 파라미터는 GA4가 세션의 수동 캠페인 소스로 읽는 것으로 보입니다. 10/16 12시대에 구독한 사용자의 이후 세션이 전부 post_end로 분류된 관측에 근거했고, 공식 문서는 확인하지 않았습니다. 10/16 ~ 10/21 post_end 9세션, tweaks 2세션입니다.</p>
+    <p>데이터: GA4 Data API (G-ND58S24JBX), 생성 2026-11-29 14:35 KST. 기간은 ISO 주(월요일 시작)로 끊었고, 집계 중인 11/23 주는 추세 차트에 점선 테두리 막대로만 넣고 KPI와 평균에서는 뺐습니다. 4주 KPI 기간은 11/18 리포트(10/19 ~ 11/15)에서 한 주 밀린 10/26 ~ 11/22라 세 주가 겹치고, 새로 닫힌 주는 11/16 주뿐입니다. 예정일(12/7)보다 8일 일찍 돌렸고, 11/14에 등록한 고정 독자 판정 창(11/9 ~ 12/6)은 두 주만 닫혔습니다. 인기 글과 채널은 11/1 ~ 11/29(마지막 날 집계 중) 기준입니다.</p>
+    <p>성과의 4주 독자는 <code>human_visit</code>을 보낸 <code>country</code> South Korea, <code>hostName</code> yceffort.kr 활성 사용자의 4주 순 사용자이고, 주별 값을 더한 수가 아닙니다. 해외는 aocr.org처럼 사람으로 판별되는 크롤러가 섞여 뺐고, 그래서 영문판을 읽는 해외 독자도 빠집니다. 낸 글 성적표의 첫 8일은 공개일을 포함한 8일입니다. 공개일은 frontmatter <code>date</code> 이후 블로그 호스트에서 하루 3명 이상 처음 읽은 날로 잡은 근사라서 밤에 냈거나 독자가 적은 글은 하루 늦게 잡힙니다(11/18 19:57에 공개한 View Transition 글이 11/19로, 11/1 아침에 낸 네 편 중 두 편이 11/2로 잡혔습니다). 순위와 중앙값은 5/25 이후 내고 첫 8일이 지난 59편 기준입니다. 서피트 세션은 랜딩이 그 글인 세션 가운데 <code>ref=surfit</code> 쿼리나 서피트 세션 소스가 붙은 것을 5/25부터 더한 값입니다. 11/23에 낸 웹소켓 2편은 창 밖이라 성적표에 없고 12/7판에 나옵니다.</p>
+    <p>고정 독자 지표는 <code>hostName</code>이 yceffort.kr이고 <code>human_visit</code>을 보낸 활성 사용자의 <code>newVsReturning</code> 값입니다. research.yceffort.kr과 news.yceffort.kr은 같은 측정 ID를 쓰지만 호스트 필터로 뺐습니다. <code>human_visit</code>은 두 판별 이벤트를 모두 보내지 않는 사람을 놓치는 한편, 이번 창의 aocr.org 524명처럼 크롤러 일부를 사람으로 판별하므로 하한이 아니라 근사치입니다. 봄 평균 104명은 10/14에 4/13 ~ 6/14 아홉 주로 고정한 값이고, 추세 창이 5/25부터로 밀려 4/13 ~ 5/18 여섯 주는 차트 밖이지만 다시 계산하지 않습니다.</p>
+    <p>"흔들림 안쪽"은 최근 여덟 주(9/28 ~ 11/16) 주간 재방문 독자의 표본 표준편차(21.49명)로 4주 평균 두 개의 차이를 본 값입니다(z ≈ 0.72). 11/14에 등록한 기준(130명, 183명)은 그때의 4주 평균 156.5명 ± 2 × 18.77 × √(2/4)입니다. 11/29에 등록한 주간 메일 기준(확인 10건)은 푸시 버튼 판정에 썼던 값(4주 10건)을 11/18 ~ 12/6의 19일에 그대로 적용한 등록값이고 통계적 근거는 없습니다. 발행 수는 frontmatter의 <code>date</code>로 셌습니다.</p>
+    <p>코호트는 <code>firstSessionDate</code> 기준 주 단위이고, <code>country</code>가 South Korea, <code>hostName</code>이 yceffort.kr인 사용자입니다. KPI의 "새 독자의 다음 주 재방문"은 처음 온 주가 이번 기간 안이고 다음 주가 끝난 코호트(10/26, 11/2, 11/9 주)만 썼고, 직전 값은 9/28 ~ 10/19 네 코호트(1,012명 중 60명)입니다. 두 값의 차이는 z ≈ 0입니다. 경로별 막대는 <code>firstUserSource</code>, 비중 비교는 <code>firstUserDefaultChannelGroup</code>이라 검색 인원이 1,029명과 1,064명으로 조금 다릅니다. 경로로 나눈 질의는 다음 주 재방문 합이 95명으로 나누지 않은 코호트(119명)보다 적고, 원인은 확인하지 못했습니다. z는 두 비율 차이의 정규 근사입니다.</p>
+    <p>글별 재방문과 신규는 <code>pagePath</code> x <code>newVsReturning</code>이라, 한 사람이 같은 기간에 처음 오고 다시 오면 양쪽에 모두 잡힐 수 있습니다. 독자당 체류는 <code>userEngagementDuration</code>을 두 행의 사용자 합으로 나눈 값입니다. 근거의 글별 표는 이번 4주 창 안에서 읽힌 수이고, 성과의 성적표는 글마다 공개 뒤 첫 8일을 따로 질의한 값입니다.</p>
+    <p>웹 푸시 구독자는 notify-push 워크플로 로그의 <code>done: N sent</code> 줄입니다(11/18 실행 44290147087, 11/21 22:22 실행 44908509102, 11/23 실행 45110786571 모두 17명. 11/21 16:31 실행 44880637169는 34건이고 17명에게 두 건으로 보았습니다). 구독 저장소는 직접 읽지 않았습니다. 구독과 권한 거부는 yceffort.kr 호스트의 <code>push_subscribe</code>, <code>push_permission_denied</code> 이벤트이고, 구독은 11/9의 1건이 마지막이며 권한 거부는 11/24에 2건 있었습니다. 푸시 세션 113은 ISO 4주 창의 Mobile Push Notifications 채널 세션이고 <code>totalUsers</code>가 3명입니다. 한 번 푸시를 누른 기기의 이후 직접 방문이 같은 채널로 잡혔는지는 확인하지 못했습니다.</p>
+    <p>주간 메일 수치는 11/18 ~ 11/29의 yceffort.kr 호스트 이벤트입니다. <code>newsletter_subscribe_request</code> 7건, <code>newsletter_confirm</code> 6건(11/18, 11/19, 11/23, 11/24, 11/26, 11/27에 1건씩), <code>newsletter_notice_view</code> 216명, <code>newsletter_notice_click</code> 8명, <code>newsletter_notice_dismiss</code> 32명입니다. 저자 본인의 구독이 섞였는지는 가르지 못했고, Resend의 실구독자 수는 읽지 못했습니다. 11/29 12:08의 주간 메일 실행(46218979131)은 입력 없이 초안만 만들었고, 저장소 변수 목록에 <code>NEWSLETTER_DRY_RUN</code>이 없는 것은 14시 45분쯤 확인했습니다. Vercel 쪽 크론 시크릿이 배포에 반영됐는지는 확인하지 못했습니다.</p>
+    <p>서피트 수록일은 지문이 하루 10세션 이상 처음 생긴 날로 판정한 추정입니다. 서피트 합산은 <code>landingPagePlusQueryString CONTAINS ref=surfit</code>과 <code>sessionSource CONTAINS surfit</code>의 합집합이고, 교집합은 344세션입니다. View Transition 글은 11/23에도 지문 15세션이 있었지만 첫 날이 아니라 수록으로 세지 않았습니다. 11/26의 랜딩과 소스는 그날 하루를 호스트별로 질의한 값이고, 발표와 유입의 인과는 날짜가 겹친다는 것까지만 확인했습니다.</p>
+    <p><code>totalsWeeks</code>는 행 순서가 아니라 dateRange 이름으로 골랐고, 두 기간의 페이지뷰가 일별 합계(9,724, 10,745)와 정확히 일치하는 것으로 검증했습니다. 사람 판별 사용자는 ISO 창에 맞춰 호스트별로 다시 질의한 값의 합(블로그 2,072, research 110, news 48)이고, "한국만" 값은 <code>country</code> 필터만 건 질의입니다(호스트 구분 없음). 한국 세션당 페이지와 평균 세션 시간은 <code>country</code>가 South Korea, <code>hostName</code>이 yceffort.kr인 ISO 주별 질의이고, 서피트를 뺀 값은 같은 필터에서 지문이나 서피트 소스가 붙은 세션을 뺀 것입니다. 저자 본인 방문은 GA4에서 따로 가를 수 없습니다. 계측 커밋은 <code>git log -S"gtag("</code>가 <code>gtag?.(</code> 꼴을 잡지 못해 <code>-G"gtag"</code>로 다시 찾았습니다(11/17 이후 3건, 모두 11/18 주간 메일).</p>
   </footer>
 </div>
 
 <script>
-  const WEEKLY = [{"w":"202617","mon":"4/20","ret":113,"neu":317,"pub":1},{"w":"202618","mon":"4/27","ret":111,"neu":276,"pub":3},{"w":"202619","mon":"5/4","ret":98,"neu":294,"pub":1},{"w":"202620","mon":"5/11","ret":130,"neu":336,"pub":2},{"w":"202621","mon":"5/18","ret":95,"neu":320,"pub":0},{"w":"202622","mon":"5/25","ret":104,"neu":315,"pub":1},{"w":"202623","mon":"6/1","ret":77,"neu":166,"pub":0},{"w":"202624","mon":"6/8","ret":98,"neu":265,"pub":2},{"w":"202625","mon":"6/15","ret":256,"neu":969,"pub":1},{"w":"202626","mon":"6/22","ret":161,"neu":468,"pub":0},{"w":"202627","mon":"6/29","ret":144,"neu":1434,"pub":0},{"w":"202628","mon":"7/6","ret":134,"neu":467,"pub":0},{"w":"202629","mon":"7/13","ret":105,"neu":258,"pub":0},{"w":"202630","mon":"7/20","ret":193,"neu":553,"pub":2},{"w":"202631","mon":"7/27","ret":190,"neu":694,"pub":0},{"w":"202632","mon":"8/3","ret":177,"neu":435,"pub":5},{"w":"202633","mon":"8/10","ret":211,"neu":339,"pub":6},{"w":"202634","mon":"8/17","ret":137,"neu":266,"pub":3},{"w":"202635","mon":"8/24","ret":160,"neu":298,"pub":2},{"w":"202636","mon":"8/31","ret":138,"neu":306,"pub":1},{"w":"202637","mon":"9/7","ret":181,"neu":372,"pub":4},{"w":"202638","mon":"9/14","ret":168,"neu":359,"pub":4},{"w":"202639","mon":"9/21","ret":138,"neu":268,"pub":4},{"w":"202640","mon":"9/28","ret":146,"neu":339,"pub":2},{"w":"202641","mon":"10/5","ret":125,"neu":282,"pub":3},{"w":"202642","mon":"10/12","ret":156,"neu":297,"pub":2},{"w":"202643","mon":"10/19","ret":93,"neu":159,"pub":0,"partial":true}];
-  const LOYAL = [{"t":"소스맵 없이 토스증권의 JavaScript 추적해보기","d":"9/26","y":"2026","inWin":true,"ret":68,"neu":35,"eng":50,"pv":189,"u":103},{"t":"코드를 읽거나 설명할 줄 몰라도, 스펙을 만족하고 버그를 고칠 수 있다면 상관없을까","d":"6/12","y":"2026","inWin":false,"ret":59,"neu":92,"eng":44,"pv":251,"u":151},{"t":"실행하지 않는 JavaScript를 10MiB까지 늘려봤다","d":"9/16","y":"2026","inWin":false,"ret":53,"neu":29,"eng":82,"pv":138,"u":82},{"t":"Rails가 왜 좋았는지는, 만든 사람이 내려놓고 나서야 보였다","d":"9/28","y":"2026","inWin":true,"ret":47,"neu":10,"eng":67,"pv":91,"u":57},{"t":"프론트엔드 개발자를 위한 쿠버네티스 개념 지도: 파드에서 오토스케일러까지","d":"8/5","y":"2026","inWin":false,"ret":46,"neu":26,"eng":64,"pv":161,"u":72},{"t":"SWE-bench로 코딩 에이전트의 모델을 비교하는 방법","d":"10/10","y":"2026","inWin":true,"ret":45,"neu":25,"eng":64,"pv":126,"u":70},{"t":"『남은 판단은 누가 배우는가』 베타리더 모집이 마감되었습니다","d":"9/9","y":"2026","inWin":false,"ret":42,"neu":18,"eng":51,"pv":81,"u":60},{"t":"number-flow 성능 개선기: 애니메이션을 합성 스레드로 옮기기","d":"10/7","y":"2026","inWin":true,"ret":38,"neu":23,"eng":124,"pv":96,"u":61},{"t":"떠난 페이지는 죽지 않고 숨는다: Next.js cacheComponents와 React Activity","d":"9/26","y":"2026","inWin":true,"ret":32,"neu":10,"eng":20,"pv":76,"u":42},{"t":"Next.js 앱의 Marp 슬라이드를 오프라인에 저장하기","d":"9/30","y":"2026","inWin":true,"ret":30,"neu":13,"eng":52,"pv":75,"u":43},{"t":"블로그를 고친 뒤 첫 화면을 다시 재봤다","d":"9/14","y":"2026","inWin":false,"ret":28,"neu":15,"eng":33,"pv":71,"u":43},{"t":"블로그의 JavaScript가 언제 실행되는지 추적해보기","d":"9/22","y":"2026","inWin":true,"ret":27,"neu":13,"eng":22,"pv":71,"u":40}];
-  const ONEOFF = [{"t":"Deep Dive into Effect Systems: From Monads to Algebraic Effects, and Effect-TS's Choices","d":"2/20","y":"2026","inWin":false,"ret":25,"neu":89,"eng":117,"pv":174,"u":114,"en":true},{"t":"React's New Lint Rule: set-state-in-effect","d":"12/16","y":"2025","inWin":false,"ret":10,"neu":48,"eng":74,"pv":72,"u":58,"en":true},{"t":"GitHub Actions cron이 제시간에 실행되지 않는 이유와 대안","d":"1/24","y":"2021","inWin":false,"ret":8,"neu":37,"eng":63,"pv":52,"u":45},{"t":"코딩 에이전트 핵심 개념 완전 가이드","d":"1/17","y":"2026","inWin":false,"ret":11,"neu":30,"eng":94,"pv":46,"u":41}];
-  const TOP_POSTS = [{"t":"코드를 읽거나 설명할 줄 몰라도, 스펙을 만족하고 버그를 고칠 수 있다면 상관없을까","pv":287,"u":139,"eng":50},{"t":"Deep Dive into Effect Systems: From Monads to Algebraic Effects, and Effect-TS's Choices (영문판)","pv":204,"u":102,"eng":139},{"t":"소스맵 없이 토스증권의 JavaScript 추적해보기","pv":199,"u":102,"eng":53},{"t":"프론트엔드 개발자를 위한 쿠버네티스 개념 지도: 파드에서 오토스케일러까지","pv":167,"u":62,"eng":105},{"t":"SWE-bench로 코딩 에이전트의 모델을 비교하는 방법","pv":163,"u":70,"eng":81},{"t":"number-flow 성능 개선기: 애니메이션을 합성 스레드로 옮기기","pv":112,"u":60,"eng":145},{"t":"Rails가 왜 좋았는지는, 만든 사람이 내려놓고 나서야 보였다","pv":97,"u":57,"eng":71},{"t":"블로그의 JavaScript가 언제 실행되는지 추적해보기","pv":88,"u":40,"eng":23},{"t":"web-vitals는 언제 핵심 웹 지표를 보고하는가","pv":85,"u":53,"eng":71},{"t":"AI가 기획과 개발, 디자인의 경계를 지운다면, 무엇이 남는가","pv":82,"u":37,"eng":217}];
-  const DAILY = [["7/22",100,165],["7/23",95,154],["7/24",262,367],["7/25",99,129],["7/26",134,185],["7/27",361,533],["7/28",168,219],["7/29",139,242],["7/30",150,203],["7/31",116,147],["8/1",64,85],["8/2",47,72],["8/3",117,182],["8/4",149,204],["8/5",124,281],["8/6",86,219],["8/7",174,238],["8/8",60,81],["8/9",60,150],["8/10",178,577],["8/11",126,605],["8/12",115,408],["8/13",118,438],["8/14",104,518],["8/15",50,100],["8/16",55,234],["8/17",71,229],["8/18",108,258],["8/19",101,311],["8/20",103,312],["8/21",108,345],["8/22",52,192],["8/23",66,122],["8/24",113,389],["8/25",99,284],["8/26",119,359],["8/27",104,256],["8/28",114,288],["8/29",54,146],["8/30",44,127],["8/31",106,367],["9/1",123,320],["9/2",117,339],["9/3",104,327],["9/4",97,338],["9/5",37,64],["9/6",65,180],["9/7",124,358],["9/8",177,512],["9/9",151,615],["9/10",151,441],["9/11",106,216],["9/12",38,72],["9/13",54,237],["9/14",111,490],["9/15",124,630],["9/16",162,552],["9/17",143,449],["9/18",129,421],["9/19",54,161],["9/20",71,132],["9/21",137,629],["9/22",116,597],["9/23",116,423],["9/24",53,102],["9/25",45,141],["9/26",69,204],["9/27",98,203],["9/28",280,719],["9/29",200,545],["9/30",153,446],["10/1",151,610],["10/2",104,455],["10/3",64,174],["10/4",77,253],["10/5",80,267],["10/6",115,439],["10/7",123,266],["10/8",141,428],["10/9",77,221],["10/10",90,187],["10/11",93,200],["10/12",144,441],["10/13",159,478],["10/14",168,449],["10/15",135,455],["10/16",108,418],["10/17",68,123],["10/18",61,123],["10/19",147,450],["10/20",129,425],["10/21",105,350]];
+  const WEEKLY = [{"w":"202622","mon":"5/25","ret":104,"neu":315,"pub":1},{"w":"202623","mon":"6/1","ret":77,"neu":166,"pub":0},{"w":"202624","mon":"6/8","ret":98,"neu":265,"pub":2},{"w":"202625","mon":"6/15","ret":256,"neu":969,"pub":1},{"w":"202626","mon":"6/22","ret":161,"neu":468,"pub":0},{"w":"202627","mon":"6/29","ret":144,"neu":1434,"pub":0},{"w":"202628","mon":"7/6","ret":134,"neu":467,"pub":0},{"w":"202629","mon":"7/13","ret":105,"neu":258,"pub":0},{"w":"202630","mon":"7/20","ret":193,"neu":553,"pub":2},{"w":"202631","mon":"7/27","ret":190,"neu":694,"pub":0},{"w":"202632","mon":"8/3","ret":177,"neu":435,"pub":5},{"w":"202633","mon":"8/10","ret":211,"neu":339,"pub":6},{"w":"202634","mon":"8/17","ret":137,"neu":266,"pub":3},{"w":"202635","mon":"8/24","ret":160,"neu":298,"pub":2},{"w":"202636","mon":"8/31","ret":138,"neu":306,"pub":1},{"w":"202637","mon":"9/7","ret":181,"neu":372,"pub":4},{"w":"202638","mon":"9/14","ret":168,"neu":359,"pub":4},{"w":"202639","mon":"9/21","ret":138,"neu":268,"pub":4},{"w":"202640","mon":"9/28","ret":146,"neu":339,"pub":2},{"w":"202641","mon":"10/5","ret":125,"neu":282,"pub":3},{"w":"202642","mon":"10/12","ret":156,"neu":297,"pub":2},{"w":"202643","mon":"10/19","ret":175,"neu":374,"pub":2},{"w":"202644","mon":"10/26","ret":166,"neu":470,"pub":5},{"w":"202645","mon":"11/2","ret":129,"neu":660,"pub":1},{"w":"202646","mon":"11/9","ret":165,"neu":298,"pub":5},{"w":"202647","mon":"11/16","ret":186,"neu":381,"pub":4},{"w":"202648","mon":"11/23","ret":139,"neu":322,"pub":1,"partial":true}];
+  const LOYAL = [{"t":"프롬프트로 일한 30일: 주의력은 어떻게 사라지는가","d":"11/14","y":"2026","inWin":true,"ret":120,"neu":155,"eng":67,"pv":343,"u":275},{"t":"코드 리뷰는 어렵다. 사람에게도, AI에게도","d":"11/10","y":"2026","inWin":true,"ret":93,"neu":56,"eng":99,"pv":233,"u":149},{"t":"성능 개선에서 기법은 짧았고 판단은 길었다: 준비, 관측, 대응, 검증, 측정","d":"10/26","y":"2026","inWin":true,"ret":85,"neu":56,"eng":84,"pv":274,"u":141},{"t":"코드를 읽거나 설명할 줄 몰라도, 스펙을 만족하고 버그를 고칠 수 있다면 상관없을까","d":"6/12","y":"2026","inWin":false,"ret":51,"neu":64,"eng":62,"pv":221,"u":115},{"t":"잡코리아 프로덕트 컨퍼런스에서 발표합니다","d":"11/11","y":"2026","inWin":true,"ret":47,"neu":16,"eng":29,"pv":96,"u":63},{"t":"Suspense로 감싼 정적 페이지의 본문은 왜 hidden div에 들어가는가","d":"11/10","y":"2026","inWin":true,"ret":38,"neu":23,"eng":85,"pv":88,"u":61},{"t":"떠난 페이지는 죽지 않고 숨는다: Next.js cacheComponents와 React Activity","d":"9/27","y":"2026","inWin":false,"ret":36,"neu":31,"eng":56,"pv":147,"u":67},{"t":"iOS에서 View Transition이 탭을 종료시킨 이유","d":"11/19","y":"2026","inWin":true,"ret":34,"neu":23,"eng":28,"pv":75,"u":57},{"t":"앱 웹뷰의 핵심 웹 지표를 공용 관측 인프라로 보내기","d":"10/22","y":"2026","inWin":false,"ret":33,"neu":19,"eng":45,"pv":91,"u":52},{"t":"Next.js의 최근 3개는 왜 글 9개를 남겼을까","d":"11/14","y":"2026","inWin":true,"ret":27,"neu":13,"eng":13,"pv":118,"u":40},{"t":"방문이 드문 블로그의 핵심 웹 지표를 직접 수집하기","d":"10/23","y":"2026","inWin":false,"ret":22,"neu":4,"eng":14,"pv":33,"u":26},{"t":"web-vitals는 언제 핵심 웹 지표를 보고하는가","d":"10/18","y":"2026","inWin":false,"ret":20,"neu":7,"eng":30,"pv":51,"u":27}];
+  const ONEOFF = [{"t":"Deep Dive into Effect Systems: From Monads to Algebraic Effects, and Effect-TS's Choices","d":"2/20","y":"2026","inWin":false,"ret":14,"neu":68,"eng":51,"pv":110,"u":82,"en":true},{"t":"React's New Lint Rule: set-state-in-effect","d":"12/16","y":"2025","inWin":false,"ret":12,"neu":63,"eng":78,"pv":92,"u":75,"en":true},{"t":"typescript@7을 설치하면 벌어지는 일들: 블로그 모노레포 마이그레이션 기록","d":"8/10","y":"2026","inWin":false,"ret":12,"neu":37,"eng":85,"pv":62,"u":49},{"t":"왜 여전히 Next.js를 쓰는가","d":"3/23","y":"2026","inWin":false,"ret":6,"neu":39,"eng":141,"pv":62,"u":45},{"t":"자바스크립트 개발자를 위한 AST 이해하기 (2026년 업데이트)","d":"5/10","y":"2021","inWin":false,"ret":14,"neu":30,"eng":95,"pv":65,"u":44}];
+  const TOP_POSTS = [{"t":"프롬프트로 일한 30일: 주의력은 어떻게 사라지는가","pv":394,"u":246,"eng":78},{"t":"코드 리뷰는 어렵다. 사람에게도, AI에게도","pv":292,"u":139,"eng":115},{"t":"코드를 읽거나 설명할 줄 몰라도, 스펙을 만족하고 버그를 고칠 수 있다면 상관없을까","pv":238,"u":99,"eng":92},{"t":"Deep Dive into Effect Systems: From Monads to Algebraic Effects, and Effect-TS's Choices (영문판)","pv":211,"u":54,"eng":117},{"t":"성능 개선에서 기법은 짧았고 판단은 길었다: 준비, 관측, 대응, 검증, 측정","pv":165,"u":48,"eng":60},{"t":"Next.js의 최근 3개는 왜 글 9개를 남겼을까","pv":133,"u":47,"eng":18},{"t":"AI가 기획과 개발, 디자인의 경계를 지운다면, 무엇이 남는가","pv":121,"u":50,"eng":138},{"t":"iOS에서 View Transition이 탭을 종료시킨 이유","pv":117,"u":71,"eng":30},{"t":"z-index: 1이 Chrome의 레이어 합치기를 느리게 만드는 조건","pv":115,"u":67,"eng":61},{"t":"잡코리아 프로덕트 컨퍼런스에서 발표합니다","pv":107,"u":68,"eng":28}];
+  const DAILY = [["8/30",44,127],["8/31",106,367],["9/1",123,320],["9/2",117,339],["9/3",104,327],["9/4",97,338],["9/5",37,64],["9/6",65,180],["9/7",124,358],["9/8",177,512],["9/9",151,615],["9/10",151,441],["9/11",106,216],["9/12",38,72],["9/13",54,237],["9/14",111,490],["9/15",124,630],["9/16",162,552],["9/17",143,449],["9/18",129,421],["9/19",54,161],["9/20",71,132],["9/21",137,629],["9/22",116,597],["9/23",116,423],["9/24",53,102],["9/25",45,141],["9/26",69,204],["9/27",98,203],["9/28",280,719],["9/29",200,545],["9/30",153,446],["10/1",151,610],["10/2",104,455],["10/3",64,174],["10/4",77,253],["10/5",80,267],["10/6",115,439],["10/7",123,266],["10/8",141,428],["10/9",77,221],["10/10",90,187],["10/11",93,200],["10/12",144,441],["10/13",159,478],["10/14",168,449],["10/15",135,455],["10/16",108,418],["10/17",68,123],["10/18",61,123],["10/19",147,450],["10/20",129,425],["10/21",128,430],["10/22",150,555],["10/23",141,503],["10/24",135,436],["10/25",76,249],["10/26",186,518],["10/27",120,456],["10/28",157,522],["10/29",201,459],["10/30",180,360],["10/31",66,122],["11/1",63,199],["11/2",120,441],["11/3",107,322],["11/4",127,329],["11/5",171,461],["11/6",224,434],["11/7",169,253],["11/8",250,300],["11/9",114,317],["11/10",83,263],["11/11",125,368],["11/12",172,448],["11/13",125,401],["11/14",64,405],["11/15",58,131],["11/16",266,581],["11/17",122,295],["11/18",103,350],["11/19",95,234],["11/20",118,358],["11/21",55,167],["11/22",71,230],["11/23",106,323],["11/24",117,325],["11/25",112,364],["11/26",186,596],["11/27",95,281],["11/28",45,97],["11/29",14,17]];
   const SPRING_AVG = 104;
+  const SCORE = [{"path":"/2026/05/react-cache-function-deep-dive","title":"React cache() 딥다이브: 소스 코드로 읽는 요청 단위 메모이제이션","date":"2026-05-30","firstDay":"2026-05-31","closed":true,"ret":26,"neu":6,"eng":44,"surfit":2},{"path":"/2026/06/do-you-need-to-read-code","title":"코드를 읽거나 설명할 줄 몰라도, 스펙을 만족하고 버그를 고칠 수 있다면 상관없을까","date":"2026-06-12","firstDay":"2026-06-12","closed":true,"ret":203,"neu":485,"eng":97,"surfit":83},{"path":"/2026/06/when-job-titles-blur","title":"AI가 기획과 개발, 디자인의 경계를 지운다면, 무엇이 남는가","date":"2026-06-12","firstDay":"2026-06-12","closed":true,"ret":148,"neu":346,"eng":92,"surfit":131},{"path":"/2026/06/learning-what-ai-cant-do","title":"마지막으로 코드를 진지하게 읽은 게 언제인가","date":"2026-06-21","firstDay":"2026-06-21","closed":true,"ret":42,"neu":21,"eng":22,"surfit":1},{"path":"/2026/07/frontend-past-present-after-agents","title":"프론트엔드는 어디서 왔고, 에이전트 이후 어디로 가는가","date":"2026-07-22","firstDay":"2026-07-22","closed":true,"ret":197,"neu":480,"eng":101,"surfit":385},{"path":"/2026/07/frontend-performance-deep-dive-is-out-now","title":"『프런트엔드 성능 최적화 Deep Dive』가 출간되었습니다.","date":"2026-07-22","firstDay":"2026-07-22","closed":true,"ret":62,"neu":58,"eng":17,"surfit":2},{"path":"/2026/08/nodejs-k8s-pod-sizing","title":"Node.js 파드는 왜 그 크기인가: NODE_OPTIONS부터 파드 수까지 직접 재본 사이징","date":"2026-08-03","firstDay":"2026-08-04","closed":true,"ret":29,"neu":3,"eng":34,"surfit":0},{"path":"/2026/08/k8s-for-frontend-1","title":"프론트엔드 개발자를 위한 쿠버네티스 개념 지도: 파드에서 오토스케일러까지","date":"2026-08-05","firstDay":"2026-08-06","closed":true,"ret":104,"neu":63,"eng":93,"surfit":254},{"path":"/2026/08/k8s-for-frontend-2","title":"내 Next.js 앱은 어떻게 파드가 되는가: 컨테이너와 파드를 직접 열어본 기록","date":"2026-08-05","firstDay":"2026-08-06","closed":true,"ret":78,"neu":55,"eng":75,"surfit":136},{"path":"/2026/08/k8s-for-frontend-3","title":"트래픽은 어떻게 내 파드에 도착하는가: ClusterIP부터 port-forward까지","date":"2026-08-06","firstDay":"2026-08-10","closed":true,"ret":12,"neu":4,"eng":47,"surfit":0},{"path":"/2026/08/k8s-for-frontend-4","title":"파드는 어떻게 종료되는가: 배포 중 에러의 원인과 해결을 실측한 기록","date":"2026-08-08","firstDay":"2026-08-10","closed":true,"ret":8,"neu":3,"eng":17,"surfit":0},{"path":"/2026/08/k8s-for-frontend-5","title":"오토스케일링은 자동이지만 즉시가 아니다: HPA의 시간을 구간별로 실측한 기록","date":"2026-08-10","firstDay":"2026-08-10","closed":true,"ret":6,"neu":5,"eng":10,"surfit":25},{"path":"/2026/08/typescript-7-oxc-migration","title":"typescript@7을 설치하면 벌어지는 일들: 블로그 모노레포 마이그레이션 기록","date":"2026-08-10","firstDay":"2026-08-10","closed":true,"ret":34,"neu":18,"eng":43,"surfit":0},{"path":"/2026/08/who-learns-to-judge-interviews","title":"책을 쓰고 있습니다: 『남은 판단은 누가 배우는가』 인터뷰와 베타리더 모집이 마감되었습니다","date":"2026-08-10","firstDay":"2026-08-10","closed":true,"ret":46,"neu":15,"eng":20,"surfit":2},{"path":"/2026/08/number-flow-fork-for-old-browsers","title":"number-flow를 구형 브라우저로 이식하기: 다섯 가지 결정과 두 가지 번복","date":"2026-08-11","firstDay":"2026-08-12","closed":true,"ret":16,"neu":0,"eng":41,"surfit":1},{"path":"/2026/08/framer-motion-banner-frame-drop","title":"framer-motion 배너에서 프레임드랍 없애기: 두 번의 삽질과 이징 함수","date":"2026-08-15","firstDay":"2026-08-16","closed":true,"ret":31,"neu":9,"eng":52,"surfit":39},{"path":"/2026/08/turbopack-scope-hoisting-singleton-split","title":"Next.js turbopack에서 싱글톤이 두 개가 됐다: scope hoisting 버그와 순환 import","date":"2026-08-19","firstDay":"2026-08-19","closed":true,"ret":20,"neu":6,"eng":66,"surfit":1},{"path":"/2026/08/og-scraping-server-1","title":"OG 스크래핑 서버를 Node.js로 짓는다면 (1): 런타임 선택부터 에러율과 지연까지","date":"2026-08-22","firstDay":"2026-08-22","closed":true,"ret":29,"neu":10,"eng":38,"surfit":30},{"path":"/2026/08/og-scraping-server-2","title":"OG 스크래핑 서버를 Node.js로 짓는다면 (2): SSRF는 어떻게 뚫리는가","date":"2026-08-22","firstDay":"2026-08-24","closed":true,"ret":21,"neu":11,"eng":44,"surfit":16},{"path":"/2026/08/rebuilding-a-vendor-sdk","title":"외부 SDK를 뜯어서 내 맘대로 다시 만들기: 단, 로직은 한 줄도 건드리지 않고","date":"2026-08-31","firstDay":"2026-08-31","closed":true,"ret":19,"neu":5,"eng":68,"surfit":2},{"path":"/2026/08/service-worker-caching-1","title":"서비스 워커 캐싱의 동작 원리: 프록시, 라이프사이클, 다섯 가지 전략","date":"2026-08-12","firstDay":"2026-09-04","closed":true,"ret":51,"neu":36,"eng":112,"surfit":85},{"path":"/2026/08/service-worker-caching-2","title":"서비스 워커 캐싱 적용기: App Router의 함정들과 GA4 실측","date":"2026-08-27","firstDay":"2026-09-04","closed":true,"ret":8,"neu":2,"eng":38,"surfit":0},{"path":"/2026/08/service-worker-caching-3","title":"서비스 워커 경유 비용 실측: GA4가 답하지 못한 대조군을 랩에서 만들기","date":"2026-08-28","firstDay":"2026-09-07","closed":true,"ret":15,"neu":19,"eng":124,"surfit":23},{"path":"/2026/09/one-web-on-multiple-webviews","title":"여러 웹뷰에서 하나의 웹 운영하기: 환경 분기를 어댑터로 모은 과정","date":"2026-09-09","firstDay":"2026-09-09","closed":true,"ret":64,"neu":67,"eng":88,"surfit":116},{"path":"/2026/09/porting-markdownlint-cli2-to-rust","title":"드롭인 호환의 진짜 비용: markdownlint-cli2를 Rust로 옮기며 버린 것들","date":"2026-09-08","firstDay":"2026-09-09","closed":true,"ret":11,"neu":6,"eng":11,"surfit":0},{"path":"/2026/09/who-learns-to-judge-beta-reader","title":"『남은 판단은 누가 배우는가』 베타리더 모집이 마감되었습니다","date":"2026-09-09","firstDay":"2026-09-10","closed":true,"ret":43,"neu":41,"eng":67,"surfit":0},{"path":"/2026/09/npm-deep-dive-sejong-books","title":"『npm Deep Dive』가 2026년 세종도서 학술부문에 선정되었습니다","date":"2026-09-11","firstDay":"2026-09-13","closed":true,"ret":21,"neu":11,"eng":15,"surfit":1},{"path":"/2026/09/blog-performance-after-migrations","title":"블로그를 고친 뒤 첫 화면을 다시 재봤다","date":"2026-09-14","firstDay":"2026-09-15","closed":true,"ret":56,"neu":57,"eng":79,"surfit":120},{"path":"/2026/09/markdown-pipeline-to-rust-wasm","title":"블로그의 마크다운 파이프라인을 Rust/WASM으로 옮기기","date":"2026-09-14","firstDay":"2026-09-15","closed":true,"ret":18,"neu":12,"eng":81,"surfit":0},{"path":"/2026/09/tailwind-to-stylex-migration","title":"Tailwind를 StyleX로 옮기며 다시 따져본 성능","date":"2026-09-14","firstDay":"2026-09-15","closed":true,"ret":24,"neu":13,"eng":46,"surfit":2},{"path":"/2026/09/unused-javascript-cost","title":"실행하지 않는 JavaScript를 10MiB까지 늘려봤다","date":"2026-09-16","firstDay":"2026-09-17","closed":true,"ret":49,"neu":21,"eng":70,"surfit":77},{"path":"/2026/09/nextjs-cache-components-activity","title":"떠난 페이지는 죽지 않고 숨는다: Next.js cacheComponents와 React Activity","date":"2026-09-26","firstDay":"2026-09-27","closed":true,"ret":22,"neu":5,"eng":19,"surfit":76},{"path":"/2026/09/tracing-third-party-javascript-without-sourcemaps","title":"소스맵 없이 토스증권의 JavaScript 추적해보기","date":"2026-09-26","firstDay":"2026-09-27","closed":true,"ret":41,"neu":15,"eng":74,"surfit":4},{"path":"/2026/09/building-coldpath-v8-coverage-analyzer","title":"V8 커버리지와 소스맵으로 번들 분석기 만들기","date":"2026-09-22","firstDay":"2026-09-28","closed":true,"ret":12,"neu":6,"eng":11,"surfit":1},{"path":"/2026/09/dhh-rails-world-2026-keynote","title":"Rails가 왜 좋았는지는, 만든 사람이 내려놓고 나서야 보였다","date":"2026-09-28","firstDay":"2026-09-28","closed":true,"ret":31,"neu":6,"eng":79,"surfit":0},{"path":"/2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps","title":"블로그의 JavaScript가 언제 실행되는지 추적해보기","date":"2026-09-22","firstDay":"2026-09-28","closed":true,"ret":20,"neu":7,"eng":21,"surfit":0},{"path":"/2026/09/offline-marp-slides-in-nextjs","title":"Next.js 앱의 Marp 슬라이드를 오프라인에 저장하기","date":"2026-09-30","firstDay":"2026-09-30","closed":true,"ret":21,"neu":11,"eng":67,"surfit":2},{"path":"/2026/10/number-flow-compositor-performance","title":"number-flow 성능 개선기: 애니메이션을 합성 스레드로 옮기기","date":"2026-10-07","firstDay":"2026-10-07","closed":true,"ret":32,"neu":19,"eng":121,"surfit":77},{"path":"/2026/10/swe-bench-before-swapping-models","title":"SWE-bench로 코딩 에이전트의 모델을 비교하는 방법","date":"2026-10-10","firstDay":"2026-10-10","closed":true,"ret":45,"neu":23,"eng":48,"surfit":36},{"path":"/2026/10/how-bundlers-remember-imports","title":"번들러는 import를 어떻게 기억하는가","date":"2026-10-08","firstDay":"2026-10-12","closed":true,"ret":14,"neu":7,"eng":16,"surfit":0},{"path":"/2026/10/cwv-send-on-page-leave","title":"페이지를 떠나는 순간 핵심 웹 지표를 보내기","date":"2026-10-18","firstDay":"2026-10-18","closed":true,"ret":23,"neu":8,"eng":26,"surfit":0},{"path":"/2026/10/web-vitals-report-timing","title":"web-vitals는 언제 핵심 웹 지표를 보고하는가","date":"2026-10-18","firstDay":"2026-10-18","closed":true,"ret":45,"neu":23,"eng":70,"surfit":69},{"path":"/2026/10/cwv-to-tempo-and-mimir","title":"앱 웹뷰의 핵심 웹 지표를 공용 관측 인프라로 보내기","date":"2026-10-22","firstDay":"2026-10-22","closed":true,"ret":48,"neu":38,"eng":89,"surfit":91},{"path":"/2026/10/cwv-self-hosted-blog","title":"방문이 드문 블로그의 핵심 웹 지표를 직접 수집하기","date":"2026-10-23","firstDay":"2026-10-23","closed":true,"ret":25,"neu":7,"eng":16,"surfit":0},{"path":"/2026/10/performance-improvement-workflow","title":"성능 개선에서 기법은 짧았고 판단은 길었다: 준비, 관측, 대응, 검증, 측정","date":"2026-10-26","firstDay":"2026-10-26","closed":true,"ret":71,"neu":39,"eng":90,"surfit":190},{"path":"/2026/10/in-house-swe-bench-from-merged-prs","title":"사내 PR 20건으로 SWE-bench 문항 36개 만들기","date":"2026-11-01","firstDay":"2026-11-01","closed":true,"ret":4,"neu":2,"eng":15,"surfit":0},{"path":"/2026/10/model-swap-experiment-retrospective","title":"코딩 에이전트 모델 교체 실험을 마치며","date":"2026-11-01","firstDay":"2026-11-01","closed":true,"ret":10,"neu":6,"eng":25,"surfit":0},{"path":"/2026/10/claude-code-model-swap-results","title":"Claude Code의 모델을 GLM 5.3으로 바꾸면 생기는 일","date":"2026-11-01","firstDay":"2026-11-02","closed":true,"ret":7,"neu":4,"eng":32,"surfit":2},{"path":"/2026/10/number-flow-forced-layout","title":"number-flow 갱신 경로의 강제 동기 레이아웃 줄이기","date":"2026-11-01","firstDay":"2026-11-02","closed":true,"ret":8,"neu":7,"eng":7,"surfit":0},{"path":"/2026/11/number-flow-blind-agents","title":"number-flow를 에이전트에게 맡기면 어디까지 고칠까","date":"2026-11-03","firstDay":"2026-11-04","closed":true,"ret":15,"neu":15,"eng":85,"surfit":3},{"path":"/2026/11/code-review-hard-for-humans-and-ai","title":"코드 리뷰는 어렵다. 사람에게도, AI에게도","date":"2026-11-10","firstDay":"2026-11-10","closed":true,"ret":87,"neu":53,"eng":98,"surfit":165},{"path":"/2026/11/react-19-2-progressive-chunk-size","title":"Suspense로 감싼 정적 페이지의 본문은 왜 hidden div에 들어가는가","date":"2026-11-09","firstDay":"2026-11-10","closed":true,"ret":34,"neu":20,"eng":88,"surfit":41},{"path":"/2026/11/jobkorea-product-conference-2026","title":"잡코리아 프로덕트 컨퍼런스에서 발표합니다","date":"2026-11-11","firstDay":"2026-11-11","closed":true,"ret":44,"neu":15,"eng":27,"surfit":0},{"path":"/2026/11/how-attention-disappears","title":"프롬프트로 일한 30일: 주의력은 어떻게 사라지는가","date":"2026-11-14","firstDay":"2026-11-14","closed":true,"ret":117,"neu":154,"eng":68,"surfit":315},{"path":"/2026/11/nextjs-page-preservation-memory","title":"Next.js의 최근 3개는 왜 글 9개를 남겼을까","date":"2026-11-14","firstDay":"2026-11-14","closed":true,"ret":27,"neu":13,"eng":13,"surfit":0},{"path":"/2026/11/which-element-caused-cls","title":"블로그의 CLS는 어느 요소가 만들었는가","date":"2026-11-16","firstDay":"2026-11-17","closed":true,"ret":17,"neu":3,"eng":41,"surfit":0},{"path":"/2026/11/view-transition-webkit-snapshot-leak","title":"iOS에서 View Transition이 탭을 종료시킨 이유","date":"2026-11-17","firstDay":"2026-11-19","closed":true,"ret":41,"neu":31,"eng":30,"surfit":74},{"path":"/2026/11/sticky-z-index-layerize","title":"z-index: 1이 Chrome의 레이어 합치기를 느리게 만드는 조건","date":"2026-11-21","firstDay":"2026-11-21","closed":true,"ret":49,"neu":25,"eng":55,"surfit":60},{"path":"/2026/11/websocket-trade-server-securities-basics","title":"주식 체결 프레임의 필드는 어디서 오는가","date":"2026-11-21","firstDay":"2026-11-21","closed":true,"ret":23,"neu":8,"eng":41,"surfit":0},{"path":"/2026/11/websocket-trade-server-path-and-os-basics","title":"체결 한 건은 어떤 길로 브라우저까지 오는가","date":"2026-11-23","firstDay":"2026-11-23","closed":false,"ret":25,"neu":13,"eng":41,"surfit":0}];
+  const SCORE_WIN = ["2026-10-26","2026-11-22"];
   const WEEK_NOTES = {
     "6/15": "「코드를 읽거나 설명할 줄 몰라도」(6/12)가 퍼진 주",
     "6/29": "7/1 크롤러 버스트가 사람으로 잡혀 신규가 부풀었음",
     "7/20": "「프론트엔드는 어디서 왔고」, 성능 Deep Dive 출간 글 (7/22), 7/24 서피트 수록",
     "8/3": "k8s 시리즈 시작",
     "8/10": "k8s 시리즈, TS7 글, 8/11 웹 푸시 시작",
-    "8/24": "직전 비교 기간 시작",
     "9/7": "멀티 웹뷰 글, 베타리더 모집, 서피트 수록 2건",
     "9/14": "성능 개선 시리즈, 실행하지 않는 JavaScript, 9/16 서피트 수록",
-    "9/21": "이번 비교 기간 시작, 추석 연휴, 9/21 서피트 수록, 9/25 관련 글 교체",
-    "9/28": "홈 개편, 스팸 196세션 (사람 판별에는 안 잡힘)",
+    "9/21": "추석 연휴, 9/21 서피트 수록, 9/25 관련 글 교체",
+    "9/28": "직전 비교 기간 시작, 홈 개편, 스팸 196세션 (사람 판별에는 안 잡힘)",
     "10/5": "한글날 (10/9), 10/8 서피트가 number-flow 2편 수록, 이 주부터 중국발 1:1 크롤러 증가",
     "10/12": "10/13 서피트가 SWE-bench 글 수록, 10/16 글 끝 알림 버튼, 10/18 CWV 시리즈 두 편",
-    "10/19": "집계 중 (10/21 밤까지). 10/19 서피트가 web-vitals 보고 시점 글 수록"
+    "10/19": "CWV 두 편 더 발행 (10/22, 10/23), 10/19와 10/23 서피트 수록, 10/22 홈 재구성, 10/24 FEConf 발표",
+    "10/26": "이번 비교 기간 시작, 10/26 성능 개선 글 (푸시 14명), 10/28 서피트 수록 (지문 76세션), 10/28 ~ 10/30 aocr.org 크롤러, 11/1 일요일 아침 SWE-bench 후속 세 편과 number-flow 3편",
+    "11/2": "발행은 11/3 number-flow 에이전트 비교 글 한 편, 서피트 새 수록 없음, 11/5 ~ 11/8 aocr.org 크롤러 342세션 (신규가 부풀었음)",
+    "11/9": "11/9 Suspense 글, 11/10 코드 리뷰 에세이, 11/11 잡코리아 발표 공지, 11/12 서피트 수록 (지문 93세션), 11/14 주의력 에세이와 Next.js 페이지 보존 글, 11/14 밤 view transitions 제거",
+    "11/16": "11/16 서피트가 주의력 에세이 수록 (지문 190세션), 11/16 밤 CLS 글, 11/18 View Transition 글과 글 끝 주간 메일 구독 칸, 11/20 서피트가 View Transition 글 수록 (지문 43세션), 11/21 웹소켓 체결 서버 1편과 z-index 글",
+    "11/23": "집계 중 (11/29 14시까지). 11/23 웹소켓 체결 서버 2편과 주간 메일 첫 발송, 11/24 서피트가 z-index 글 수록 (지문 32세션), 11/26 잡코리아 발표 (신규 114명)"
   };
   const COHORT_CH = [
-    {t: "서피트", rate: 11.3, n: 80, r: 9},
-    {t: "GitHub", rate: 10.5, n: 57, r: 6},
-    {t: "직접 유입", rate: 6.9, n: 757, r: 52},
-    {t: "구글 검색", rate: 3.2, n: 1067, r: 34, alt: true}
+    {t: "GitHub", rate: 12.5, n: 40, r: 5},
+    {t: "직접 유입", rate: 6.6, n: 741, r: 49},
+    {t: "서피트", rate: 6.0, n: 83, r: 5},
+    {t: "구글 검색", rate: 3.2, n: 1029, r: 33, alt: true}
   ];
   const CHANNELS = [
-    {t: "Direct", v: 2464, pct: "50.4%"},
-    {t: "Organic Search", v: 1697, pct: "34.7%"},
-    {t: "Referral", v: 660, pct: "13.5%", warn: "스팸 196 포함"},
-    {t: "Unassigned", v: 50, pct: "1.0%"},
-    {t: "AI Assistant", v: 11, pct: "0.2%"},
-    {t: "Organic Social", v: 3, pct: "0.1%"}
+    {t: "Direct", v: 2452, pct: "46.4%"},
+    {t: "Organic Search", v: 1621, pct: "30.7%"},
+    {t: "Referral", v: 905, pct: "17.1%", warn: "aocr.org 357 포함"},
+    {t: "Unassigned", v: 152, pct: "2.9%", warn: "QR 45 포함"},
+    {t: "Mobile Push Notifications", v: 102, pct: "1.9%", warn: "사용자 3명"},
+    {t: "AI Assistant", v: 29, pct: "0.5%"},
+    {t: "Email", v: 9, pct: "0.2%", warn: "주간 메일"}
   ];
   // [주, 관련 글 [누른, 본], 목차, 이전/다음, 메모]
   const NAV = [
@@ -707,26 +749,21 @@
     ["9/21", [23, 134], [11, 94], [6, 40], "9/25 관련 글 교체, 추석"],
     ["9/28", [21, 138], [17, 105], [3, 52], "홈 개편"],
     ["10/5", [10, 96], [9, 79], [5, 33], "한글날"],
-    ["10/12", [23, 116], [8, 104], [5, 44], "10/16 알림 버튼 (subscribe는 표에서 뺌)"],
-    ["10/19", [13, 62], [12, 90], [2, 23], "집계 중 (10/21 밤까지). 알림 버튼 영역은 48명 중 2명"]
+    ["10/12", [23, 116], [8, 104], [5, 44], "10/16 알림 버튼 (영역 16명 중 3, 표에서 뺌)"],
+    ["10/19", [25, 137], [23, 198], [3, 55], "관련 글 판정 닫음 (두 주 합산 19.0%). 알림 버튼 영역은 106명 중 3"],
+    ["10/26", [19, 128], [14, 128], [5, 48], "11/1 SWE-bench 후속 세 편. 알림 버튼 영역은 104명 중 2"],
+    ["11/2", [16, 131], [8, 133], [2, 67], "알림 버튼 영역은 110명 중 1"],
+    ["11/9", [16, 138], [23, 135], [2, 53], "알림 버튼 영역은 123명 중 0"],
+    ["11/16", [32, 199], [6, 122], [0, 51], "11/18 글 끝 구독 칸을 주간 메일 폼으로. 구독 칸 영역은 174명 중 0"],
+    ["11/23", [12, 119], [8, 109], [1, 51], "집계 중 (11/29 14시까지). 구독 칸 영역은 103명 중 1"]
   ];
   const EVENTS = {
-    "7/22": "발행: 프론트엔드는 어디서 왔고, 성능 Deep Dive 출간 소식 (수 20:53)",
-    "7/24": "서피트가 '프론트엔드는 어디서 왔고' 수록 (지문 192세션)",
-    "7/27": "사용자 361명, 사람 판별 314명 (지문 45세션뿐이라 출처 미확인)",
-    "8/3": "발행: Node.js 파드 사이징 (월 22:53)",
-    "8/5": "발행: k8s 시리즈 1편, 2편 (18:35)",
-    "8/7": "발행: k8s 시리즈 3편 (21:30) / 서피트가 k8s 2편 수록 (지문 56세션)",
-    "8/9": "발행: k8s 시리즈 4편, 5편",
-    "8/10": "발행: TS7 마이그레이션, 인터뷰 공지 / SPA page_view 계측 시작 / 서피트가 k8s 1편 수록 (지문 76세션)",
-    "8/12": "발행: number-flow 이식기",
-    "8/15": "블로그 dev GA 프로덕션 게이트",
+    "8/15":"블로그 dev GA 프로덕션 게이트",
     "8/16": "발행: framer-motion 프레임드랍 (일 11:51)",
     "8/19": "발행: turbopack 싱글톤 분리 버그 (00:32) / 서피트가 framer-motion 글 수록 (지문 16세션)",
     "8/21": "서피트가 k8s 5편 수록 (지문 17세션)",
     "8/22": "발행: OG 스크래핑 서버 1편, 2편 (토 13:10)",
     "8/23": "도선 노출, 클릭 계측 시작",
-    "8/24": "직전 비교 기간 시작 (ISO 주)",
     "8/25": "서피트가 OG 2편 수록 (지문 10세션)",
     "8/26": "서피트가 OG 1편 수록 (지문 10세션)",
     "8/28": "시리즈 목차 기본 펼침 배포 (18:59)",
@@ -742,12 +779,12 @@
     "9/15": "발행: 성능 개선 시리즈 3편 (화 11:47, 한 커밋) / 성능 개편 PR 병합 (11:34, StyleX, markdown-rs, 웹 폰트 제거) / 푸시 수동 발송 20건",
     "9/16": "서피트가 '블로그를 고친 뒤 첫 화면을 다시 재봤다' 수록 (지문 67세션) / 한국 참여율 하락 구간 시작 (9/23까지 52.4%)",
     "9/17": "발행: 실행하지 않는 JavaScript를 10MiB까지 (목 16:55, 푸시 6명 자동 발송)",
-    "9/21": "이번 비교 기간 시작 (ISO 주) / 서피트가 '실행하지 않는 JavaScript' 수록 (지문 43세션). 이후 10/8까지 17일 공백",
+    "9/21": "서피트가 '실행하지 않는 JavaScript' 수록 (지문 43세션). 이후 10/8까지 17일 공백",
     "9/24": "추석 연휴 (9/24 ~ 9/26)",
     "9/25": "추석 / 오래된 글 일괄 비공개, 관련 글을 Jev 순위로 교체 (14:54 ~ 15:25)",
     "9/26": "발행: coldpath 시리즈 1, 2, 3편 (토 22:03), cacheComponents와 Activity (23:48)",
     "9/27": "trafficheap.cc 스팸 시작 (세이셸 32세션)",
-    "9/28": "발행: Rails World 에세이 (월 10:50) / 스팸 164세션 (9/29부터 0) / 홈 개편, 본문 폭 920px, 베타리더 배너 제거 (11:28 ~ 11:42) / research에 FEConf 덱 공개 (17:38)",
+    "9/28": "발행: Rails World 에세이 (월 10:50) / 스팸 164세션 (9/29부터 0) / 홈 개편, 본문 폭 920px, 베타리더 배너 제거 (11:28 ~ 11:42) / research에 FEConf 덱 공개 (17:38) / 직전 비교 기간 시작 (ISO 주)",
     "9/29": "중국발 크롤러 추정 59명 (사용자 59, 세션 60, 페이지뷰 59)",
     "9/30": "발행: Next.js 앱의 Marp 슬라이드를 오프라인에 저장하기 (수 11:23, 푸시 11:44 수동 발송) / 미국발 크롤러 추정 28명 / AI 에이전트용 마크다운 제공 (커밋 13:32) / research 로컬 시험 27세션 (localhost)",
     "10/3": "개천절 (토)",
@@ -761,8 +798,37 @@
     "10/16": "글 끝 알림 받기 버튼 배포, 첫 방문 툴팁 삭제 (12:02) / 구독 1건 (12시대) / 이후 push 이벤트의 source 값이 세션 소스로 잡힘",
     "10/17": "CWV를 자체 OTel 수집기로 보내기 시작 (12:42, GA와 별도 경로)",
     "10/18": "발행: web-vitals는 언제 핵심 웹 지표를 보고하는가 (일 02:36), 페이지를 떠나는 순간 핵심 웹 지표를 보내기 (일 18:21)",
-    "10/19": "서피트가 web-vitals 보고 시점 글 수록 (지문 23세션) / 10/18부터 중국발 1:1:1 사용자가 하루 7 ~ 8명으로 감소",
-    "10/21": "23시까지만 처리된 값 (집계 중) / 알림 권한 거부 2건"
+    "10/19": "서피트가 web-vitals 보고 시점 글 수록 (지문 23세션) / 10/18부터 중국발 1:1:1 사용자가 하루 4 ~ 8명으로 감소",
+    "10/21": "알림 권한 거부 2건",
+    "10/22": "발행: 앱 웹뷰의 핵심 웹 지표를 공용 관측 인프라로 보내기 (수 11:28, 푸시 10명) / 홈을 대표 글 1 + 줄 목록 + 시리즈 카드 4로 재구성 (14:35)",
+    "10/23": "발행: 방문이 드문 블로그의 핵심 웹 지표를 직접 수집하기 (목 13:31, 푸시 10명) / 서피트가 앱 웹뷰 CWV 글 수록 (지문 46세션)",
+    "10/24": "FEConf 2026 발표 (QR 유입 research 85세션, 블로그 6세션) / push 이벤트 source를 placement로, QR, 푸시, RSS 링크 utm, 커서 글로우 CLS 수정 (15:10 ~ 15:38)",
+    "10/25": "일요일에 알림 구독 4건 (출처 미확인)",
+    "10/26": "발행: 성능 개선에서 기법은 짧았고 판단은 길었다 (월 18:02, 푸시 14명) / 서피트가 cacheComponents 글(9/26) 수록 (지문 38세션) / 중국발 1:1:1 25명 / 이번 비교 기간 시작 (ISO 주)",
+    "10/27": "페이지 전환 view transitions (13:50) / news.yceffort.kr 공개 (같은 측정 ID, 호스트 필터로 고정 독자 지표에서 제외)",
+    "10/28": "서피트가 성능 개선 글 수록 (지문 76세션) / 헤더, 목차, 푸터, 푸시 구독 코드를 공유 패키지로 이동 / aocr.org 리퍼럴 1:1:1 시작 (10/30까지 172세션)",
+    "10/29": "aocr.org 미국발 66세션 (참여 0)",
+    "10/30": "aocr.org 싱가포르발 55세션, 미국발 29세션 (참여 9)",
+    "11/1": "발행: SWE-bench 후속 세 편 (일 08:22 푸시, 16명에게 세 건), number-flow 강제 동기 레이아웃 (08:36) / 모바일 헤더 전환 폭 53rem (08:44)",
+    "11/3": "발행: number-flow를 에이전트에게 맡기면 어디까지 고칠까 (화 18:04, 푸시 16명) / 크롤러용 정적 셸에 본문 유지, 레이아웃 Suspense 경계 제거 (14:14)",
+    "11/5": "aocr.org 리퍼럴 재개 (11/8까지 342세션, 대부분 사람 신규로 판별)",
+    "11/6": "aocr.org 121세션 (미국발 88)",
+    "11/8": "aocr.org 싱가포르발 71세션, 미국 (direct) 1:1 65세션",
+    "11/9": "발행: Suspense로 감싼 정적 페이지의 본문은 왜 hidden div에 들어가는가 (월 19:29, 푸시 17명) / 서피트에서 number-flow 2편 다시 11세션 / 알림 구독 1건",
+    "11/10": "발행: 코드 리뷰는 어렵다. 사람에게도, AI에게도 (화 19:38, 푸시 17명)",
+    "11/11": "발행: 잡코리아 프로덕트 컨퍼런스에서 발표합니다 (수 12:35, 푸시 17명) / 서피트가 Suspense 글 수록 (지문 28세션)",
+    "11/12": "서피트가 코드 리뷰 에세이 수록 (지문 93세션, 7/24 이후 최대)",
+    "11/13": "알림 버튼 판정 기한 (10/16 이후 구독 8건) / aocr.org 12세션",
+    "11/14": "발행: 프롬프트로 일한 30일 (토 18:08), Next.js의 최근 3개는 왜 글 9개를 남겼을까 (18:43, 푸시 17명) / 페이지 전환 view transitions 제거 (23:56)",
+    "11/16": "발행: 블로그의 CLS는 어느 요소가 만들었는가 (월 22:16, 배포 실패로 자동 알림은 시간 초과, 22:54 수동 발송 17명) / 서피트가 주의력 에세이 수록 (지문 190세션) / OG 이미지 개편",
+    "11/17": "서피트에서 주의력 에세이 51세션",
+    "11/18": "발행: iOS에서 View Transition이 탭을 종료시킨 이유 (수 19:57 푸시, 푸시 17명) / 글 끝 주간 메일 구독 칸과 구독 공지 배너 배포 (19:57) / 주간 메일 시험 발송 (메일 유입 4세션)",
+    "11/20": "서피트가 View Transition 글 수록 (지문 43세션)",
+    "11/21": "발행: 주식 체결 프레임의 필드는 어디서 오는가 (토 16:31, 푸시 34건), z-index: 1이 Chrome의 레이어 합치기를 느리게 만드는 조건 (22:22, 푸시 17명) / 헤더 로고 회전 수정 (19:17)",
+    "11/23": "발행: 체결 한 건은 어떤 길로 브라우저까지 오는가 (월 13:15, 푸시 17명) / 주간 메일 첫 발송 (11:10 수동, 글 4편, 메일 유입 5세션)",
+    "11/24": "서피트가 z-index 글 수록 (지문 32세션) / 홈 인기 글 5편으로 (19:06), Discover용 큰 이미지 미리보기 허용 (19:21) / 알림 권한 거부 2건",
+    "11/26": "잡코리아 프로덕트 컨퍼런스 발표 (블로그 /series/ai-era-judgment 랜딩 88세션, QR 28세션, research 발표 덱 랜딩 11세션)",
+    "11/29": "14시 조회라 대부분 미처리 (집계 중)"
   };
   const PUB_DATES = Object.keys(EVENTS).filter((d) => EVENTS[d].startsWith("발행"));
 
@@ -937,10 +1003,47 @@
     max: maxOf(COHORT_CH, (r) => r.rate),
     unit: "",
     valOf: (r) => r.rate,
-    valText: (r) => `${r.rate}%`,
+    valText: (r) => `${r.rate.toFixed(1)}%`,
     metaOf: (r) => `${fmt(r.n)}명 중 ${r.r}명`,
     altOf: (r) => r.alt
   });
+
+  // ── 성과: 낸 글의 첫 8일 ───────────────────────────────
+  {
+    const posts = SCORE.filter((r) => r.firstDay);
+    const closed = posts.filter((r) => r.closed);
+    const median = (xs) => {
+      const s = [...xs].sort((a, b) => a - b);
+      const mid = s.length >> 1;
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    };
+    const base = median(closed.map((r) => r.ret));
+    const [start, end] = SCORE_WIN;
+    // 직전 판에서 8일이 덜 찼던 글이 닫힌 값으로 한 번 더 나오도록 창보다 7일 앞에서 시작한다.
+    const from = new Date(Date.parse(start) - 7 * 864e5).toISOString().slice(0, 10);
+    const inWin = posts.filter((r) => r.firstDay >= start && r.firstDay <= end);
+    const open = inWin.filter((r) => !r.closed).length;
+    document.getElementById("score-count").append(String(inWin.length), h("small", null, "편"));
+    document.getElementById("score-over").textContent = `${inWin.filter((r) => r.closed && r.ret >= base).length}편이 중앙값 이상`;
+    document.getElementById("score-note").textContent = `첫 8일 재방문 기준, 26주 중앙값 ${base}명${open ? `. ${open}편은 8일 집계 중` : ""}`;
+    const tbody = document.querySelector("#score-table tbody");
+    for (const r of posts.filter((p) => p.firstDay >= from && p.firstDay <= end).sort((a, b) => b.ret - a.ret)) {
+      const title = h("td", {className: "t-title"}, h("span", {className: "tt", title: r.title}, r.title));
+      const tags = h("span", {className: "tg"});
+      if (r.firstDay < start) tags.append(h("span", {className: "tag", style: "color: var(--muted)"}, "직전 창"));
+      if (!r.closed) tags.append(h("span", {className: "tag"}, "8일 집계 중"));
+      if (tags.childNodes.length) title.append(tags);
+      tbody.append(h("tr", null,
+        title,
+        h("td", {style: "white-space: nowrap; color: var(--ink-2)"}, `${Number(r.firstDay.slice(5, 7))}/${Number(r.firstDay.slice(8))}`),
+        h("td", {className: "num"}, fmt(r.ret)),
+        h("td", {className: "num", style: "color: var(--ink-2)"}, fmt(r.neu)),
+        h("td", {className: "num", style: "color: var(--ink-2)"}, fmtEng(r.eng)),
+        h("td", {className: "num", style: "color: var(--ink-2)"}, fmt(r.surfit)),
+        h("td", {className: "num", style: "white-space: nowrap; color: var(--ink-2)"}, r.closed ? `${1 + closed.filter((c) => c.ret > r.ret).length} / ${closed.length}` : "")));
+    }
+    document.getElementById("score-base").textContent = `순위는 최근 26주에 내고 첫 8일이 지난 ${closed.length}편 가운데 재방문 독자 순입니다. 그 ${closed.length}편의 중앙값은 재방문 ${base}명, 신규 ${median(closed.map((r) => r.neu))}명입니다. 공개일은 하루 3명 이상 처음 읽은 날이고, 서피트 세션은 공개 뒤 지금까지의 합입니다.`;
+  }
 
   // ── loyal posts table ─────────────────────────────────
   {
@@ -1027,13 +1130,16 @@
         if (v > 0) el("text", {x: M.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 10.5, fill: muted}, svg).textContent = fmt(v);
       }
       DAILY.forEach((d, i) => {
-        if (i === 0 || d[0] === "8/1" || d[0] === "9/1" || d[0] === "10/1") el("text", {x: x(i), y: H - M.b + 16, "text-anchor": "middle", "font-size": 10.5, fill: muted}, svg).textContent = d[0];
+        if (i === 0 || (i > 6 && d[0].endsWith("/1"))) el("text", {x: x(i), y: H - M.b + 16, "text-anchor": "middle", "font-size": 10.5, fill: muted}, svg).textContent = d[0];
       });
       const narrow = W < 560;
       for (const [day, label, short] of [["8/10", "8/10 SPA 계측 시작", "SPA 계측"], ["9/11", "9/11 재개 page_view", "재개 계측"]]) {
         const i = DAILY.findIndex((d) => d[0] === day);
+        if (i < 0) continue;
         el("line", {x1: x(i), x2: x(i), y1: M.t - 4, y2: M.t + ih, stroke: muted, "stroke-width": 1}, svg);
-        el("text", {x: x(i) - 6, y: M.t + 6, "text-anchor": "end", "font-size": 10.5, "font-weight": 650, fill: ink2}, svg).textContent = narrow ? short : label;
+        // 창 왼쪽 끝에 가까운 선은 라벨을 오른쪽에 둔다 (y축 눈금과 겹치지 않게)
+        const right = x(i) - M.l < (narrow ? 70 : 140);
+        el("text", {x: x(i) + (right ? 6 : -6), y: M.t + 6, "text-anchor": right ? "start" : "end", "font-size": 10.5, "font-weight": 650, fill: ink2}, svg).textContent = narrow ? short : label;
       }
       for (const d of PUB_DATES) {
         const i = DAILY.findIndex((r) => r[0] === d);
@@ -1044,10 +1150,12 @@
       const path = (idx) => DAILY.map((d, i) => `${i ? "L" : "M"} ${x(i).toFixed(1)} ${y(d[idx]).toFixed(1)}`).join(" ");
       el("path", {d: path(2), fill: "none", stroke: s2, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
       el("path", {d: path(1), fill: "none", stroke: s1, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
-      if (!narrow) {
-        const i = DAILY.findIndex((d) => d[0] === "9/28");
-        el("line", {x1: x(i) - 3, y1: y(DAILY[i][1]) - 6, x2: x(i) - 22, y2: y(845), stroke: muted, "stroke-width": 1}, svg);
-        el("text", {x: x(i) - 26, y: y(845) + 4, "text-anchor": "end", "font-size": 10.5, "font-weight": 650, fill: ink2}, svg).textContent = "9/28 280명 중 164명은 스팸";
+      const spam = DAILY.findIndex((d) => d[0] === "9/28");
+      if (!narrow && spam >= 0) {
+        // 왼쪽에 9/11 라벨이 올 만큼 창 앞쪽이면 주석을 오른쪽에 둔다
+        const side = x(spam) - M.l < 420 ? 1 : -1;
+        el("line", {x1: x(spam) + 3 * side, y1: y(DAILY[spam][1]) - 6, x2: x(spam) + 22 * side, y2: y(845), stroke: muted, "stroke-width": 1}, svg);
+        el("text", {x: x(spam) + 26 * side, y: y(845) + 4, "text-anchor": side > 0 ? "start" : "end", "font-size": 10.5, "font-weight": 650, fill: ink2}, svg).textContent = "9/28 280명 중 164명은 스팸";
       }
       const last = DAILY.length - 1;
       for (const [idx, color] of [[2, s2], [1, s1]]) {
