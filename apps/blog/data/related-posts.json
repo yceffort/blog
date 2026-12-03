@@ -1,5 +1,39 @@
 {
   "ko": {
+    "2026/11/who-pays-for-judgment": [
+      {
+        "slug": "2026/02/frontend-engineering-in-ai-era",
+        "score": 0.59
+      },
+      {
+        "slug": "2026/09/who-learns-to-judge-beta-reader",
+        "score": 0.58
+      },
+      {
+        "slug": "2025/05/frontend-truth-ai-misconceptions",
+        "score": 0.5
+      },
+      {
+        "slug": "2026/07/frontend-past-present-after-agents",
+        "score": 0.45
+      },
+      {
+        "slug": "2026/08/who-learns-to-judge-interviews",
+        "score": 0.44
+      },
+      {
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.38
+      },
+      {
+        "slug": "2025/05/answering-frontend-relevance",
+        "score": 0.31
+      },
+      {
+        "slug": "2026/11/jobkorea-product-conference-2026",
+        "score": 0.3
+      }
+    ],
     "2026/11/which-element-caused-cls": [
       {
         "slug": "2026/10/cwv-self-hosted-blog",
@@ -312,6 +346,10 @@
         "score": 0.6
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.47
+      },
+      {
         "slug": "2026/04/ai-only-amplifies-what-you-see",
         "score": 0.47
       },
@@ -334,10 +372,6 @@
       {
         "slug": "2026/08/who-learns-to-judge-interviews",
         "score": 0.31
-      },
-      {
-        "slug": "2026/07/frontend-past-present-after-agents",
-        "score": 0.19
       }
     ],
     "2026/11/how-attention-disappears": [
@@ -506,8 +540,8 @@
         "score": 0.35
       },
       {
-        "slug": "2025/05/web-performance-analysis-2",
-        "score": 0.27
+        "slug": "2025/11/web-performance-deep-dive-beta-reader",
+        "score": 0.26
       }
     ],
     "2026/10/number-flow-forced-layout": [
@@ -838,16 +872,16 @@
         "score": 0.44
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.43
+      },
+      {
         "slug": "2026/06/when-job-titles-blur",
         "score": 0.38
       },
       {
         "slug": "2026/11/code-review-hard-for-humans-and-ai",
         "score": 0.36
-      },
-      {
-        "slug": "2026/08/who-learns-to-judge-interviews",
-        "score": 0.27
       }
     ],
     "2026/09/unused-javascript-cost": [
@@ -1220,8 +1254,8 @@
         "score": 0.15
       },
       {
-        "slug": "2026/06/when-job-titles-blur",
-        "score": 0.12
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.13
       }
     ],
     "2026/09/building-coldpath-v8-coverage-analyzer": [
@@ -1306,6 +1340,10 @@
         "score": 0.42
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.39
+      },
+      {
         "slug": "2026/09/who-learns-to-judge-beta-reader",
         "score": 0.38
       },
@@ -1320,10 +1358,6 @@
       {
         "slug": "2026/06/when-job-titles-blur",
         "score": 0.32
-      },
-      {
-        "slug": "2025/05/frontend-truth-ai-misconceptions",
-        "score": 0.24
       }
     ],
     "2026/08/typescript-7-oxc-migration": [
@@ -1922,6 +1956,10 @@
         "score": 0.35
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.31
+      },
+      {
         "slug": "2026/04/ai-only-amplifies-what-you-see",
         "score": 0.3
       },
@@ -1932,10 +1970,6 @@
       {
         "slug": "2026/06/when-job-titles-blur",
         "score": 0.27
-      },
-      {
-        "slug": "2026/11/how-attention-disappears",
-        "score": 0.26
       }
     ],
     "2026/06/when-job-titles-blur": [
@@ -2308,8 +2342,8 @@
         "score": 0.4
       },
       {
-        "slug": "2026/06/when-job-titles-blur",
-        "score": 0.25
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.32
       }
     ],
     "2026/03/why-still-nextjs": [
@@ -2658,6 +2692,10 @@
         "score": 0.64
       },
       {
+        "slug": "2020/07/critical-rendering-path",
+        "score": 0.29
+      },
+      {
         "slug": "2026/10/performance-improvement-workflow",
         "score": 0.23
       },
@@ -2676,10 +2714,6 @@
       {
         "slug": "2026/11/tab-indicator-transform-transition",
         "score": 0.14
-      },
-      {
-        "slug": "2026/11/which-element-caused-cls",
-        "score": 0.13
       },
       {
         "slug": "2021/01/effectiveness-of-brotli",
@@ -2716,7 +2750,7 @@
         "score": 0.41
       },
       {
-        "slug": "2026/05/pr-diff-vs-bundle",
+        "slug": "2026/11/who-pays-for-judgment",
         "score": 0.4
       }
     ],
@@ -3368,7 +3402,7 @@
     ],
     "2025/06/naver-pay-fe-summer-internship": [
       {
-        "slug": "2019/08/13/reactjs-interview-questions",
+        "slug": "2026/11/who-pays-for-judgment",
         "score": 0.15
       },
       {
@@ -3490,16 +3524,16 @@
         "score": 0.64
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.58
+      },
+      {
         "slug": "2026/11/how-attention-disappears",
         "score": 0.54
       },
       {
         "slug": "2026/09/who-learns-to-judge-beta-reader",
         "score": 0.52
-      },
-      {
-        "slug": "2026/06/learning-what-ai-cant-do",
-        "score": 0.5
       }
     ],
     "2025/05/web-performance-analysis-2": [
@@ -3614,6 +3648,10 @@
         "score": 0.61
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.52
+      },
+      {
         "slug": "2025/05/answering-frontend-relevance",
         "score": 0.45
       },
@@ -3632,10 +3670,6 @@
       {
         "slug": "2025/05/frontend-challenges-ai-leadership",
         "score": 0.36
-      },
-      {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
-        "score": 0.31
       }
     ],
     "2025/05/frontend-challenges-ai-leadership": [
@@ -3652,6 +3686,10 @@
         "score": 0.43
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.4
+      },
+      {
         "slug": "2025/05/answering-frontend-relevance",
         "score": 0.38
       },
@@ -3666,10 +3704,6 @@
       {
         "slug": "2026/07/frontend-past-present-after-agents",
         "score": 0.32
-      },
-      {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
-        "score": 0.32
       }
     ],
     "2025/05/breaking-growth-plateaus-in-frontend-teams": [
@@ -3680,6 +3714,10 @@
       {
         "slug": "2026/06/do-you-need-to-read-code",
         "score": 0.39
+      },
+      {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.36
       },
       {
         "slug": "2025/05/frontend-truth-ai-misconceptions",
@@ -3700,10 +3738,6 @@
       {
         "slug": "2026/02/frontend-engineering-in-ai-era",
         "score": 0.29
-      },
-      {
-        "slug": "2026/11/how-attention-disappears",
-        "score": 0.27
       }
     ],
     "2025/05/answering-frontend-relevance": [
@@ -3736,8 +3770,8 @@
         "score": 0.32
       },
       {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
-        "score": 0.24
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.3
       }
     ],
     "2025/04/web-performance-help": [
@@ -5156,15 +5190,15 @@
         "score": 0.2
       },
       {
+        "slug": "2025/12/nextjs-react-security-vulnerability",
+        "score": 0.15
+      },
+      {
         "slug": "2026/05/bun-rust-rewrite-real-story",
         "score": 0.1
       },
       {
         "slug": "2026/03/react-is-whose",
-        "score": 0.1
-      },
-      {
-        "slug": "2026/06/learning-what-ai-cant-do",
         "score": 0.1
       }
     ],
@@ -5530,15 +5564,15 @@
         "score": 0.13
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.11
+      },
+      {
         "slug": "2026/06/do-you-need-to-read-code",
         "score": 0.11
       },
       {
         "slug": "2025/05/frontend-truth-ai-misconceptions",
-        "score": 0.11
-      },
-      {
-        "slug": "2020/05/var-let-const-hoisting",
         "score": 0.11
       }
     ],
@@ -10100,6 +10134,40 @@
     ]
   },
   "en": {
+    "2026/11/who-pays-for-judgment": [
+      {
+        "slug": "2026/02/frontend-engineering-in-ai-era",
+        "score": 0.67
+      },
+      {
+        "slug": "2026/07/frontend-past-present-after-agents",
+        "score": 0.44
+      },
+      {
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.38
+      },
+      {
+        "slug": "2026/11/code-review-hard-for-humans-and-ai",
+        "score": 0.28
+      },
+      {
+        "slug": "2026/11/how-attention-disappears",
+        "score": 0.23
+      },
+      {
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
+        "score": 0.23
+      },
+      {
+        "slug": "2026/05/bun-rust-rewrite-real-story",
+        "score": 0.15
+      },
+      {
+        "slug": "2026/10/model-swap-experiment-retrospective",
+        "score": 0.14
+      }
+    ],
     "2026/11/which-element-caused-cls": [
       {
         "slug": "2026/10/cwv-self-hosted-blog",
@@ -10466,12 +10534,12 @@
         "score": 0.25
       },
       {
-        "slug": "2026/11/how-attention-disappears",
-        "score": 0.18
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.2
       },
       {
-        "slug": "2026/06/when-job-titles-blur",
-        "score": 0.16
+        "slug": "2026/11/how-attention-disappears",
+        "score": 0.18
       }
     ],
     "2026/10/web-vitals-report-timing": [
@@ -10556,10 +10624,6 @@
         "score": 0.63
       },
       {
-        "slug": "2026/11/which-element-caused-cls",
-        "score": 0.46
-      },
-      {
         "slug": "2026/08/service-worker-caching-3",
         "score": 0.41
       },
@@ -10574,6 +10638,10 @@
       {
         "slug": "2025/05/web-performance-analysis-2",
         "score": 0.27
+      },
+      {
+        "slug": "2026/11/sticky-z-index-layerize",
+        "score": 0.25
       }
     ],
     "2026/10/number-flow-forced-layout": [
@@ -11656,11 +11724,11 @@
         "score": 0.07
       },
       {
-        "slug": "2026/05/react-cache-function-deep-dive",
-        "score": 0.07
+        "slug": "2026/10/cwv-self-hosted-blog",
+        "score": 0.06
       },
       {
-        "slug": "2026/10/cwv-self-hosted-blog",
+        "slug": "2021/05/ast-for-javascript",
         "score": 0.06
       }
     ],
@@ -11708,6 +11776,10 @@
         "score": 0.36
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.27
+      },
+      {
         "slug": "2026/11/how-attention-disappears",
         "score": 0.24
       },
@@ -11725,10 +11797,6 @@
       },
       {
         "slug": "2026/04/ai-only-amplifies-what-you-see",
-        "score": 0.2
-      },
-      {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
         "score": 0.2
       }
     ],
@@ -12000,8 +12068,8 @@
         "score": 0.33
       },
       {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
-        "score": 0.28
+        "slug": "2026/05/good-package-for-long-term-users",
+        "score": 0.25
       }
     ],
     "2026/05/good-package-for-long-term-users": [
@@ -12090,6 +12158,10 @@
         "score": 0.5
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.45
+      },
+      {
         "slug": "2026/10/claude-code-model-swap-results",
         "score": 0.45
       },
@@ -12100,10 +12172,6 @@
       {
         "slug": "2026/10/model-swap-experiment-retrospective",
         "score": 0.38
-      },
-      {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
-        "score": 0.27
       }
     ],
     "2026/03/why-still-nextjs": [
@@ -12502,16 +12570,16 @@
         "score": 0.43
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.4
+      },
+      {
         "slug": "2026/06/learning-what-ai-cant-do",
         "score": 0.39
       },
       {
         "slug": "2026/05/pr-diff-vs-bundle",
         "score": 0.28
-      },
-      {
-        "slug": "2026/11/number-flow-blind-agents",
-        "score": 0.27
       }
     ],
     "2026/02/effect-ts-deep-dive": [
@@ -12932,6 +13000,10 @@
         "score": 0.64
       },
       {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.62
+      },
+      {
         "slug": "2026/06/do-you-need-to-read-code",
         "score": 0.56
       },
@@ -12950,10 +13022,6 @@
       {
         "slug": "2026/06/learning-what-ai-cant-do",
         "score": 0.42
-      },
-      {
-        "slug": "2026/05/bun-rust-rewrite-real-story",
-        "score": 0.27
       }
     ],
     "2025/05/web-performance-analysis-2": [
