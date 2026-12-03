@@ -1,15 +1,4 @@
 import * as stylex from '@stylexjs/stylex'
-const motion_hero_hue = stylex.keyframes({
-  '0%': {
-    backgroundPosition: '0% 50%',
-  },
-  '100%': {
-    backgroundPosition: '0% 50%',
-  },
-  '50%': {
-    backgroundPosition: '100% 50%',
-  },
-})
 const styles = stylex.create({
   reading_progress_dial: {
     '@layer site': {
@@ -100,10 +89,7 @@ const styles = stylex.create({
       display: 'inline-flex',
       alignItems: 'center',
       padding: '10px 0 24px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.16em',
-      textTransform: 'uppercase',
+      fontSize: '13px',
       color: {
         default: 'var(--ink-3)',
         ':hover': 'var(--primary)',
@@ -159,10 +145,7 @@ const styles = stylex.create({
   },
   post_eyebrow: {
     '@layer site': {
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.2em',
-      textTransform: 'uppercase',
+      fontSize: '13px',
       color: 'var(--primary)',
     },
   },
@@ -196,28 +179,6 @@ const styles = stylex.create({
       gap: '6px',
     },
   },
-  post_stats: {
-    '@layer site': {
-      display: 'flex',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
-      color: 'var(--ink-3)',
-      gap: '22px',
-    },
-  },
-  element_b: {
-    '@layer site': {
-      display: 'block',
-      marginBottom: '2px',
-      fontFamily: 'var(--font-sans), sans-serif',
-      fontSize: '18px',
-      fontWeight: '700',
-      letterSpacing: '-0.01em',
-      color: 'var(--ink)',
-    },
-  },
   post_title: {
     '@layer site': {
       fontSize: 'clamp(32px, 5.5vw, 64px)',
@@ -229,23 +190,7 @@ const styles = stylex.create({
   },
   element_em: {
     '@layer site': {
-      backgroundColor: 'transparent',
-      backgroundImage:
-        'linear-gradient(\n    120deg,\n    var(--primary) 0%,\n    var(--primary-2) 50%,\n    var(--primary-3) 100%\n  )',
-      WebkitBackgroundClip: 'text',
-      backgroundClip: 'text',
-      backgroundSize: '200% 100%',
-      fontFamily: 'inherit',
-      fontStyle: 'normal !important',
-      color: 'transparent !important',
-      animationName: motion_hero_hue,
-      animationDuration: '10s',
-      animationTimingFunction: 'ease-in-out',
-      animationDelay: '0s',
-      animationIterationCount: 'infinite',
-      animationDirection: 'normal',
-      animationFillMode: 'none',
-      animationPlayState: 'running',
+      fontStyle: 'normal',
     },
   },
   em_in_title: {
@@ -285,8 +230,6 @@ export const post_author = stylex.props(styles.post_author).className!
 export const nm = stylex.props(styles.nm).className!
 export const sub = stylex.props(styles.sub).className!
 export const post_tags_row = stylex.props(styles.post_tags_row).className!
-export const post_stats = stylex.props(styles.post_stats).className!
-export const element_b = stylex.props(styles.element_b).className!
 export const post_title = stylex.props(styles.post_title).className!
 export const title_em = stylex.props(
   styles.element_em,

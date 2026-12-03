@@ -181,12 +181,12 @@ export default function SubscribeCta({lang = 'ko'}: {lang?: 'ko' | 'en'}) {
                   disabled={pushState === 'busy'}
                   onClick={() => void togglePush()}
                 >
-                  브라우저 알림 받기 →
+                  브라우저 알림 받기
                 </button>
               ) : null}
               {/* oxlint-disable-next-line next/no-html-link-for-pages -- 피드는 페이지가 아니라 XML 라우트다 */}
               <a href="/feed.xml" className="post-subscribe-link">
-                RSS 구독 →
+                RSS 구독
               </a>
             </>
           }
@@ -197,7 +197,7 @@ export default function SubscribeCta({lang = 'ko'}: {lang?: 'ko' | 'en'}) {
   const rssLink = (
     // oxlint-disable-next-line next/no-html-link-for-pages -- 피드는 페이지가 아니라 XML 라우트다
     <a href="/en/feed.xml" className="post-subscribe-link">
-      Subscribe via RSS →
+      Subscribe via RSS
     </a>
   )
 

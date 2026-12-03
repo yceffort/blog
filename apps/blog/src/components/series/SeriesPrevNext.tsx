@@ -14,13 +14,13 @@ interface SeriesPrevNextProps {
 const LABELS = {
   ko: {
     aria: '시리즈 이전/다음 글',
-    prev: '← 이전 편',
-    next: '다음 편 →',
+    prev: '이전 편',
+    next: '다음 편',
   },
   en: {
     aria: 'Previous/next post in series',
-    prev: '← Previous',
-    next: 'Next →',
+    prev: 'Previous',
+    next: 'Next',
   },
 }
 export default function SeriesPrevNext({

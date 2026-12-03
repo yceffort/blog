@@ -330,10 +330,7 @@
     background-repeat: repeat;
     background-position: initial;
     background-size: auto;
-    font-family: var(--font-mono), monospace;
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 12px;
     color: var(--primary);
     background-origin: padding-box;
   }
@@ -488,9 +485,7 @@
     text-underline-offset: 3px;
   }
   .series-endnav-label {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: 12px;
     color: var(--ink-3);
     transition: color 0.16s ease;
   }
@@ -511,11 +506,8 @@
   }
   .post-related-title {
     margin-bottom: 14px;
-    font-family: var(--font-mono), monospace;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .post-footer .issue {
@@ -528,7 +520,6 @@
   .series-nav-progress {
     font-family: var(--font-mono), monospace;
     font-size: 11px;
-    letter-spacing: 0.06em;
     color: var(--ink-3);
   }
   .series-nav-list li em {
@@ -536,7 +527,6 @@
     font-family: var(--font-mono), monospace;
     font-size: 11px;
     font-style: normal;
-    letter-spacing: 0.06em;
     color: var(--ink-4);
   }
   .series-nav-list summary:hover {
@@ -563,16 +553,16 @@
     color: var(--ink);
   }
   .post-slide-note-link:hover {
-    color: var(--primary-2);
+    color: var(--ink);
   }
   .post-article a:hover {
-    color: var(--primary-2);
+    color: var(--ink);
   }
   .post-footer a:hover {
-    color: var(--primary-2);
+    color: var(--ink);
   }
   .post-subscribe-link:hover {
-    color: var(--primary-2);
+    color: var(--ink);
   }
   .post-subscribe-link {
     flex-shrink: 0;

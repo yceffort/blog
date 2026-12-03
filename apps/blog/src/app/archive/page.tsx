@@ -51,7 +51,6 @@ export default async function ArchivePage() {
   return (
     <div className="page-view archive-view">
       <header className={`archive-head ${archiveStyles.archive_head}`}>
-        <span className="sec-count">ARCHIVE</span>
         <h1 className={archiveStyles.element_h1}>전체 글</h1>
         <p className={`archive-sub ${archiveStyles.archive_sub}`}>
           {posts.length}개의 글{'\u2003'}

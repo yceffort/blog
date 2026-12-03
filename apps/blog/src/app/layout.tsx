@@ -1,6 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
 import {
-  AmbientEffects,
   AppleStartupImages,
   BotTracker,
   GoogleAnalyticsPageViewTracker,
@@ -19,7 +18,6 @@ import type {ReactNode} from 'react'
 import {CwvTelemetry} from '@/components/analytics/CwvTelemetry'
 import {GoogleAnalyticsWebVitalsTracker} from '@/components/analytics/GoogleAnalyticsWebVitalsTracker'
 import {InternalNavTracker} from '@/components/analytics/InternalNavTracker'
-import * as ambientStyles from '@/components/layout/ambient.styles'
 import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import NavigationDirection from '@/components/layout/NavigationDirection'
 import PullToRefresh from '@/components/pwa/PullToRefresh'
@@ -136,13 +134,6 @@ export default async function Layout({children}: {children: ReactNode}) {
         </head>
         <body className={stylex.props(sx.body).className}>
           <NavigationDirection />
-          <AmbientEffects
-            classNames={{
-              animBg: ambientStyles.effect_anim_bg,
-              grain: ambientStyles.effect_grain,
-              cursorGlow: ambientStyles.effect_cursor_glow,
-            }}
-          />
           <PullToRefresh />
           {/* 본문을 Suspense로 감싸면 React가 12.8KB를 넘는 경계는 완성돼 있어도 hidden 세그먼트로
               빼내므로 JS 없는 크롤러가 본문을 못 읽는다. usePathname 소비자는 경계 없이도 빌드가 통과한다 */}

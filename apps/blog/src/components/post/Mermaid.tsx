@@ -22,16 +22,6 @@ function buildThemeVariables(isDark: boolean) {
   }
   const s = getComputedStyle(document.documentElement)
   const primary = readTokenColor(s, '--primary', isDark ? '#818cf8' : '#6366f1')
-  const primary2 = readTokenColor(
-    s,
-    '--primary-2',
-    isDark ? '#a78bfa' : '#a78bfa',
-  )
-  const primary3 = readTokenColor(
-    s,
-    '--primary-3',
-    isDark ? '#f472b6' : '#ec4899',
-  )
   const surface = readTokenColor(s, '--surface', isDark ? '#16161f' : '#ffffff')
   const surface2 = readTokenColor(
     s,
@@ -49,10 +39,10 @@ function buildThemeVariables(isDark: boolean) {
     primaryBorderColor: primary,
     primaryTextColor: ink,
     secondaryColor: surface2,
-    secondaryBorderColor: primary2,
+    secondaryBorderColor: primary,
     secondaryTextColor: ink,
     tertiaryColor: surface,
-    tertiaryBorderColor: primary3,
+    tertiaryBorderColor: primary,
     tertiaryTextColor: ink,
     lineColor: primary,
     textColor: ink2,

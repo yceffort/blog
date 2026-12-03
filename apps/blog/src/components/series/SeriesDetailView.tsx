@@ -93,10 +93,6 @@ export default async function SeriesDetailView({
       <section
         className={`post-masthead ${readingProgressStyles.post_masthead}`}
       >
-        <div className={`post-eyebrow ${readingProgressStyles.post_eyebrow}`}>
-          ◆ SERIES{'\u2003'}
-          {posts.length} POSTS
-        </div>
         <ViewTransition name={`series-${slug}`} share="morph">
           <h1 className={`post-title ${readingProgressStyles.post_title}`}>
             <EmphasizedTitle title={title} />
@@ -107,20 +103,19 @@ export default async function SeriesDetailView({
 
       {body.trim() && (
         <div className="series-readme">
-          <span className="series-nav-kicker">README</span>
+          <span className="series-nav-kicker">Readme</span>
           <PostArticle body={body} path={path} />
         </div>
       )}
 
-      <div className={`sec-head ${sectionStyles.sec_head}`}>
+      <div className={`sec-head ${sectionStyles.sec_head_sm}`}>
         <div>
-          <span className={`sec-count ${sectionStyles.sec_count}`}>
-            {String(posts.length).padStart(2, '0')} ITEMS
-          </span>
-          <h2 className={sectionStyles.element_h2}>{allPosts}</h2>
+          <h2 className={sectionStyles.sec_title}>{allPosts}</h2>
         </div>
-        <div className={`line ${sectionStyles.line}`} />
-        <div className={`hint ${sectionStyles.hint}`}>in order</div>
+        <div className={`line ${sectionStyles.line_flush}`} />
+        <div className={`hint ${sectionStyles.hint_flush}`}>
+          {posts.length} posts, in order
+        </div>
       </div>
       <section className={`rec-list series-thread ${recentStyles.rec_list}`}>
         {posts.map((post, i) => (

@@ -17,15 +17,7 @@ const styles = stylex.create({
       },
       borderRadius: 'var(--radius)',
       backgroundColor: 'var(--surface)',
-      transition: 'border-color 200ms, box-shadow 200ms',
-      boxShadow: {
-        default: null,
-        ':hover': '0 10px 40px -20px var(--primary)',
-      },
-      '--featured-thumb-transform': {
-        default: null,
-        ':hover': 'scale(1.04)',
-      },
+      transition: 'border-color 200ms',
     },
   },
   thumb: {
@@ -55,8 +47,11 @@ const styles = stylex.create({
   thumb_img: {
     '@layer site': {
       objectFit: 'cover',
-      transition: 'transform 700ms cubic-bezier(0.2, 0.9, 0.2, 1)',
-      transform: 'var(--featured-thumb-transform, none)',
+      // 썸네일 바탕이 밝은 종이색이라 다크 모드에서는 밝기를 낮춘다
+      filter: {
+        default: null,
+        ':is(.dark *)': 'brightness(0.8)',
+      },
     },
   },
   body: {
@@ -101,7 +96,6 @@ const styles = stylex.create({
     '@layer site': {
       fontFamily: 'var(--font-mono), monospace',
       fontSize: '12px',
-      letterSpacing: '0.05em',
       color: 'var(--ink-3)',
     },
   },

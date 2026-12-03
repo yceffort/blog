@@ -264,11 +264,7 @@ const MobileNav = memo(function MobileNavBase({menu}: MobileNavProps) {
 
                 <div
                   className={classNames.heading}
-                  style={{
-                    color: 'var(--ink-4)',
-                    fontFamily: 'var(--font-mono), monospace',
-                    letterSpacing: '0.18em',
-                  }}
+                  style={{color: 'var(--ink-4)'}}
                 >
                   Navigation
                 </div>
@@ -297,7 +293,6 @@ const MobileNav = memo(function MobileNavBase({menu}: MobileNavProps) {
                           style={{
                             fontFamily: 'var(--font-mono), monospace',
                             color: active ? 'var(--primary)' : 'var(--ink-4)',
-                            letterSpacing: '0.08em',
                           }}
                         >
                           {String(i + 1).padStart(2, '0')}
@@ -330,10 +325,7 @@ const MobileNav = memo(function MobileNavBase({menu}: MobileNavProps) {
                         ) : active ? (
                           <span
                             className={classNames.activeDot}
-                            style={{
-                              background: 'var(--primary-3)',
-                              boxShadow: '0 0 10px var(--primary-3)',
-                            }}
+                            style={{background: 'var(--primary)'}}
                           />
                         ) : (
                           <svg

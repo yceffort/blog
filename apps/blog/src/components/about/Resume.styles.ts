@@ -164,10 +164,8 @@ const styles = stylex.create({
   },
   resume_eyebrow: {
     '@layer site': {
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
+      fontSize: '12px',
       fontWeight: '500',
-      letterSpacing: '0.08em',
       color: 'var(--ink-3)',
     },
   },

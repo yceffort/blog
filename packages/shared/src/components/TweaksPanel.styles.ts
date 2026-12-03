@@ -307,25 +307,11 @@ const styles = stylex.create({
       cursor: 'pointer',
     },
   },
-  element_label: {
-    '@layer site': {
-      display: 'block',
-      marginBottom: '8px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '10px',
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
-      color: 'var(--ink-3)',
-    },
-  },
   tweaks_label: {
     '@layer site': {
       display: 'block',
       marginBottom: '8px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '10px',
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
+      fontSize: '12px',
       color: 'var(--ink-3)',
     },
   },
@@ -500,26 +486,6 @@ const styles = stylex.create({
       },
     },
   },
-  element_input: {
-    '@layer site': {
-      width: {
-        default: null,
-        ':is([type="range"])': '100%',
-      },
-      accentColor: {
-        default: null,
-        ':is([type="range"])': 'var(--primary)',
-      },
-    },
-  },
-  tweaks_val: {
-    '@layer site': {
-      marginLeft: '6px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      color: 'var(--ink-3)',
-    },
-  },
   tweaks_toggle: {
     '@layer site': {
       display: 'flex',
@@ -680,14 +646,11 @@ export const tweaks_panel = stylex.props(styles.tweaks_panel).className!
 export const tweaks_handle = stylex.props(styles.tweaks_handle).className!
 export const element_h3 = stylex.props(styles.element_h3).className!
 export const x = stylex.props(styles.x).className!
-export const element_label = stylex.props(styles.element_label).className!
 export const tweaks_label = stylex.props(styles.tweaks_label).className!
 export const tweaks_row_next = stylex.props(styles.tweaks_row_next).className!
 export const tweaks_swatches = stylex.props(styles.tweaks_swatches).className!
 export const tweaks_sw = stylex.props(styles.tweaks_sw).className!
 export const tweaks_theme = stylex.props(styles.tweaks_theme).className!
 export const tweaks_theme_btn = stylex.props(styles.tweaks_theme_btn).className!
-export const element_input = stylex.props(styles.element_input).className!
-export const tweaks_val = stylex.props(styles.tweaks_val).className!
 export const tweaks_toggle = stylex.props(styles.tweaks_toggle).className!
 export const tweaks_switch = stylex.props(styles.tweaks_switch).className!

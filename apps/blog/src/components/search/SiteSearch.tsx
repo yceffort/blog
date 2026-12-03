@@ -231,7 +231,7 @@ export default function SiteSearch() {
                   className={`search-archive-link ${searchStyles.search_archive_link}`}
                   onClick={handleClose}
                 >
-                  연도별로 둘러보기 →
+                  연도별로 둘러보기
                 </Link>
               </div>
             )}

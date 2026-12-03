@@ -6,7 +6,6 @@ const YEAR_RE = /^(19|20)\d{2}$/
 // [year]/[...slug] 라우트가 아무 문자열이나 연도로 받아 PPR 셸을 200으로 반환하므로,
 // 유효할 수 없는 경로는 라우팅 전에 걸러 진짜 404를 반환한다
 const MULTI_SEGMENT_PREFIXES = new Set([
-  'tags',
   'pages',
   'series',
   'demos',
@@ -24,7 +23,6 @@ const EN_PREFIXES = new Set([
   'about',
   'resume',
   'series',
-  'tags',
   'saved',
 ])
 

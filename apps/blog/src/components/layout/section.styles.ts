@@ -3,21 +3,20 @@ const styles = stylex.create({
   sec_head: {
     '@layer site': {
       display: 'flex',
-      alignItems: 'flex-end',
       marginTop: '8px',
-      padding: '28px 0 20px',
       gap: '20px',
     },
   },
-  sec_count: {
+  sec_head_lg: {
     '@layer site': {
-      display: 'block',
-      marginBottom: '6px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.15em',
-      textTransform: 'uppercase',
-      color: 'var(--ink-3)',
+      alignItems: 'flex-end',
+      padding: '28px 0 20px',
+    },
+  },
+  sec_head_sm: {
+    '@layer site': {
+      alignItems: 'center',
+      padding: '28px 0 16px',
     },
   },
   element_h2: {
@@ -29,19 +28,19 @@ const styles = stylex.create({
       color: 'var(--ink)',
     },
   },
-  element_em: {
+  sec_title: {
     '@layer site': {
-      fontFamily: 'var(--font-serif), serif',
-      fontStyle: 'italic',
-      fontWeight: '500',
-      color: 'var(--ink-3)',
+      fontSize: '20px',
+      fontWeight: '700',
+      lineHeight: '1.2',
+      letterSpacing: '-0.01em',
+      color: 'var(--ink)',
     },
   },
   line: {
     '@layer site': {
       flex: '1',
       height: '1px',
-      marginBottom: '18px',
       backgroundColor: 'transparent',
       backgroundImage: {
         default:
@@ -53,21 +52,37 @@ const styles = stylex.create({
   },
   hint: {
     '@layer site': {
-      marginBottom: '18px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.08em',
-      textTransform: 'uppercase',
+      fontSize: '13px',
       whiteSpace: 'nowrap',
-      color: 'var(--ink-4)',
+      color: 'var(--ink-3)',
+    },
+  },
+  hint_link: {
+    '@layer site': {
+      color: 'var(--primary)',
+    },
+  },
+  // 큰 제목 옆에서는 선과 힌트를 글자 밑줄 높이로 올린다
+  baseline_offset: {
+    '@layer site': {
+      marginBottom: '18px',
     },
   },
 })
 
 // Resolve locally so the compiler can erase style composition.
-export const sec_head = stylex.props(styles.sec_head).className!
-export const sec_count = stylex.props(styles.sec_count).className!
+export const sec_head = stylex.props(
+  styles.sec_head,
+  styles.sec_head_lg,
+).className!
+export const sec_head_sm = stylex.props(
+  styles.sec_head,
+  styles.sec_head_sm,
+).className!
 export const element_h2 = stylex.props(styles.element_h2).className!
-export const element_em = stylex.props(styles.element_em).className!
-export const line = stylex.props(styles.line).className!
-export const hint = stylex.props(styles.hint).className!
+export const sec_title = stylex.props(styles.sec_title).className!
+export const line = stylex.props(styles.line, styles.baseline_offset).className!
+export const line_flush = stylex.props(styles.line).className!
+export const hint = stylex.props(styles.hint, styles.baseline_offset).className!
+export const hint_flush = stylex.props(styles.hint).className!
+export const hint_link = stylex.props(styles.hint_link).className!

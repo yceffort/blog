@@ -1,6 +1,5 @@
 import '@/styles/stylex.css'
 import {
-  AmbientEffects,
   AppleStartupImages,
   BotTracker,
   GoogleAnalyticsPageViewTracker,
@@ -97,7 +96,6 @@ export default function Layout({children}: {children: ReactNode}) {
             __html: ACCENT_COOKIE_SCRIPT,
           }}
         />
-        <AmbientEffects />
         <Providers>
           <LayoutWrapper>{children}</LayoutWrapper>
         </Providers>

@@ -55,9 +55,7 @@ export function Footer({
         </div>
         <div className={classNames.line}>
           <div>{author.name}</div>
-          <div>{' • '}</div>
           <div>{`© ${YEAR}`}</div>
-          <div>{' • '}</div>
           <Link href="/">{siteUrl}</Link>
         </div>
         {children}

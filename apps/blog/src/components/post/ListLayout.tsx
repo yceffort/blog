@@ -7,11 +7,13 @@ import type {Post} from '@/type'
 export default function ListLayout({
   posts,
   title,
+  hint,
   titleTransitionName,
   pathPrefix = '',
 }: {
   posts: Post[]
   title: string
+  hint: string
   titleTransitionName?: string
   pathPrefix?: string
 }) {
@@ -20,9 +22,6 @@ export default function ListLayout({
     <div className="page-view">
       <div className={`sec-head ${sectionStyles.sec_head}`}>
         <div>
-          <span className={`sec-count ${sectionStyles.sec_count}`}>
-            {String(posts.length).padStart(2, '0')} POSTS
-          </span>
           {titleTransitionName ? (
             <ViewTransition name={titleTransitionName} share="morph">
               {heading}
@@ -32,6 +31,7 @@ export default function ListLayout({
           )}
         </div>
         <div className={`line ${sectionStyles.line}`} />
+        <div className={`hint ${sectionStyles.hint}`}>{hint}</div>
       </div>
       <ul className={`post-row-list ${listStyles.post_row_list}`}>
         {posts.map((post, index) => (

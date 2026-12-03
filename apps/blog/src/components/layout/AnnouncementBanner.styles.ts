@@ -1,14 +1,4 @@
 import * as stylex from '@stylexjs/stylex'
-const pingAnimation = stylex.keyframes({
-  '75%': {
-    transform: 'scale(2)',
-    opacity: '0',
-  },
-  '100%': {
-    transform: 'scale(2)',
-    opacity: '0',
-  },
-})
 const sx = stylex.create({
   div: {
     '@layer utilities': {
@@ -48,30 +38,6 @@ const sx = stylex.create({
       },
     },
   },
-  div3: {
-    '@layer utilities': {
-      pointerEvents: 'none',
-      position: 'absolute',
-      top: 'calc(var(--spacing) * -16)',
-      right: 'calc(var(--spacing) * -10)',
-      width: 'calc(var(--spacing) * 48)',
-      height: 'calc(var(--spacing) * 48)',
-      borderRadius: 'calc(infinity * 1px)',
-      '--blog-gradient-position': 'to bottom right in oklab',
-      backgroundImage: 'linear-gradient(var(--blog-gradient-stops))',
-      '--blog-gradient-from': 'var(--primary)',
-      '--blog-gradient-stops':
-        'var(--blog-gradient-via-stops, var(--blog-gradient-position), var(--blog-gradient-from) var(--blog-gradient-from-position), var(--blog-gradient-to) var(--blog-gradient-to-position))',
-      '--blog-gradient-via': 'var(--primary-2)',
-      '--blog-gradient-via-stops':
-        'var(--blog-gradient-position), var(--blog-gradient-from) var(--blog-gradient-from-position), var(--blog-gradient-via) var(--blog-gradient-via-position), var(--blog-gradient-to) var(--blog-gradient-to-position)',
-      '--blog-gradient-to': 'var(--primary-3)',
-      opacity: '40%',
-      '--blog-blur': 'blur(var(--blur-3xl))',
-      filter:
-        'var(--blog-blur,) var(--blog-brightness,) var(--blog-contrast,) var(--blog-grayscale,) var(--blog-hue-rotate,) var(--blog-invert,) var(--blog-saturate,) var(--blog-sepia,) var(--blog-drop-shadow,)',
-    },
-  },
   div4: {
     '@layer utilities': {
       position: 'relative',
@@ -109,61 +75,11 @@ const sx = stylex.create({
       gap: 'calc(var(--spacing) * 2)',
     },
   },
-  span2: {
-    '@layer utilities': {
-      position: 'relative',
-      display: 'flex',
-      width: 'calc(var(--spacing) * 2)',
-      height: 'calc(var(--spacing) * 2)',
-      flexShrink: '0',
-    },
-  },
-  span3: {
-    '@layer utilities': {
-      position: 'absolute',
-      display: 'inline-flex',
-      width: '100%',
-      height: '100%',
-      borderRadius: 'calc(infinity * 1px)',
-      backgroundColor: 'var(--primary-3)',
-      opacity: '75%',
-      animationName: {
-        default: null,
-        '@media (prefers-reduced-motion: no-preference)': pingAnimation,
-      },
-      animationDuration: {
-        default: null,
-        '@media (prefers-reduced-motion: no-preference)': '1s',
-      },
-      animationTimingFunction: {
-        default: null,
-        '@media (prefers-reduced-motion: no-preference)':
-          'cubic-bezier(0, 0, 0.2, 1)',
-      },
-      animationIterationCount: {
-        default: null,
-        '@media (prefers-reduced-motion: no-preference)': 'infinite',
-      },
-    },
-  },
-  span4: {
-    '@layer utilities': {
-      position: 'relative',
-      display: 'inline-flex',
-      width: 'calc(var(--spacing) * 2)',
-      height: 'calc(var(--spacing) * 2)',
-      borderRadius: 'calc(infinity * 1px)',
-      backgroundColor: 'var(--primary-3)',
-    },
-  },
   span5: {
     '@layer utilities': {
       fontSize: 'var(--text-xs)',
       lineHeight: 'var(--blog-leading, var(--text-xs--line-height))',
       fontWeight: 'var(--font-weight-bold)',
-      letterSpacing: 'var(--tracking-wider)',
-      color: 'var(--primary-2)',
-      textTransform: 'uppercase',
     },
   },
   span6: {
@@ -204,15 +120,7 @@ const sx = stylex.create({
       alignItems: 'center',
       gap: 'var(--spacing)',
       borderRadius: 'calc(infinity * 1px)',
-      '--blog-gradient-position': 'to right in oklab',
-      backgroundImage: 'linear-gradient(var(--blog-gradient-stops))',
-      '--blog-gradient-from': 'var(--primary)',
-      '--blog-gradient-stops':
-        'var(--blog-gradient-via-stops, var(--blog-gradient-position), var(--blog-gradient-from) var(--blog-gradient-from-position), var(--blog-gradient-to) var(--blog-gradient-to-position))',
-      '--blog-gradient-via': 'var(--primary-2)',
-      '--blog-gradient-via-stops':
-        'var(--blog-gradient-position), var(--blog-gradient-from) var(--blog-gradient-from-position), var(--blog-gradient-via) var(--blog-gradient-via-position), var(--blog-gradient-to) var(--blog-gradient-to-position)',
-      '--blog-gradient-to': 'var(--primary-3)',
+      backgroundColor: 'var(--primary)',
       paddingInline: 'calc(var(--spacing) * 3)',
       paddingBlock: 'var(--spacing)',
       fontSize: 'var(--text-xs)',
@@ -264,13 +172,9 @@ const sx = stylex.create({
 })
 export const div = stylex.props(sx.div).className!
 export const div2 = stylex.props(sx.div2).className!
-export const div3 = stylex.props(sx.div3).className!
 export const div4 = stylex.props(sx.div4).className!
 export const link = stylex.props(sx.link).className!
 export const span = stylex.props(sx.span).className!
-export const span2 = stylex.props(sx.span2).className!
-export const span3 = stylex.props(sx.span3).className!
-export const span4 = stylex.props(sx.span4).className!
 export const span5 = stylex.props(sx.span5).className!
 export const span6 = stylex.props(sx.span6).className!
 export const span7 = stylex.props(sx.span7).className!

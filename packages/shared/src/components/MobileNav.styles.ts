@@ -106,9 +106,8 @@ const sx = stylex.create({
     '@layer utilities': {
       marginBottom: '0.75rem',
       paddingInline: '0.75rem',
-      fontSize: '10px',
+      fontSize: '12px',
       fontWeight: '500',
-      textTransform: 'uppercase',
     },
   },
   nav: {

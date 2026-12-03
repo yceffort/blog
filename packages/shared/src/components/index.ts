@@ -1,5 +1,4 @@
 export {Providers} from './Provider'
-export {default as AmbientEffects} from './AmbientEffects'
 export {AppleStartupImages} from './AppleStartupImages'
 export {BotTracker} from './BotTracker'
 export {FloatingToc} from './FloatingToc'

@@ -1,13 +1,4 @@
 import * as stylex from '@stylexjs/stylex'
-// Animate the individual rotate property so hover transforms cannot reset the spin.
-const motion_logo_spin = stylex.keyframes({
-  from: {
-    rotate: '0deg',
-  },
-  to: {
-    rotate: '360deg',
-  },
-})
 const styles = stylex.create({
   site_header: {
     '@layer site': {
@@ -72,35 +63,8 @@ const styles = stylex.create({
       height: '44px',
       padding: '2px',
       borderRadius: '50%',
-      backgroundColor: 'transparent',
-      backgroundImage:
-        'conic-gradient(\n    from 0deg,\n    var(--primary),\n    var(--primary-2),\n    var(--primary-3),\n    #fbbf24,\n    var(--primary)\n  )',
-      transition: 'transform 400ms cubic-bezier(0.2, 0.9, 0.2, 1)',
-      animationName: {
-        default: motion_logo_spin,
-        '@media (prefers-reduced-motion: reduce)': 'none',
-      },
-      animationDuration: {
-        default: '14s',
-        '@media (prefers-reduced-motion: reduce)': '0s',
-      },
-      animationTimingFunction: {
-        default: 'linear',
-        '@media (prefers-reduced-motion: reduce)': 'ease',
-      },
-      animationDelay: '0s',
-      animationIterationCount: {
-        default: 'infinite',
-        '@media (prefers-reduced-motion: reduce)': '1',
-      },
-      animationDirection: 'normal',
-      animationFillMode: 'none',
-      animationPlayState: 'running',
+      backgroundColor: 'var(--border-2)',
       placeItems: 'center',
-      transform: {
-        default: null,
-        ':hover': 'rotate(8deg) scale(1.06)',
-      },
     },
   },
   logo_ring_span: {
@@ -152,16 +116,9 @@ const styles = stylex.create({
   },
   logo_badge: {
     '@layer site': {
-      padding: '3px 9px',
-      border: '1px solid color-mix(in oklab, var(--primary) 32%, transparent)',
-      borderRadius: '999px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '10.5px',
-      fontWeight: '600',
-      letterSpacing: '0.2em',
-      textTransform: 'uppercase',
-      color: 'var(--primary)',
-      background: 'color-mix(in oklab, var(--primary) 12%, transparent)',
+      fontSize: '13px',
+      fontWeight: '500',
+      color: 'var(--ink-3)',
     },
   },
   header_right: {
@@ -204,12 +161,6 @@ const styles = stylex.create({
       borderStyle: 'solid',
       borderColor: 'var(--border)',
       borderRadius: '999px',
-      boxShadow: {
-        default:
-          'inset 0 1px 0 var(--surface),\n    0 6px 20px -14px var(--ink)',
-        '@supports (color: color-mix(in lab, red, red))':
-          'inset 0 1px 0 color-mix(in oklab, var(--surface) 80%, transparent),\n    0 6px 20px -14px color-mix(in oklab, var(--ink) 60%, transparent)',
-      },
       backgroundColor: {
         default: 'var(--surface)',
         '@supports (color: color-mix(in lab, red, red))':
@@ -258,9 +209,9 @@ const styles = stylex.create({
           default: null,
           ':hover': 'none',
           ':is([data-active="true"])':
-            'linear-gradient(\n    180deg,\n    color-mix(in oklab, var(--primary) 18%, var(--surface)),\n    color-mix(in oklab, var(--primary) 10%, var(--surface))\n  )',
+            'linear-gradient(\n    180deg,\n    color-mix(in oklab, var(--primary) 12%, var(--surface)),\n    color-mix(in oklab, var(--primary) 12%, var(--surface))\n  )',
           ':is([data-active="true"]):hover':
-            'linear-gradient(\n    180deg,\n    color-mix(in oklab, var(--primary) 18%, var(--surface)),\n    color-mix(in oklab, var(--primary) 10%, var(--surface))\n  )',
+            'linear-gradient(\n    180deg,\n    color-mix(in oklab, var(--primary) 12%, var(--surface)),\n    color-mix(in oklab, var(--primary) 12%, var(--surface))\n  )',
         },
         ':is([data-active="true"])':
           'linear-gradient(\n    180deg,\n    var(--primary),\n    var(--primary)\n  )',
@@ -346,11 +297,10 @@ const styles = stylex.create({
           ':focus-visible':
             '0 0 0 2px var(--bg),\n    0 0 0 4px var(--primary)',
           ':is([data-active="true"])':
-            'inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent),\n    0 6px 18px -10px color-mix(in oklab, var(--primary) 60%, transparent)',
+            'inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent)',
         },
         ':focus-visible': '0 0 0 2px var(--bg),\n    0 0 0 4px var(--primary)',
-        ':is([data-active="true"])':
-          'inset 0 0 0 1px var(--primary),\n    0 6px 18px -10px var(--primary)',
+        ':is([data-active="true"])': 'inset 0 0 0 1px var(--primary)',
       },
       outline: {
         default: null,
@@ -373,8 +323,7 @@ const styles = stylex.create({
       height: '4px',
       marginRight: '8px',
       borderRadius: '50%',
-      boxShadow: '0 0 10px var(--primary-3)',
-      backgroundColor: 'var(--primary-3)',
+      backgroundColor: 'var(--primary)',
       verticalAlign: 'middle',
       transform: 'translateY(-1px)',
     },

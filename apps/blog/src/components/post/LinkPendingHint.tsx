@@ -11,7 +11,7 @@ const sx = stylex.create({
       bottom: '0',
       height: '2px',
       borderRadius: '999px',
-      backgroundColor: 'var(--primary-3)',
+      backgroundColor: 'var(--primary)',
       pointerEvents: 'none',
       opacity: {
         default: '0',

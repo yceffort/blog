@@ -58,7 +58,7 @@ export default function FeaturedPost({
       <div className={featuredStyles.body}>
         {series && (
           <span className={`series ${listStyles.post_row_series}`}>
-            ◆ {series}
+            {series}
           </span>
         )}
         <ViewTransition name={transitionName} share="morph">
