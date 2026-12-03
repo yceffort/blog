@@ -12,7 +12,6 @@ tags:
 date: 2026-11-26
 description: '만드는 일을 AI에 맡기면서 기획, 개발, 디자인의 경계가 흐려지고 있습니다. 결과가 맞는지 판단하고 책임지는 일은 여전히 사람에게 남지만, 그 판단력을 기르던 과정은 이제 건너뛸 수 있게 됐습니다. 그렇다면 판단은 누가, 어디서 배우게 될까요? 제가 겪은 일과 공개된 연구, 사례를 바탕으로 이야기합니다.'
 published: true
-featured: true
 art:
   undraw: ai-generated-document
 ---
