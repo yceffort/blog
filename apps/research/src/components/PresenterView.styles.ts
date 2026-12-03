@@ -76,8 +76,6 @@ const styles = stylex.create({
       background: '#333',
       fontSize: '12px',
       fontWeight: '600',
-      textTransform: 'uppercase',
-      letterSpacing: '0.5px',
       color: '#888',
     },
   },
@@ -217,8 +215,6 @@ const styles = stylex.create({
     '@layer site': {
       fontSize: '12px',
       fontWeight: '600',
-      textTransform: 'uppercase',
-      letterSpacing: '0.5px',
       color: '#888',
     },
   },

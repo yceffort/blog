@@ -4,46 +4,33 @@ const styles = stylex.create({
   sec_head: {
     '@layer site': {
       display: 'flex',
-      alignItems: 'flex-end',
+      alignItems: 'center',
       marginTop: '8px',
-      padding: '28px 0 20px',
+      padding: '28px 0 16px',
       gap: '20px',
       scrollMarginTop: '5rem',
     },
   },
   sec_count: {
     '@layer site': {
-      display: 'block',
-      marginBottom: '6px',
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
-      letterSpacing: '0.15em',
-      textTransform: 'uppercase',
+      fontSize: '13px',
+      whiteSpace: 'nowrap',
       color: 'var(--ink-3)',
     },
   },
   sec_title: {
     '@layer site': {
-      fontSize: 'clamp(28px, 4vw, 48px)',
-      fontWeight: '900',
-      lineHeight: '1.05',
-      letterSpacing: '-0.03em',
+      fontSize: '20px',
+      fontWeight: '700',
+      lineHeight: '1.2',
+      letterSpacing: '-0.01em',
       color: 'var(--ink)',
-    },
-  },
-  sec_title_em: {
-    '@layer site': {
-      fontFamily: 'var(--font-serif), serif',
-      fontStyle: 'italic',
-      fontWeight: '500',
-      color: 'var(--ink-3)',
     },
   },
   sec_line: {
     '@layer site': {
       flex: 1,
       height: '1px',
-      marginBottom: '18px',
       background:
         'linear-gradient(90deg, var(--border-2), color-mix(in oklab, var(--border) 30%, transparent))',
     },
@@ -61,27 +48,11 @@ const styles = stylex.create({
       },
       borderRadius: 'var(--radius)',
       background: 'var(--surface)',
-      boxShadow: {
-        default: null,
-        ':hover':
-          '0 10px 40px -20px color-mix(in oklab, var(--primary) 80%, transparent)',
-      },
-      transition: 'border-color 300ms, box-shadow 300ms',
+      transition: 'border-color 300ms',
       // 제목 색은 카드 hover 가 커스텀 속성으로 넘긴다
       '--post-card-title-color': {
         default: null,
         ':hover': 'var(--primary)',
-      },
-      '::after': {
-        content: '""',
-        position: 'absolute',
-        borderRadius: 'inherit',
-        background:
-          'radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 10%, transparent) 0%, transparent 45%)',
-        transition: 'opacity 300ms',
-        opacity: {default: 0, ':hover': 1},
-        inset: 0,
-        pointerEvents: 'none',
       },
     },
   },
@@ -90,12 +61,6 @@ const styles = stylex.create({
       borderColor: {
         default: 'color-mix(in oklab, var(--primary) 80%, var(--border))',
         ':hover': 'var(--primary)',
-      },
-      boxShadow: {
-        default:
-          '0 0 22px -3px color-mix(in oklab, var(--primary) 75%, transparent)',
-        ':hover':
-          '0 0 30px -1px color-mix(in oklab, var(--primary) 85%, transparent)',
       },
     },
   },
@@ -188,7 +153,6 @@ const styles = stylex.create({
       fontSize: '0.75rem',
       lineHeight: 'calc(1 / 0.75)',
       fontWeight: '700',
-      textTransform: 'uppercase',
       color: '#fff',
       boxShadow:
         '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
@@ -215,7 +179,6 @@ const styles = stylex.create({
       paddingBottom: '0.5rem',
     },
   },
-  // 블로그 /tags 의 칩(tchip)과 같은 모양. 색은 --c1 로 태그마다 넘긴다.
   filter_chip: {
     '@layer site': {
       display: 'inline-flex',
@@ -224,45 +187,35 @@ const styles = stylex.create({
       padding: '6px 12px',
       border: '1px solid',
       borderColor: {
-        default:
-          'color-mix(in oklab, var(--c1, var(--primary)) 40%, transparent)',
-        ':hover': 'var(--c1, var(--primary))',
+        default: 'var(--border)',
+        ':hover': 'var(--border-2)',
       },
       borderRadius: '999px',
-      background:
-        'color-mix(in oklab, var(--c1, var(--primary)) 14%, var(--surface))',
+      background: 'var(--surface)',
       fontSize: '13px',
       fontWeight: '600',
       letterSpacing: '-0.01em',
       whiteSpace: 'nowrap',
-      color: 'var(--c1, var(--primary))',
+      color: 'var(--ink-2)',
       cursor: 'pointer',
-      boxShadow: {
-        default: null,
-        ':hover':
-          '0 12px 30px -14px color-mix(in oklab, var(--c1, var(--primary)) 70%, transparent)',
-      },
-      transition:
-        'border-color 240ms, box-shadow 240ms, background-color 240ms',
+      transition: 'border-color 240ms, background-color 240ms',
     },
   },
   filter_chip_on: {
     '@layer site': {
-      borderColor: 'var(--c1, var(--primary))',
-      background:
-        'color-mix(in oklab, var(--c1, var(--primary)) 32%, var(--surface))',
+      borderColor: 'var(--primary)',
+      background: 'color-mix(in oklab, var(--primary) 12%, var(--surface))',
+      color: 'var(--ink)',
     },
   },
   filter_count: {
     '@layer site': {
       padding: '2px 7px',
       borderRadius: '999px',
-      background:
-        'color-mix(in oklab, var(--c1, var(--primary)) 10%, transparent)',
+      background: 'var(--surface-2)',
       fontFamily: 'var(--font-mono), monospace',
-      fontSize: '10px',
-      letterSpacing: '0.04em',
-      color: 'color-mix(in oklab, var(--c1, var(--primary)) 70%, var(--ink-2))',
+      fontSize: '11px',
+      color: 'var(--ink-3)',
     },
   },
   grid: {
@@ -356,7 +309,6 @@ const styles = stylex.create({
 export const sec_head = stylex.props(styles.sec_head).className!
 export const sec_count = stylex.props(styles.sec_count).className!
 export const sec_title = stylex.props(styles.sec_title).className!
-export const sec_title_em = stylex.props(styles.sec_title_em).className!
 export const sec_line = stylex.props(styles.sec_line).className!
 export const card = stylex.props(styles.card).className!
 export const card_featured = stylex.props(

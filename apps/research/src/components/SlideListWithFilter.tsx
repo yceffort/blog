@@ -35,28 +35,6 @@ interface Props {
 
 const PER_PAGE = SiteConfig.postsPerPage
 
-// 블로그 /tags 와 같은 팔레트와 해시를 써서 같은 태그는 두 사이트에서 같은 색을 갖는다.
-const TAG_COLORS = [
-  '#a78bfa',
-  '#f472b6',
-  '#fbbf24',
-  '#38bdf8',
-  '#34d399',
-  '#fb923c',
-  '#a3e635',
-  '#f87171',
-  '#c084fc',
-  '#60a5fa',
-]
-
-function tagColor(tag: string) {
-  let hash = 0
-  for (let i = 0; i < tag.length; i++) {
-    hash = tag.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length]
-}
-
 function readTagsFromUrl(): string[] {
   if (typeof window === 'undefined') {
     return []
@@ -110,30 +88,8 @@ function ResearchCard({slide, css}: {slide: Slide; css: string}) {
     featured,
     slideCount,
   } = slide
-  const cardRef = useRef<HTMLElement>(null)
-
-  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = cardRef.current
-    if (!el) {
-      return
-    }
-    const rect = el.getBoundingClientRect()
-    el.style.setProperty(
-      '--mx',
-      `${((e.clientX - rect.left) / rect.width) * 100}%`,
-    )
-    el.style.setProperty(
-      '--my',
-      `${((e.clientY - rect.top) / rect.height) * 100}%`,
-    )
-  }
-
   return (
-    <article
-      ref={cardRef}
-      className={featured ? styles.card_featured : styles.card}
-      onPointerMove={onPointerMove}
-    >
+    <article className={featured ? styles.card_featured : styles.card}>
       <Link
         href={`/slides/${slug}`}
         target="_blank"
@@ -269,19 +225,15 @@ export function SlideListWithFilter({slides, cssList}: Props) {
   return (
     <>
       <div ref={listTopRef} className={styles.sec_head}>
-        <div>
-          <span className={styles.sec_count}>
-            {selectedTags.length > 0
-              ? `${filteredSlides.length}/${slides.length} slides`
-              : `${slides.length} slides`}
-          </span>
-          <h2 className={styles.sec_title}>
-            All <em className={styles.sec_title_em}>slides</em>
-          </h2>
-        </div>
+        <h2 className={styles.sec_title}>All slides</h2>
         <div className={styles.sec_line} />
+        <span className={styles.sec_count}>
+          {selectedTags.length > 0
+            ? `${filteredSlides.length}/${slides.length} slides`
+            : `${slides.length} slides`}
+        </span>
         <OfflineLink href="/offline" className="offline-button">
-          Offline →
+          Offline
         </OfflineLink>
       </div>
 
@@ -303,7 +255,6 @@ export function SlideListWithFilter({slides, cssList}: Props) {
               key={tag}
               type="button"
               onClick={() => handleToggleTag(tag)}
-              style={{['--c1' as never]: tagColor(tag)}}
               className={
                 selectedTags.includes(tag)
                   ? styles.filter_chip_on

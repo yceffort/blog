@@ -17,7 +17,6 @@ export default function Footer() {
         <a href="https://yceffort.kr" target="_blank" rel="noopener noreferrer">
           blog
         </a>
-        <div>{` • `}</div>
         <Link
           href="/feed.xml"
           target="_blank"

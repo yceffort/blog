@@ -221,7 +221,7 @@ export function MarpContextMenu({
       <div className="offline-viewer-controls">
         {offline ? (
           <OfflineLink className="offline-button" href="/offline">
-            ← Offline
+            Offline
           </OfflineLink>
         ) : (
           <DownloadButton slug={slug} />
