@@ -546,6 +546,10 @@
     font-weight: 600;
     color: var(--ink);
   }
+  .post-article blockquote strong {
+    font-weight: 700;
+    color: color-mix(in oklab, var(--primary) 85%, var(--ink));
+  }
   .post-article h5 {
     font-weight: 700;
     line-height: 1.3;
