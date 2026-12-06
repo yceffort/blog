@@ -172,6 +172,20 @@
     border-style: solid;
     border-color: var(--border) var(--border) var(--border) var(--border);
   }
+
+  /* Narrow screens: break cells at words so columns keep a readable width and the table scrolls instead */
+  .post-article td,
+  .post-article th {
+    word-break: keep-all;
+  }
+  .post-article table :is(td, th) code {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .post-article :is(td, th) a {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   .post-subscribe {
     display: flex;
     flex-wrap: wrap;
@@ -857,6 +871,12 @@
 
 @media (max-width: 640px) {
   @layer site {
+    .post-article table {
+      font-size: 13px;
+    }
+    .post-article :is(td, th) {
+      padding: 8px 10px;
+    }
     .series-endnav-card.empty {
       display: none;
     }
