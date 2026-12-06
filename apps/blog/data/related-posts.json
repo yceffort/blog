@@ -1,5 +1,39 @@
 {
   "ko": {
+    "2026/12/post-quantum-key-exchange-web-service": [
+      {
+        "slug": "2020/06/encryption-decryption-nodejs",
+        "score": 0.17
+      },
+      {
+        "slug": "2026/08/og-scraping-server-2",
+        "score": 0.12
+      },
+      {
+        "slug": "2019/08/07/haproxy",
+        "score": 0.12
+      },
+      {
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
+        "score": 0.12
+      },
+      {
+        "slug": "2021/01/brotli-better-html-compression",
+        "score": 0.09
+      },
+      {
+        "slug": "2026/02/nodejs-deep-dive-sample",
+        "score": 0.08
+      },
+      {
+        "slug": "2026/08/og-scraping-server-1",
+        "score": 0.07
+      },
+      {
+        "slug": "2020/09/referer-and-referrer-policy",
+        "score": 0.07
+      }
+    ],
     "2026/11/who-pays-for-judgment": [
       {
         "slug": "2026/02/frontend-engineering-in-ai-era",
@@ -90,16 +124,16 @@
         "score": 0.06
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.05
+      },
+      {
         "slug": "2021/06/error-handling-in-nodejs",
         "score": 0.05
       },
       {
         "slug": "2021/09/critical-request-and-prioritise-requests",
         "score": 0.05
-      },
-      {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
-        "score": 0.04
       }
     ],
     "2026/11/websocket-trade-server-rust-implementation": [
@@ -124,15 +158,15 @@
         "score": 0.08
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.07
+      },
+      {
         "slug": "2021/08/event-loop-deep-dive",
         "score": 0.07
       },
       {
         "slug": "2026/08/og-scraping-server-2",
-        "score": 0.06
-      },
-      {
-        "slug": "2026/09/porting-markdownlint-cli2-to-rust",
         "score": 0.06
       }
     ],
@@ -144,10 +178,6 @@
       {
         "slug": "2026/07/frontend-performance-deep-dive-is-out-now",
         "score": 0.27
-      },
-      {
-        "slug": "2021/05/http1-vs-http2",
-        "score": 0.19
       },
       {
         "slug": "2021/11/journey-from-server-to-client",
@@ -168,6 +198,10 @@
       {
         "slug": "2022/02/rust-for-javascript-developer-chapter1",
         "score": 0.15
+      },
+      {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.14
       }
     ],
     "2026/11/view-transition-webkit-snapshot-leak": [
@@ -774,11 +808,11 @@
         "score": 0.15
       },
       {
-        "slug": "2026/09/one-web-on-multiple-webviews",
-        "score": 0.15
+        "slug": "2026/08/framer-motion-banner-frame-drop",
+        "score": 0.14
       },
       {
-        "slug": "2026/08/framer-motion-banner-frame-drop",
+        "slug": "2022/04/chrome-memory-profiler",
         "score": 0.14
       }
     ],
@@ -1782,10 +1816,6 @@
         "score": 0.14
       },
       {
-        "slug": "2026/03/why-cloudflare-rebuilt-nextjs",
-        "score": 0.13
-      },
-      {
         "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.1
       },
@@ -1800,6 +1830,10 @@
       {
         "slug": "2022/02/dockerfile-instructions",
         "score": 0.1
+      },
+      {
+        "slug": "2021/01/from-github-workflow-to-firebase-functions",
+        "score": 0.09
       }
     ],
     "2026/08/k8s-for-frontend-3": [
@@ -1846,10 +1880,6 @@
         "score": 0.46
       },
       {
-        "slug": "2019/08/07/haproxy",
-        "score": 0.16
-      },
-      {
         "slug": "2026/03/nextjs-edge-runtime-rise-and-fall",
         "score": 0.15
       },
@@ -1868,13 +1898,13 @@
       {
         "slug": "2026/03/why-still-nextjs",
         "score": 0.13
+      },
+      {
+        "slug": "2020/07/github-actions-summary",
+        "score": 0.12
       }
     ],
     "2026/08/k8s-for-frontend-1": [
-      {
-        "slug": "2019/08/07/haproxy",
-        "score": 0.44
-      },
       {
         "slug": "2022/02/dockerfile-instructions",
         "score": 0.23
@@ -1902,6 +1932,10 @@
       {
         "slug": "2020/07/cron-job-with-github-actions",
         "score": 0.12
+      },
+      {
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.11
       }
     ],
     "2026/08/framer-motion-banner-frame-drop": [
@@ -2504,16 +2538,16 @@
         "score": 0.23
       },
       {
-        "slug": "2026/03/nextjs-edge-runtime-rise-and-fall",
-        "score": 0.22
-      },
-      {
         "slug": "2023/06/react-use-hook",
         "score": 0.21
       },
       {
         "slug": "2021/10/get-absolute-url-in-nextjs",
         "score": 0.2
+      },
+      {
+        "slug": "2026/08/turbopack-scope-hoisting-singleton-split",
+        "score": 0.19
       }
     ],
     "2026/03/react-is-whose": [
@@ -2658,10 +2692,6 @@
         "score": 0.39
       },
       {
-        "slug": "2020/06/javascript-execution-context",
-        "score": 0.25
-      },
-      {
         "slug": "2021/04/nodejs-multithreading-worker-threads",
         "score": 0.21
       },
@@ -2684,6 +2714,10 @@
       {
         "slug": "2021/08/event-loop-deep-dive",
         "score": 0.14
+      },
+      {
+        "slug": "2026/08/og-scraping-server-1",
+        "score": 0.13
       }
     ],
     "2026/02/nodejs-deep-dive-beta-reader": [
@@ -3180,10 +3214,6 @@
         "score": 0.27
       },
       {
-        "slug": "2026/01/react-server-components-history-repeating",
-        "score": 0.23
-      },
-      {
         "slug": "2026/03/why-still-nextjs",
         "score": 0.2
       },
@@ -3194,6 +3224,10 @@
       {
         "slug": "2021/03/server-side-rendering-and-react-components",
         "score": 0.15
+      },
+      {
+        "slug": "2026/02/nodejs-deep-dive-sample",
+        "score": 0.14
       }
     ],
     "2025/12/nextjs-caching-deep-dive": [
@@ -5364,12 +5398,12 @@
         "score": 0.4
       },
       {
-        "slug": "2026/01/handling-large-json-responses",
+        "slug": "2022/04/chrome-memory-profiler",
         "score": 0.39
       },
       {
-        "slug": "2022/04/chrome-memory-profiler",
-        "score": 0.39
+        "slug": "2020/07/memory-leaks-in-javascript",
+        "score": 0.35
       }
     ],
     "2021/12/nextjs-lesson-and-learn": [
@@ -5820,6 +5854,10 @@
         "score": 0.15
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.14
+      },
+      {
         "slug": "2026/08/og-scraping-server-2",
         "score": 0.11
       },
@@ -5841,10 +5879,6 @@
       },
       {
         "slug": "2020/01/chrome-cookie-same-site-secure",
-        "score": 0.07
-      },
-      {
-        "slug": "2020/12/javascript-garbage-collection",
         "score": 0.07
       }
     ],
@@ -5878,8 +5912,8 @@
         "score": 0.24
       },
       {
-        "slug": "2026/08/k8s-for-frontend-4",
-        "score": 0.19
+        "slug": "2026/08/k8s-for-frontend-1",
+        "score": 0.17
       }
     ],
     "2021/09/deep-dive-javascript-regex": [
@@ -6754,16 +6788,16 @@
         "score": 0.14
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.13
+      },
+      {
         "slug": "2025/12/nextjs-react-security-vulnerability",
         "score": 0.12
       },
       {
         "slug": "2021/01/nodejs-4-design-pattern",
         "score": 0.12
-      },
-      {
-        "slug": "2026/02/nodejs-deep-dive-sample",
-        "score": 0.1
       }
     ],
     "2021/05/compress-all-images-in-directory": [
@@ -7324,10 +7358,6 @@
         "score": 0.17
       },
       {
-        "slug": "2021/08/browser-nodejs-event-loop",
-        "score": 0.15
-      },
-      {
         "slug": "2020/11/nodejs-best-pratices-for-performance",
         "score": 0.15
       },
@@ -7342,6 +7372,10 @@
       {
         "slug": "2021/07/nodejs-modules-packages-semver",
         "score": 0.13
+      },
+      {
+        "slug": "2021/12/nodejs-memory-limit",
+        "score": 0.12
       }
     ],
     "2021/02/javascript-performance-bundle-size": [
@@ -7588,10 +7622,6 @@
         "score": 0.86
       },
       {
-        "slug": "2026/07/frontend-performance-deep-dive-is-out-now",
-        "score": 0.53
-      },
-      {
         "slug": "2026/08/rebuilding-a-vendor-sdk",
         "score": 0.37
       },
@@ -7613,6 +7643,10 @@
       },
       {
         "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.18
+      },
+      {
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
         "score": 0.18
       }
     ],
@@ -7872,10 +7906,6 @@
         "score": 0.27
       },
       {
-        "slug": "2021/11/journey-from-server-to-client",
-        "score": 0.26
-      },
-      {
         "slug": "2019/09/06/javascript-event-loop",
         "score": 0.25
       },
@@ -7886,6 +7916,10 @@
       {
         "slug": "2026/11/websocket-trade-server-rust-implementation",
         "score": 0.21
+      },
+      {
+        "slug": "2021/08/browser-nodejs-event-loop",
+        "score": 0.2
       }
     ],
     "2020/11/retrospect-eslint-prettier": [
@@ -8718,10 +8752,6 @@
         "score": 0.25
       },
       {
-        "slug": "2021/10/get-absolute-url-in-nextjs",
-        "score": 0.22
-      },
-      {
         "slug": "2021/05/drawback-of-jwt",
         "score": 0.19
       },
@@ -8736,6 +8766,10 @@
       {
         "slug": "2026/08/og-scraping-server-2",
         "score": 0.13
+      },
+      {
+        "slug": "2020/11/server-side-events",
+        "score": 0.12
       }
     ],
     "2020/09/react-17-release-candidates": [
@@ -9074,8 +9108,8 @@
         "score": 0.24
       },
       {
-        "slug": "2026/08/k8s-for-frontend-4",
-        "score": 0.14
+        "slug": "2026/08/k8s-for-frontend-5",
+        "score": 0.11
       }
     ],
     "2020/07/cron-job-with-github-actions": [
@@ -9250,6 +9284,10 @@
     ],
     "2020/06/encryption-decryption-nodejs": [
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.19
+      },
+      {
         "slug": "2021/05/drawback-of-jwt",
         "score": 0.14
       },
@@ -9276,10 +9314,6 @@
       {
         "slug": "2020/09/referer-and-referrer-policy",
         "score": 0.08
-      },
-      {
-        "slug": "2026/08/og-scraping-server-1",
-        "score": 0.07
       }
     ],
     "2020/05/var-let-const-hoisting": [
@@ -9546,11 +9580,11 @@
         "score": 0.12
       },
       {
-        "slug": "2021/10/get-absolute-url-in-nextjs",
-        "score": 0.1
+        "slug": "2026/08/og-scraping-server-2",
+        "score": 0.09
       },
       {
-        "slug": "2026/08/og-scraping-server-2",
+        "slug": "2020/11/server-side-events",
         "score": 0.09
       }
     ],
@@ -9950,15 +9984,15 @@
         "score": 0.21
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.17
+      },
+      {
         "slug": "2021/01/brotli-better-html-compression",
         "score": 0.17
       },
       {
         "slug": "2026/08/og-scraping-server-2",
-        "score": 0.12
-      },
-      {
-        "slug": "2026/08/k8s-for-frontend-4",
         "score": 0.12
       }
     ],
@@ -10168,6 +10202,40 @@
     ]
   },
   "en": {
+    "2026/12/post-quantum-key-exchange-web-service": [
+      {
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
+        "score": 0.09
+      },
+      {
+        "slug": "2026/08/og-scraping-server-2",
+        "score": 0.06
+      },
+      {
+        "slug": "2026/02/nodejs-deep-dive-sample",
+        "score": 0.06
+      },
+      {
+        "slug": "2026/11/websocket-trade-server-rust-implementation",
+        "score": 0.06
+      },
+      {
+        "slug": "2026/08/og-scraping-server-1",
+        "score": 0.04
+      },
+      {
+        "slug": "2026/08/k8s-for-frontend-5",
+        "score": 0.04
+      },
+      {
+        "slug": "2026/08/k8s-for-frontend-4",
+        "score": 0.04
+      },
+      {
+        "slug": "2026/08/k8s-for-frontend-3",
+        "score": 0.04
+      }
+    ],
     "2026/11/who-pays-for-judgment": [
       {
         "slug": "2026/02/frontend-engineering-in-ai-era",
@@ -10246,6 +10314,10 @@
         "score": 0.08
       },
       {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.07
+      },
+      {
         "slug": "2026/05/pr-diff-vs-bundle",
         "score": 0.04
       },
@@ -10264,13 +10336,13 @@
       {
         "slug": "2026/03/react-server-functions-deep-dive",
         "score": 0.03
-      },
-      {
-        "slug": "2026/02/nodejs-deep-dive-beta-reader",
-        "score": 0.03
       }
     ],
     "2026/11/websocket-trade-server-rust-implementation": [
+      {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.08
+      },
       {
         "slug": "2026/01/handling-large-json-responses",
         "score": 0.07
@@ -10298,13 +10370,13 @@
       {
         "slug": "2026/03/react-server-functions-deep-dive",
         "score": 0.04
-      },
-      {
-        "slug": "2026/05/bun-rust-rewrite-real-story",
-        "score": 0.04
       }
     ],
     "2026/11/websocket-trade-server-path-and-os-basics": [
+      {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.21
+      },
       {
         "slug": "2026/08/k8s-for-frontend-3",
         "score": 0.15
@@ -10332,10 +10404,6 @@
       {
         "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.1
-      },
-      {
-        "slug": "2026/08/og-scraping-server-2",
-        "score": 0.08
       }
     ],
     "2026/11/view-transition-webkit-snapshot-leak": [
@@ -10908,12 +10976,12 @@
         "score": 0.16
       },
       {
-        "slug": "2026/09/building-coldpath-v8-coverage-analyzer",
-        "score": 0.14
-      },
-      {
         "slug": "2026/10/number-flow-compositor-performance",
         "score": 0.13
+      },
+      {
+        "slug": "2026/11/sticky-z-index-layerize",
+        "score": 0.12
       }
     ],
     "2026/10/cwv-send-on-page-leave": [
@@ -11512,10 +11580,6 @@
         "score": 0.09
       },
       {
-        "slug": "2026/05/tanstack-npm-supply-chain-attack",
-        "score": 0.08
-      },
-      {
         "slug": "2026/08/k8s-for-frontend-2",
         "score": 0.08
       },
@@ -11525,6 +11589,10 @@
       },
       {
         "slug": "2025/12/nextjs-react-security-vulnerability",
+        "score": 0.07
+      },
+      {
+        "slug": "2026/08/k8s-for-frontend-4",
         "score": 0.07
       }
     ],
@@ -11636,11 +11704,11 @@
         "score": 0.14
       },
       {
-        "slug": "2026/10/web-vitals-report-timing",
+        "slug": "2026/10/performance-improvement-workflow",
         "score": 0.13
       },
       {
-        "slug": "2026/10/performance-improvement-workflow",
+        "slug": "2026/10/web-vitals-report-timing",
         "score": 0.13
       },
       {
@@ -11686,16 +11754,16 @@
         "score": 0.08
       },
       {
-        "slug": "2026/08/rebuilding-a-vendor-sdk",
-        "score": 0.08
-      },
-      {
         "slug": "2026/10/cwv-send-on-page-leave",
         "score": 0.07
       },
       {
-        "slug": "2026/10/web-vitals-report-timing",
+        "slug": "2026/08/service-worker-caching-3",
         "score": 0.07
+      },
+      {
+        "slug": "2021/01/from-github-workflow-to-firebase-functions",
+        "score": 0.06
       }
     ],
     "2026/08/k8s-for-frontend-3": [
@@ -11716,16 +11784,16 @@
         "score": 0.05
       },
       {
-        "slug": "2026/10/web-vitals-report-timing",
-        "score": 0.05
-      },
-      {
         "slug": "2026/08/rebuilding-a-vendor-sdk",
         "score": 0.05
       },
       {
         "slug": "2026/06/do-you-need-to-read-code",
         "score": 0.05
+      },
+      {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.04
       },
       {
         "slug": "2021/01/from-github-workflow-to-firebase-functions",
@@ -11788,16 +11856,16 @@
         "score": 0.07
       },
       {
-        "slug": "2026/01/handling-large-json-responses",
-        "score": 0.07
-      },
-      {
         "slug": "2026/10/cwv-self-hosted-blog",
         "score": 0.06
       },
       {
         "slug": "2021/05/ast-for-javascript",
         "score": 0.06
+      },
+      {
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.05
       }
     ],
     "2026/08/framer-motion-banner-frame-drop": [
@@ -12136,8 +12204,8 @@
         "score": 0.33
       },
       {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
-        "score": 0.28
+        "slug": "2026/05/good-package-for-long-term-users",
+        "score": 0.25
       }
     ],
     "2026/05/good-package-for-long-term-users": [
@@ -12544,8 +12612,8 @@
         "score": 0.1
       },
       {
-        "slug": "2026/03/why-still-nextjs",
-        "score": 0.1
+        "slug": "2026/08/nodejs-k8s-pod-sizing",
+        "score": 0.09
       }
     ],
     "2026/02/nodejs-deep-dive-beta-reader": [
@@ -12936,10 +13004,6 @@
         "score": 0.29
       },
       {
-        "slug": "2026/05/react-cache-function-deep-dive",
-        "score": 0.16
-      },
-      {
         "slug": "2026/03/react-is-whose",
         "score": 0.15
       },
@@ -12954,6 +13018,10 @@
       {
         "slug": "2026/03/is-nextjs-fast-enough",
         "score": 0.12
+      },
+      {
+        "slug": "2026/03/why-cloudflare-rebuilt-nextjs",
+        "score": 0.11
       }
     ],
     "2025/12/nextjs-caching-deep-dive": [
@@ -13326,8 +13394,8 @@
         "score": 0.06
       },
       {
-        "slug": "2026/08/og-scraping-server-1",
-        "score": 0.06
+        "slug": "2026/10/cwv-self-hosted-blog",
+        "score": 0.05
       }
     ]
   }
