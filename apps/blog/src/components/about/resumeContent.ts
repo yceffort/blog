@@ -196,8 +196,16 @@ const ko: ResumeContent = {
     sub: 'Beyond work',
     entries: [
       {
+        period: '2026',
+        title: 'FEConf 2026 발표',
+        href: 'https://research.yceffort.kr/slides/feconf-2026-vendor-sdk',
+        description:
+          '외부 SDK를 다시 구성해 번들 크기를 줄인 경험을 주제로 발표했습니다.',
+      },
+      {
         period: '2024',
         title: 'DAN24 컨퍼런스 발표',
+        href: 'https://dan.naver.com/24/sessions/600',
         description: '웹 서비스 번들 사이즈 최적화를 주제로 발표했습니다.',
       },
       {
@@ -398,8 +406,16 @@ const en: ResumeContent = {
     title: 'Beyond work',
     entries: [
       {
+        period: '2026',
+        title: 'Talk at FEConf 2026',
+        href: 'https://research.yceffort.kr/slides/feconf-2026-vendor-sdk',
+        description:
+          'Spoke about rebuilding a third-party SDK to cut its bundle size.',
+      },
+      {
         period: '2024',
         title: 'Talk at DAN24',
+        href: 'https://dan.naver.com/24/sessions/600',
         description: 'Spoke about optimizing the bundle size of web services.',
       },
       {
