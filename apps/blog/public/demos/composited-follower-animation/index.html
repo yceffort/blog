@@ -9,7 +9,7 @@
   :root { color-scheme: light dark; --bg:#fff; --ink:#1f1d2b; --muted:#6f6c7b; --line:#ecebf0; --bar:#2a78d6; --label:#e5484d; --chip:#f3f2f7; --chip-on:#1f1d2b; --chip-on-ink:#fff; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16161c; --ink:#f0eef8; --muted:#a9a5b8; --line:#2b2a36; --bar:#5aa2f0; --label:#ff6b6f; --chip:#24232e; --chip-on:#f0eef8; --chip-on-ink:#16161c; } }
   html, body { margin: 0; }
-  body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; padding: 16px; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; padding: 16px; max-width: 680px; box-sizing: border-box; }
   .stage { padding: 28px 0 24px; border-bottom: 1px solid var(--line); }
   .row { display: flex; align-items: center; height: 44px; }
   #bar { --w: 100; width: 100px; height: 36px; border-radius: 6px 0 0 6px; background: var(--bar); transform-origin: left center; }
@@ -18,13 +18,13 @@
   .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
   fieldset { margin: 14px 0 0; padding: 0; border: 0; }
   legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .chips label { cursor: pointer; }
   .chips input { position: absolute; opacity: 0; }
   .chips span { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--chip); }
   .chips input:checked + span { background: var(--chip-on); color: var(--chip-on-ink); }
   .chips input:focus-visible + span { outline: 2px solid var(--bar); outline-offset: 2px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; }
   button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--ink); cursor: pointer; }
   .slow { display: block; margin-top: 12px; color: var(--muted); }
   #verdict { margin: 14px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--chip); }
