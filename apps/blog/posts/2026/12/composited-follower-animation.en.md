@@ -7,9 +7,10 @@ tags:
   - debugging
 published: true
 date: 2026-12-12 18:03:00
+updated: 2026-12-12 18:40:22
 description: 'If you move only the animation that follows another element to the compositor, style recalculation does not go down, and the follower drifts away from its target when the main thread is busy. This post explains why and what to move first.'
 art:
-  undraw: walking-together
+  undraw: progress-overview
 ---
 
 The demo below has a blue bar with a red label attached to its end. When the bar's width changes, the bar grows slowly to the new width and the label moves along with it, staying attached to the end. In the initial setting the bar moves on the main thread and the label moves on the compositor. In this state, press "Change, then block the main thread for 400ms" and the bar stops partway while only the label travels on to near its destination.
@@ -28,25 +29,17 @@ But when I counted style recalculations in the same trace, the number had not dr
 >
 > Of the main thread's work, only style recalculation (`UpdateLayoutTree`) was measured. Other steps such as paint and commit were not compared.
 
-## Table of Contents
-
 ## Terms used in this post
 
-Here are short definitions of the terms used repeatedly in this post. The roles of the main thread and the compositor are covered in more detail in [the tab indicator post](/2026/11/tab-indicator-transform-transition).
+Here are short definitions of the terms in this post that may be unfamiliar. The roles of the main thread and the compositor are covered in more detail in [the tab indicator post](/2026/11/tab-indicator-transform-transition).
 
-| Term                                    | Meaning                                                                                                                                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main thread                             | The renderer thread that runs JavaScript, style calculation, layout and paint. While a long task runs, it cannot do anything else                                                        |
-| Compositor                              | A separate thread that stacks the layers handed over by the main thread into screen frames. Also called the compositor thread, it keeps producing frames when the main thread is blocked |
-| Main frame                              | The bundle of work the main thread does for one frame on screen. It includes updating animation values, style recalculation, layout and paint, and does not run when nothing has changed |
-| Style recalculation                     | The step that recomputes the CSS values applied to elements. The DevTools Performance panel shows it as Recalculate Style, and the trace records it as `UpdateLayoutTree`                |
-| Invalidation                            | Marking an element so that its style is recomputed in the next recalculation                                                                                                             |
-| Compositor animation                    | An animation the main thread hands to the compositor, which then computes its value every frame. Only some properties, such as `transform` and `opacity`, can be handed over             |
-| Compositing failure (`compositeFailed`) | The reason value Chrome records in the trace when it cannot hand an animation to the compositor                                                                                          |
-| `composite`                             | How the Web Animations API combines an animation's value with the underlying value. The default `replace` takes the place of the underlying value, and `accumulate` adds to it           |
-| FLIP                                    | A technique that changes the layout in one step, offsets the change with `transform`, then animates that offset back to 0                                                                |
-| Following animation                     | An animation that moves along with changes in another element's size or position (the target). In this post the bar is the target and the label follows                                  |
-| Interruption                            | A new change arriving before an animation ends, so that the remaining movement and the new movement have to be joined                                                                    |
+| Term                | Meaning                                                                                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compositor          | A separate thread that stacks the layers handed over by the main thread into screen frames. Also called the compositor thread, it keeps producing frames when the main thread is blocked |
+| Main frame          | The bundle of work the main thread does for one frame on screen. It includes updating animation values, style recalculation, layout and paint, and does not run when nothing has changed |
+| Invalidation        | Marking an element so that its style is recomputed in the next recalculation                                                                                                             |
+| Following animation | An animation that moves along with changes in another element's size or position (the target). In this post the bar is the target and the label follows                                  |
+| Interruption        | A new change arriving before an animation ends, so that the remaining movement and the new movement have to be joined                                                                    |
 
 ## The fix that moved the label to the compositor
 
