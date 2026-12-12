@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따라가는 라벨과 앞서가는 막대</title>
+<style>
+  @property --dw { syntax: '<number>'; inherits: false; initial-value: 0; }
+  :root { color-scheme: light dark; --bg:#fff; --ink:#1f1d2b; --muted:#6f6c7b; --line:#ecebf0; --bar:#2a78d6; --label:#e5484d; --chip:#f3f2f7; --chip-on:#1f1d2b; --chip-on-ink:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16161c; --ink:#f0eef8; --muted:#a9a5b8; --line:#2b2a36; --bar:#5aa2f0; --label:#ff6b6f; --chip:#24232e; --chip-on:#f0eef8; --chip-on-ink:#16161c; } }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; padding: 16px; }
+  .stage { padding: 28px 0 24px; border-bottom: 1px solid var(--line); }
+  .row { display: flex; align-items: center; height: 44px; }
+  #bar { --w: 100; width: 100px; height: 36px; border-radius: 6px 0 0 6px; background: var(--bar); transform-origin: left center; }
+  #bar.prop { transform: scaleX(calc(1 + var(--dw) / var(--w))); }
+  #label { flex: none; display: flex; align-items: center; height: 44px; margin-left: 4px; padding: 0 10px; border-radius: 0 8px 8px 0; background: var(--label); color: #fff; font-weight: 700; }
+  .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+  fieldset { margin: 14px 0 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips label { cursor: pointer; }
+  .chips input { position: absolute; opacity: 0; }
+  .chips span { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--chip); }
+  .chips input:checked + span { background: var(--chip-on); color: var(--chip-on-ink); }
+  .chips input:focus-visible + span { outline: 2px solid var(--bar); outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); color: var(--ink); cursor: pointer; }
+  .slow { display: block; margin-top: 12px; color: var(--muted); }
+  #verdict { margin: 14px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--chip); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="row" id="row"><div id="bar"></div><div id="label">▶</div></div>
+  <p class="hint" data-t="hint">라벨은 막대의 폭 변화만 보고 따라간다. 둘 사이 간격이 벌어지거나 겹치면 어긋난 것이다.</p>
+</div>
+
+<fieldset>
+  <legend data-t="leader">앞서가는 막대</legend>
+  <div class="chips">
+    <label><input type="radio" name="leader" value="main" checked><span data-t="leaderMain">메인 스레드 (커스텀 프로퍼티)</span></label>
+    <label><input type="radio" name="leader" value="raf"><span data-t="leaderRaf">메인 스레드 (JS rAF)</span></label>
+    <label><input type="radio" name="leader" value="compositor"><span data-t="leaderComp">컴포지터 (transform)</span></label>
+  </div>
+</fieldset>
+<fieldset>
+  <legend data-t="follower">따라가는 라벨</legend>
+  <div class="chips">
+    <label><input type="radio" name="follower" value="main"><span data-t="followerMain">메인 스레드 (accumulate)</span></label>
+    <label><input type="radio" name="follower" value="compositor" checked><span data-t="followerComp">컴포지터 (replace)</span></label>
+  </div>
+</fieldset>
+
+<div class="actions">
+  <button type="button" id="change" data-t="change">폭 바꾸기</button>
+  <button type="button" id="jank" data-t="jank">바꾸고 메인 스레드 400ms 막기</button>
+  <button type="button" id="interrupt" data-t="interrupt">바꾸고 도중에 한 번 더 바꾸기</button>
+</div>
+<label class="slow"><input type="checkbox" id="slow"> <span data-t="slow">10배 느리게</span></label>
+<p id="verdict"></p>
+
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang') === 'en' ? 'en' : 'ko';
+  const KO = {
+    same: '같은 스레드에서 움직인다. 메인 스레드가 막히면 둘이 함께 멈췄다가 함께 이어진다.',
+    split: '서로 다른 스레드에서 움직인다. 메인 스레드가 막히면 컴포지터 쪽만 계속 움직여 간격이 벌어진다.',
+    both: '둘 다 컴포지터에서 움직인다. 이 조합에서만 이동하는 동안 메인 스레드의 매 프레임 스타일 계산이 사라진다.',
+  };
+  const EN = {
+    hint: 'The label follows only the change in the bar’s width. If the gap opens or the two overlap, they are out of sync.',
+    leader: 'Leading bar', leaderMain: 'Main thread (custom property)', leaderRaf: 'Main thread (JS rAF)', leaderComp: 'Compositor (transform)',
+    follower: 'Following label', followerMain: 'Main thread (accumulate)', followerComp: 'Compositor (replace)',
+    change: 'Change width', jank: 'Change, then block the main thread for 400ms', interrupt: 'Change, then change again midway', slow: '10x slower',
+    same: 'Both move on the same thread. When the main thread is blocked, they stop together and resume together.',
+    split: 'They move on different threads. When the main thread is blocked, only the compositor side keeps moving and the gap opens.',
+    both: 'Both move on the compositor. Only this pair removes the per-frame style work on the main thread during the move.',
+  };
+  if (lang === 'en') {
+    document.documentElement.lang = 'en';
+    document.title = 'A following label and a leading bar';
+    for (const el of document.querySelectorAll('[data-t]')) el.textContent = EN[el.dataset.t];
+  }
+  const t = (key) => (lang === 'en' ? EN : KO)[key];
+
+  const bar = document.getElementById('bar');
+  const label = document.getElementById('label');
+  const row = document.getElementById('row');
+  const pick = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+  const ease = (x) => {
+    // cubic-bezier(0.2, 0, 0, 1)
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bx = (s) => 0.6 * s * (1 - s) ** 2 + s ** 3;
+    const by = (s) => 3 * s ** 2 * (1 - s) + s ** 3;
+    let lo = 0, hi = 1, s = x;
+    for (let i = 0; i < 30; i++) { s = (lo + hi) / 2; if (bx(s) < x) lo = s; else hi = s; }
+    return by(s);
+  };
+  const timing = () => ({ duration: 900 * (document.getElementById('slow').checked ? 10 : 1), easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+
+  let width = 100;
+  let leaderAnim, followerAnim, prevWidth;
+  let tweens = [];
+
+  function reset() {
+    for (const a of document.getAnimations()) a.cancel();
+    tweens = [];
+    leaderAnim = followerAnim = undefined;
+    bar.style.transform = '';
+    bar.classList.toggle('prop', pick('leader') === 'main');
+    const l = pick('leader'), f = pick('follower');
+    const sameThread = (l === 'compositor') === (f === 'compositor');
+    document.getElementById('verdict').textContent = l === 'compositor' && f === 'compositor' ? t('both') : t(sameThread ? 'same' : 'split');
+  }
+
+  function tick() {
+    const now = document.timeline.currentTime;
+    let dw = 0;
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      tweens[i].start ??= now;
+      const p = Math.min(1, (now - tweens[i].start) / tweens[i].duration);
+      if (p >= 1) tweens.splice(i, 1);
+      else dw += tweens[i].from * (1 - ease(p));
+    }
+    bar.style.transform = dw ? `scaleX(${1 + dw / width})` : '';
+    if (tweens.length) requestAnimationFrame(tick);
+  }
+
+  const leader = {
+    main(prev, next) {
+      bar.style.setProperty('--w', String(next));
+      bar.animate({ '--dw': [String(prev - next), '0'] }, { ...timing(), composite: 'accumulate' });
+    },
+    raf(prev, next) {
+      tweens.push({ from: prev - next, start: undefined, duration: timing().duration });
+      if (tweens.length === 1) requestAnimationFrame(tick);
+    },
+    compositor(prev, next) {
+      const scale = leaderAnim?.playState === 'running' ? new DOMMatrixReadOnly(getComputedStyle(bar).transform).a : 1;
+      leaderAnim?.cancel();
+      leaderAnim = bar.animate([{ transform: `scaleX(${(prev * scale) / next})` }, { transform: 'none' }], timing());
+    },
+  };
+
+  new ResizeObserver(([entry]) => {
+    const w = entry.borderBoxSize[0].inlineSize;
+    if (prevWidth === undefined) { prevWidth = w; return; }
+    const d = prevWidth - w;
+    prevWidth = w;
+    if (!d) return;
+    if (pick('follower') === 'main') {
+      label.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { ...timing(), composite: 'accumulate' });
+      return;
+    }
+    const offset = followerAnim?.playState === 'running' ? new DOMMatrixReadOnly(getComputedStyle(label).transform).m41 : 0;
+    followerAnim?.cancel();
+    followerAnim = label.animate([{ transform: `translateX(${offset + d}px)` }, { transform: 'none' }], timing());
+  }).observe(bar);
+
+  const room = () => row.clientWidth - label.offsetWidth - 8;
+  function set(ratio) {
+    const next = Math.round(room() * ratio);
+    const prev = width;
+    if (next === prev) return;
+    width = next;
+    bar.style.width = `${next}px`;
+    leader[pick('leader')](prev, next);
+  }
+  const wide = () => width > room() * 0.5;
+  const busy = (ms) => { const end = performance.now() + ms; while (performance.now() < end) {} };
+
+  document.getElementById('change').onclick = () => set(wide() ? 0.2 : 0.9);
+  document.getElementById('jank').onclick = () => { set(wide() ? 0.2 : 0.9); setTimeout(() => busy(400), 150); };
+  document.getElementById('interrupt').onclick = () => {
+    const goingWide = !wide();
+    set(0.55);
+    setTimeout(() => set(goingWide ? 0.9 : 0.2), timing().duration / 6);
+  };
+  for (const input of document.querySelectorAll('input[type=radio]')) input.onchange = reset;
+
+  set(0.2);
+  bar.getAnimations().forEach((a) => a.finish());
+  tweens = [];
+  reset();
+})();
+</script>
+</body>
+</html>
