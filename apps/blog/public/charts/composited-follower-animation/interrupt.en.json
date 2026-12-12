@@ -2,7 +2,7 @@
  "version": 1,
  "locale": "en",
  "title": "Change in the gap when the width changes again midway",
- "description": "The width changed from 120px to 360px, then to 600px at 150ms of animation time. Animations ran 10x slower through CDP and time is converted back to animation time. The model line is the computed difference between summing the remaining contributions and restarting from the current position with the same easing. Headless Chromium 156.0.8078.4.",
+ "description": "The width changed from 120px to 360px, then to 600px at 150ms of animation time. Animations ran 10x slower through CDP and time is converted back to animation time. The model line is the computed difference between summing the remaining contributions and restarting from the current position with the same easing. The compositor bar with the main-thread label is the same offset in the opposite direction, and the JS rAF bar matched the main-thread bar, so both are omitted. Headless Chromium 156.0.8078.4.",
  "views": [
   {
    "id": "default",
@@ -332,7 +332,7 @@
       },
       {
        "x": 371,
-       "y": 0
+       "y": 1
       },
       {
        "x": 376,
@@ -695,143 +695,147 @@
        "y": 0
       },
       {
-       "x": 826,
+       "x": 825,
        "y": 1
       },
       {
-       "x": 831,
+       "x": 830,
        "y": 0
       },
       {
-       "x": 836,
+       "x": 835,
        "y": 0
       },
       {
-       "x": 841,
+       "x": 840,
        "y": 1
       },
       {
-       "x": 846,
+       "x": 845,
        "y": 0
       },
       {
-       "x": 851,
+       "x": 850,
        "y": 0
       },
       {
-       "x": 856,
+       "x": 855,
        "y": 1
       },
       {
-       "x": 861,
+       "x": 860,
        "y": 0
       },
       {
-       "x": 866,
+       "x": 865,
        "y": 0
       },
       {
-       "x": 871,
+       "x": 870,
        "y": 0
       },
       {
-       "x": 876,
+       "x": 875,
        "y": 1
       },
       {
-       "x": 881,
+       "x": 880,
        "y": 0
       },
       {
-       "x": 886,
+       "x": 885,
        "y": 0
       },
       {
-       "x": 891,
+       "x": 890,
        "y": 0
       },
       {
-       "x": 896,
+       "x": 895,
        "y": 0
       },
       {
-       "x": 901,
+       "x": 900,
        "y": 1
       },
       {
-       "x": 906,
+       "x": 905,
        "y": 0
       },
       {
-       "x": 911,
+       "x": 910,
        "y": 0
       },
       {
-       "x": 916,
+       "x": 915,
        "y": 0
       },
       {
-       "x": 921,
+       "x": 920,
        "y": 0
       },
       {
-       "x": 926,
+       "x": 925,
        "y": 0
       },
       {
-       "x": 931,
+       "x": 930,
        "y": 1
       },
       {
-       "x": 936,
+       "x": 935,
        "y": 1
       },
       {
-       "x": 941,
+       "x": 940,
        "y": 0
       },
       {
-       "x": 946,
+       "x": 945,
        "y": 0
       },
       {
-       "x": 951,
+       "x": 950,
        "y": 0
       },
       {
-       "x": 956,
+       "x": 955,
        "y": 0
       },
       {
-       "x": 961,
+       "x": 960,
        "y": 0
       },
       {
-       "x": 966,
+       "x": 965,
        "y": 0
       },
       {
-       "x": 971,
+       "x": 970,
        "y": 0
       },
       {
-       "x": 976,
+       "x": 975,
        "y": 1
       },
       {
-       "x": 981,
+       "x": 980,
        "y": 1
       },
       {
-       "x": 986,
+       "x": 985,
        "y": 1
       },
       {
-       "x": 991,
+       "x": 990,
        "y": 1
       },
       {
-       "x": 996,
+       "x": 995,
+       "y": 0
+      },
+      {
+       "x": 1000,
        "y": 0
       }
      ]
@@ -979,31 +983,31 @@
       },
       {
        "x": 171,
-       "y": -11
+       "y": -13
       },
       {
        "x": 176,
-       "y": -11
+       "y": -16
       },
       {
        "x": 181,
-       "y": -12
+       "y": -19
       },
       {
        "x": 186,
-       "y": -11
+       "y": -22
       },
       {
        "x": 191,
-       "y": -11
+       "y": -24
       },
       {
        "x": 196,
-       "y": -12
+       "y": -27
       },
       {
        "x": 201,
-       "y": -12
+       "y": -28
       },
       {
        "x": 206,
@@ -1035,7 +1039,7 @@
       },
       {
        "x": 241,
-       "y": -32
+       "y": -33
       },
       {
        "x": 246,
@@ -1055,83 +1059,83 @@
       },
       {
        "x": 266,
-       "y": -12
+       "y": -27
       },
       {
        "x": 271,
-       "y": -12
+       "y": -27
       },
       {
        "x": 276,
-       "y": -12
+       "y": -26
       },
       {
        "x": 281,
-       "y": -12
+       "y": -24
       },
       {
        "x": 286,
-       "y": -12
+       "y": -23
       },
       {
        "x": 291,
-       "y": -11
+       "y": -21
       },
       {
        "x": 296,
-       "y": -12
+       "y": -21
       },
       {
        "x": 301,
-       "y": -11
+       "y": -20
       },
       {
        "x": 306,
-       "y": -12
+       "y": -19
       },
       {
        "x": 311,
-       "y": -11
+       "y": -18
       },
       {
        "x": 316,
-       "y": -12
+       "y": -17
       },
       {
        "x": 321,
-       "y": -11
+       "y": -17
       },
       {
        "x": 326,
-       "y": -12
+       "y": -17
       },
       {
        "x": 331,
-       "y": -12
+       "y": -15
       },
       {
        "x": 336,
-       "y": -12
+       "y": -15
       },
       {
        "x": 341,
-       "y": -12
+       "y": -15
       },
       {
        "x": 346,
-       "y": -12
+       "y": -14
       },
       {
        "x": 351,
-       "y": -12
+       "y": -13
       },
       {
        "x": 356,
-       "y": -12
+       "y": -14
       },
       {
        "x": 361,
-       "y": -11
+       "y": -13
       },
       {
        "x": 366,
@@ -1726,7 +1730,7 @@
       },
       {
        "x": 96,
-       "y": 1
+       "y": 0
       },
       {
        "x": 101,
@@ -1994,7 +1998,7 @@
       },
       {
        "x": 431,
-       "y": 0
+       "y": 1
       },
       {
        "x": 436,
