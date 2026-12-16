@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 206">
+  <rect class="fail-light" x="24" y="165.6" width="44" height="4.4" />
+  <text class="title mid" x="46" y="158.6" data-en="10s">10초</text>
+  <text class="muted mid" x="46" y="190" data-en="1st">1번째</text>
+  <rect class="fail-light" x="76" y="161.2" width="44" height="8.8" />
+  <text class="title mid" x="98" y="154.2" data-en="20s">20초</text>
+  <text class="muted mid" x="98" y="190" data-en="2nd">2번째</text>
+  <rect class="fail-light" x="128" y="152.4" width="44" height="17.6" />
+  <text class="title mid" x="150" y="145.4" data-en="40s">40초</text>
+  <text class="muted mid" x="150" y="190" data-en="3rd">3번째</text>
+  <rect class="fail-light" x="180" y="134.8" width="44" height="35.2" />
+  <text class="title mid" x="202" y="127.8" data-en="80s">80초</text>
+  <text class="muted mid" x="202" y="190" data-en="4th">4번째</text>
+  <rect class="fail-light" x="232" y="99.6" width="44" height="70.4" />
+  <text class="title mid" x="254" y="92.6" data-en="160s">160초</text>
+  <text class="muted mid" x="254" y="190" data-en="5th">5번째</text>
+  <rect class="fail-light" x="284" y="38.0" width="44" height="132.0" />
+  <text class="title mid" x="306" y="31.0" data-en="300s">300초</text>
+  <text class="muted mid" x="306" y="190" data-en="6th">6번째</text>
+  <rect class="box off" x="336" y="38.0" width="44" height="132.0" />
+  <text class="title mid" x="358" y="31.0" data-en="300s">300초</text>
+  <text class="muted mid" x="358" y="190" data-en="onward">계속</text>
+  <path class="axis" d="M16 170H392" />
+</svg>

@@ -1,0 +1,30 @@
+<svg viewBox="0 0 400 216">
+  <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
+  <text class="title control-text mid" x="260" y="32" data-en="Control plane">컨트롤 플레인</text>
+
+  <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
+  <text class="muted" x="222" y="104" data-en="Node">노드</text>
+  <rect class="box" x="272" y="94" width="104" height="28" rx="4" />
+  <text class="mid" x="324" y="113">kubelet</text>
+
+  <rect class="box" x="12" y="144" width="76" height="32" rx="4" />
+  <text class="mid" x="50" y="165" data-en="Client">클라이언트</text>
+  <rect class="service" x="144" y="144" width="76" height="32" rx="16" />
+  <text class="title service-text mid" x="182" y="165">Service</text>
+  <rect class="pod" x="272" y="144" width="104" height="32" rx="8" />
+  <text class="title pod-text mid" x="324" y="165" data-en="Pod">파드</text>
+
+  <path class="request" d="M88 160H142" />
+  <path class="request" d="M220 160H270" />
+  <path class="signal" d="M324 44V92" />
+  <path class="signal" d="M324 122V142" />
+  <path class="signal" d="M182 44V142" />
+  <path class="request" d="M50 176V204H324V178" />
+
+  <circle class="badge" cx="346" cy="133" r="9" />
+  <text class="badge-text" x="346" y="137">1</text>
+  <circle class="badge" cx="182" cy="66" r="9" />
+  <text class="badge-text" x="182" y="70">2</text>
+  <circle class="badge" cx="110" cy="204" r="9" />
+  <text class="badge-text" x="110" y="208">3</text>
+</svg>

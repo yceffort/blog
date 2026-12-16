@@ -141,6 +141,114 @@ text.fail-text {
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="backoff">
+<svg viewBox="0 0 400 206">
+  <rect class="fail-light" x="24" y="165.6" width="44" height="4.4" />
+  <text class="title mid" x="46" y="158.6" data-en="10s">10초</text>
+  <text class="muted mid" x="46" y="190" data-en="1st">1번째</text>
+  <rect class="fail-light" x="76" y="161.2" width="44" height="8.8" />
+  <text class="title mid" x="98" y="154.2" data-en="20s">20초</text>
+  <text class="muted mid" x="98" y="190" data-en="2nd">2번째</text>
+  <rect class="fail-light" x="128" y="152.4" width="44" height="17.6" />
+  <text class="title mid" x="150" y="145.4" data-en="40s">40초</text>
+  <text class="muted mid" x="150" y="190" data-en="3rd">3번째</text>
+  <rect class="fail-light" x="180" y="134.8" width="44" height="35.2" />
+  <text class="title mid" x="202" y="127.8" data-en="80s">80초</text>
+  <text class="muted mid" x="202" y="190" data-en="4th">4번째</text>
+  <rect class="fail-light" x="232" y="99.6" width="44" height="70.4" />
+  <text class="title mid" x="254" y="92.6" data-en="160s">160초</text>
+  <text class="muted mid" x="254" y="190" data-en="5th">5번째</text>
+  <rect class="fail-light" x="284" y="38.0" width="44" height="132.0" />
+  <text class="title mid" x="306" y="31.0" data-en="300s">300초</text>
+  <text class="muted mid" x="306" y="190" data-en="6th">6번째</text>
+  <rect class="box off" x="336" y="38.0" width="44" height="132.0" />
+  <text class="title mid" x="358" y="31.0" data-en="300s">300초</text>
+  <text class="muted mid" x="358" y="190" data-en="onward">계속</text>
+  <path class="axis" d="M16 170H392" />
+</svg>
+</figure>
+<figure id="hostage">
+<svg viewBox="0 0 400 206">
+  <text class="title" x="24" y="22" data-en="Pod deleted, SIGTERM">파드 삭제, SIGTERM</text>
+  <path class="axis" d="M24 30V150" />
+
+  <text class="title pod-text" x="32" y="50" data-en="Existing connection">이미 맺은 연결</text>
+  <text class="mono fail-text end" x="384" y="50">ECONNRESET</text>
+  <rect class="pod" x="24" y="58" width="324" height="30" />
+  <path class="tick" d="M28.0 66V80M32.1 66V80M37.3 66V80M42.5 66V80M47.8 66V80M53.1 66V80M58.3 66V80M63.5 66V80M68.7 66V80M74.0 66V80M79.2 66V80M84.5 66V80M89.7 66V80M94.9 66V80M100.2 66V80M105.4 66V80M110.6 66V80M115.9 66V80M121.1 66V80M126.3 66V80M131.5 66V80M136.8 66V80M140.6 66V80M145.8 66V80M151.1 66V80M156.3 66V80M161.6 66V80M166.8 66V80M172.0 66V80M177.3 66V80M182.5 66V80M187.7 66V80M193.0 66V80M198.2 66V80M203.4 66V80M208.7 66V80M213.9 66V80M219.1 66V80M224.3 66V80M229.6 66V80M234.8 66V80M240.1 66V80M244.1 66V80M249.3 66V80M254.6 66V80M259.8 66V80M265.1 66V80M270.3 66V80M275.5 66V80M280.8 66V80M286.0 66V80M291.2 66V80M296.5 66V80M301.7 66V80M306.9 66V80M312.2 66V80M317.4 66V80M322.6 66V80M327.8 66V80M333.0 66V80M338.2 66V80" />
+  <path class="fail" style="marker-end:none;stroke-width:3" d="M343.5 54V92" />
+
+  <text class="title control-text" x="32" y="112" data-en="New connections">새 연결</text>
+  <rect class="control" x="24" y="120" width="2" height="30" />
+  <rect class="control off" x="26" y="120" width="358" height="30" />
+  <text class="mid" x="204" y="140" data-en="go to other pods after 0.2s">0.2초 만에 다른 파드로 향한다</text>
+
+  <path class="axis" d="M24 168H384M24 168v5M132 168v5M240 168v5M348 168v5" />
+  <text class="muted" x="24" y="190" data-en="0s">0초</text>
+  <text class="muted mid" x="132" y="190">10</text>
+  <text class="muted mid" x="240" y="190">20</text>
+  <text class="muted mid" x="348" y="190" data-en="30 SIGKILL">30 SIGKILL</text>
+</svg>
+</figure>
+<figure id="map">
+<svg viewBox="0 0 400 216">
+  <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
+  <text class="title control-text mid" x="260" y="32" data-en="Control plane">컨트롤 플레인</text>
+
+  <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
+  <text class="muted" x="222" y="104" data-en="Node">노드</text>
+  <rect class="box" x="272" y="94" width="104" height="28" rx="4" />
+  <text class="mid" x="324" y="113">kubelet</text>
+
+  <rect class="box" x="12" y="144" width="76" height="32" rx="4" />
+  <text class="mid" x="50" y="165" data-en="Client">클라이언트</text>
+  <rect class="service" x="144" y="144" width="76" height="32" rx="16" />
+  <text class="title service-text mid" x="182" y="165">Service</text>
+  <rect class="pod" x="272" y="144" width="104" height="32" rx="8" />
+  <text class="title pod-text mid" x="324" y="165" data-en="Pod">파드</text>
+
+  <path class="request" d="M88 160H142" />
+  <path class="request" d="M220 160H270" />
+  <path class="signal" d="M324 44V92" />
+  <path class="signal" d="M324 122V142" />
+  <path class="signal" d="M182 44V142" />
+  <path class="request" d="M50 176V204H324V178" />
+
+  <circle class="badge" cx="346" cy="133" r="9" />
+  <text class="badge-text" x="346" y="137">1</text>
+  <circle class="badge" cx="182" cy="66" r="9" />
+  <text class="badge-text" x="182" y="70">2</text>
+  <circle class="badge" cx="110" cy="204" r="9" />
+  <text class="badge-text" x="110" y="208">3</text>
+</svg>
+</figure>
+<figure id="prestop">
+<svg viewBox="0 0 400 216">
+  <text class="title" x="24" y="22" data-en="Pod deleted">파드 삭제</text>
+  <path class="axis" d="M24 30V162" />
+
+  <text class="title pod-text" x="32" y="50" data-en="App">앱</text>
+  <text class="mono" x="270" y="50">SIGTERM</text>
+  <rect class="pod" x="24" y="58" width="240" height="30" />
+  <text class="mid" x="144" y="78" data-en="preStop: keeps accepting">preStop: 계속 연결을 받는다</text>
+  <rect class="pod off" x="264" y="58" width="120" height="30" />
+  <text class="mid" x="324" y="78" data-en="refuses new">새 연결 거부</text>
+
+  <text class="title control-text" x="32" y="116" data-en="Routing">라우팅</text>
+  <text x="91" y="116" data-en="rules updated">규칙 갱신</text>
+  <rect class="control" x="24" y="124" width="61" height="30" />
+  <text class="mid" x="54.5" y="144" data-en="this pod">이 파드</text>
+  <rect class="control off" x="85" y="124" width="299" height="30" />
+  <text class="mid" x="234" y="144" data-en="sends to other pods">다른 파드로 보낸다</text>
+
+  <path class="axis" d="M24 172H384M24 172v5M104 172v5M184 172v5M264 172v5M344 172v5" />
+  <text class="muted" x="24" y="194" data-en="0s">0초</text>
+  <text class="muted mid" x="104" y="194">1</text>
+  <text class="muted mid" x="184" y="194">2</text>
+  <text class="muted mid" x="264" y="194">3</text>
+  <text class="muted mid" x="344" y="194">4</text>
+</svg>
+</figure>
 <figure id="race">
 <svg viewBox="0 0 400 216">
   <rect class="fail-area" x="130" y="34" width="150" height="128" />
@@ -164,6 +272,29 @@ text.fail-text {
 
   <text class="title fail-text mid" x="205" y="184" data-en="New connections here are refused">이 사이에 온 새 연결은 거부된다</text>
   <text class="mono fail-text mid" x="205" y="204">ECONNREFUSED</text>
+</svg>
+</figure>
+<figure id="steps">
+<svg viewBox="0 0 400 232">
+  <rect class="fail-solid" x="24" y="10" width="12" height="12" rx="2" />
+  <text class="mono" x="42" y="20">ECONNRESET</text>
+  <rect class="fail-light" x="136" y="10" width="12" height="12" rx="2" />
+  <text class="mono" x="154" y="20">ECONNREFUSED</text>
+
+  <text x="24" y="50">A. npm start</text>
+  <rect class="fail-solid" x="24" y="57" width="282" height="14" rx="2" />
+  <rect class="fail-light" x="308" y="57.75" width="24" height="12.5" rx="2" />
+  <text class="title" x="340" y="69">7</text>
+  <text x="24" y="96" data-en="C. node receives the signal itself">C. node가 직접 신호를 받는다</text>
+  <rect class="fail-solid" x="24" y="103" width="132" height="14" rx="2" />
+  <rect class="fail-light" x="158" y="103.75" width="108" height="12.5" rx="2" />
+  <text class="title" x="274" y="115">5.5</text>
+  <text x="24" y="142" data-en="D. C + preStop 3s">D. C + preStop 3초</text>
+  <rect class="fail-solid" x="24" y="149" width="132" height="14" rx="2" />
+  <text class="title" x="164" y="161">3</text>
+  <text x="24" y="188" data-en="E. D + client retry">E. D + 클라이언트 재시도</text>
+  <text class="title" x="26" y="207">0</text>
+  <path class="axis" d="M18 34V216" />
 </svg>
 </figure>
 <script>

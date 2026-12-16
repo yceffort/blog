@@ -29,13 +29,31 @@ Result first: with the exact app from [Part 3](/en/2026/08/k8s-for-frontend-3), 
 
 This was the question left at the end of Part 3. A living pod's readiness transition finished gracefully (826 requests, zero errors), but I wrote there was no guarantee dying would be as graceful. There wasn't. This post is the autopsy of those errors. There are four suspects: the PID 1 that swallows signals in transit, the Next.js rumored to die instantly on SIGTERM, the routing that learns of death late, and the client that grips connections to dead pods and won't let go. A spoiler: one of them is acquitted, and in its place a culprit the conventional wisdom never pointed at steps forward. After the autopsy, prescriptions get stacked one layer at a time until the failure count steps down like a staircase and lands on zero.
 
-This is the fourth post in the "Kubernetes for Frontend Developers" series. If the vocabulary is unfamiliar, I recommend [Part 1's concept map](/en/2026/08/k8s-for-frontend-1) first, [Part 2](/en/2026/08/k8s-for-frontend-2) for what containers and pods are, and [Part 3](/en/2026/08/k8s-for-frontend-3) for the traffic path and conntrack.
+This is the fourth post in the "Kubernetes for Frontend Developers" series. You can follow it without the earlier parts: the table below explains the terms you need. For more detail, see [Part 1's concept map](/en/2026/08/k8s-for-frontend-1), [Part 2](/en/2026/08/k8s-for-frontend-2) for what containers and pods are, and [Part 3](/en/2026/08/k8s-for-frontend-3) for the traffic path.
 
-> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy in iptables mode, app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0), same as Part 3. This part's experimental Deployment runs 3 replicas with a 5-second readiness probe, and injects RESPONSE_DELAY_MS=400ms into page responses so in-flight requests straddle the termination window. One definition belongs up front: failures measured directly inside the cluster manifest as socket errors (ECONNREFUSED, ECONNRESET), not HTTP 5xx. They show up as 5xx on production dashboards because the load balancer or gateway in front translates upstream errors into 502/504. Measurement scripts and raw logs are archived separately.
+> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy in iptables mode, app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0), same as Part 3. This part's experimental Deployment (the object that declares how many pods to run and how to replace them) runs 3 replicas (copies of the same pod) with a 5-second readiness probe, and injects RESPONSE_DELAY_MS=400ms into page responses so in-flight requests straddle the termination window. One definition belongs up front: failures measured directly inside the cluster manifest as socket errors (ECONNREFUSED, ECONNRESET), not HTTP 5xx. They show up as 5xx on production dashboards because the load balancer or gateway in front translates upstream errors into 502/504. Measurement scripts and raw logs are archived separately.
+
+### Terms Used in This Post
+
+| Term                         | Meaning                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pod                          | The unit that holds the app's container and gets started and stopped. In this post, one Next.js server is one pod                                                   |
+| Service                      | A fixed address in front of several pods. It sends each new connection to one of them                                                                               |
+| EndpointSlice                | The roster of pod addresses behind a Service. Each address carries three conditions: ready (takes new requests), serving (can respond), terminating (shutting down) |
+| kubelet and kube-proxy       | Programs that run once on every node (server). kubelet starts and stops pods; kube-proxy watches EndpointSlice and updates that node's routing rules                |
+| SIGTERM and the grace period | SIGTERM is the signal that asks a process to exit. If it has not exited within the grace period (30 seconds by default), SIGKILL force-stops it                     |
+| PID 1                        | The first process started in a container. The termination signal is delivered to it                                                                                 |
+| preStop                      | A step that runs before SIGTERM when a pod is being stopped                                                                                                         |
+| readiness probe              | A periodic check of whether a pod is ready for requests. On failure the pod leaves the traffic pool, but is not restarted                                           |
+| keep-alive                   | Reusing one open connection for many requests                                                                                                                       |
+
+There are three places to look while a pod shuts down. The numbers in the diagram match the order of the causes below: 1 is the path that carries the termination signal to the app, 2 is the path that updates the routing rules, and 3 is the connections that are already open.
+
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=map&lang=en" title="Three places to check when a pod shuts down: the termination signal (1), the routing update (2), and connections already open (3)" aspectRatio="400 / 230" maxHeight={320} />
 
 ## The Examination: What Happens While a Pod Dies
 
-The first step of an autopsy is recording the body's state as-is. Under constant traffic I took down one pod with `kubectl delete pod`, observing every layer at roughly 0.2-second intervals (150ms sleep plus command execution time, the same measured cadence as Part 3) with Part 3's tools: the EndpointSlice conditions, the node's KUBE-SEP rule (the DNAT target), where real traffic went, and the container's final state.
+The first step of an autopsy is recording the body's state as-is. Under constant traffic I took down one pod with `kubectl delete pod`, observing every layer at roughly 0.2-second intervals (150ms sleep plus command execution time, the same measured cadence as Part 3) with Part 3's tools: the EndpointSlice conditions, the node's KUBE-SEP rule (the DNAT rule that rewrites a packet's destination from the Service address to a pod address), where real traffic went, and the container's final state.
 
 | Event (T0 = delete issued)                                         | Time (measured)    |
 | ------------------------------------------------------------------ | ------------------ |
@@ -46,9 +64,9 @@ The first step of an autopsy is recording the body's state as-is. Under constant
 | Pod object gone                                                    | +1.6s              |
 | Traffic errors produced by this termination                        | **0** (this round) |
 
-Watch the conditions of this round carefully. The only traffic was the client opening a new connection per request, and under that condition one pod's death wrapped up in 1.6 seconds with zero errors. Signal received (SIGTERM), drained (143), roster and rules cleaned inside 0.2 seconds. From this table alone, termination looks like a non-problem. The intro's errors appear when the real world's conditions (a keep-alive client and all 3 replicas churning at once) are layered on top, and that story returns as we walk the causes of death one by one.
+Watch the conditions of this round carefully. The only traffic was the client opening a new connection per request, and under that condition one pod's death wrapped up in 1.6 seconds with zero errors. Signal received (SIGTERM), in-flight requests finished (the drain, exit code 143), roster and rules cleaned inside 0.2 seconds. From this table alone, termination looks like a non-problem. The intro's errors appear when the real world's conditions (a keep-alive client and all 3 replicas churning at once) are layered on top, and that story returns as we walk the causes of death one by one.
 
-The most important fact in this timeline is not the order but that **there is no order.** The instant deletion lands on a pod, two tracks depart simultaneously without waiting for each other. On one, kubelet sends the container SIGTERM; on the other, the EndpointSlice controller fixes the roster and kube-proxy rewrites every node's rules. Part 3 measured that propagation segment (roster update through rule application) with the official SLI metric at an average of 0.76 seconds, and this part's observation landed in the same sub-second range. The problem is that even that sub-second lags behind SIGTERM. The app has already been notified of its death while routing can still send new connections its way; a short window opens.
+The most important fact in this timeline is not the order but that **there is no order.** The instant deletion lands on a pod, two tracks depart simultaneously without waiting for each other. On one, kubelet sends the container SIGTERM; on the other, the EndpointSlice controller fixes the roster and kube-proxy rewrites every node's rules. Part 3 measured that propagation segment (roster update through rule application) with the official SLI (service level indicator) metric at an average of 0.76 seconds, and this part's observation landed in the same sub-second range. The problem is that even that sub-second lags behind SIGTERM. The app has already been notified of its death while routing can still send new connections its way; a short window opens.
 
 <LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=race&lang=en" title="The moment the app stops accepting connections and the moment routing changes do not wait for each other" aspectRatio="400 / 230" maxHeight={320} />
 
@@ -138,6 +156,8 @@ lifecycle:
       seconds: 3
 ```
 
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=prestop&lang=en" title="During the 3-second preStop the app keeps accepting connections while the routing rules change first. The update time is the 0.76-second average measured in Part 3" aspectRatio="400 / 230" maxHeight={320} />
+
 The effect reproduced across 5 runs. **New-connection failures: zero, all 5 runs.** While SIGTERM is delayed 3 seconds, the pod keeps serving as usual and routing quietly finishes converging, so by the time the listener closes, no new connections are arriving. One caveat: these 3 seconds count against terminationGracePeriodSeconds. The longer the sleep, the less grace remains for draining.
 
 > **Prescription note**: `lifecycle.preStop.sleep.seconds: 3` (v1.34+). The basis for the number is your cluster's measured propagation latency. Deriving it from the SLI metric (Part 3's network programming latency) is defensible in a way "5 seconds, roughly" is not.
@@ -146,7 +166,7 @@ The effect reproduced across 5 runs. **New-connection failures: zero, all 5 runs
 
 The prescriptions so far silenced the new-connection side, but the keep-alive client's 3 ECONNRESET (one per pod across 3 replicas) did not budge once in 5 runs. And their timestamps expose the nature of the incident: not the deploy window, but **30-32 seconds after the deploy, at grace expiry.**
 
-Splitting the keep-alive traffic's responses by phase shows what happens. Long after leaving the routing (the window from 8 to 34 seconds post-deploy), the old pods kept receiving requests over keep-alive connections, handling 53-54 each. Part 3's conntrack pinning means existing connections ignore routing changes and keep flowing to their original pod, and that pod's `server.close()` was failing to close them. Then at the 34-second mark SIGKILL lands, and the requests riding those connections are severed with RST.
+Splitting the keep-alive traffic's responses by phase shows what happens. Long after leaving the routing (the window from 8 to 34 seconds post-deploy), the old pods kept receiving requests over keep-alive connections, handling 53-54 each. Part 3's conntrack pinning (conntrack is the table where a node remembers each connection's destination pod) means existing connections ignore routing changes and keep flowing to their original pod, and that pod's `server.close()` was failing to close them. Then at the 34-second mark SIGKILL lands, and the requests riding those connections are severed with RST, the packet that force-closes a connection.
 
 Why `server.close()` cannot close them is a matter of Node semantics, confirmed with a single-socket control experiment in Docker. A keep-alive socket that is idle closes immediately at SIGTERM (that is, at close()). But a socket mid-request at that instant is different:
 
@@ -156,7 +176,7 @@ Handled on the same socket for 6s after TERM: 19 (responses don't even carry Con
 The client stops sending: drain completes at last, exit 143
 ```
 
-**close() closes only connections idle at the moment of the call. Busy connections keep taking requests afterward, and the server waits indefinitely for the moment they happen to rest.** In BFF traffic where requests never pause, that moment never comes, so the drain never finishes and grace's 30 seconds acts as the ceiling, with SIGKILL as the closer. The footnote from earlier, `closeAllConnections()` being dev-only, pays its price here. Production Next.js has no public handle to end this hostage crisis from the server side.
+**close() closes only connections idle at the moment of the call. Busy connections keep taking requests afterward, and the server waits indefinitely for the moment they happen to rest.** In BFF traffic (a server that calls internal APIs on the browser's behalf) where requests never pause, that moment never comes, so the drain never finishes and grace's 30 seconds acts as the ceiling, with SIGKILL as the closer. The footnote from earlier, `closeAllConnections()` being dev-only, pays its price here. Production Next.js has no public handle to end this hostage crisis from the server side.
 
 Repeat the examination's single-pod experiment with only the traffic changed, and the whole hostage drama fits in one table:
 
@@ -167,11 +187,13 @@ Repeat the examination's single-pod experiment with only the traffic changed, an
 | Severed requests                  | None                   | ECONNRESET at +29.5s           |
 | Container exit code               | 143 (drain complete)   | **137** (grace-expiry SIGKILL) |
 
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=hostage&lang=en" title="The deleted pod handles 61 more requests over a connection that was already open, until the grace period ends. Each vertical line is one request" aspectRatio="400 / 220" maxHeight={308} />
+
 Same code, same config, same delete, and one habit of the client's connections splits a 1.6-second death from a 30.4-second one. As a bonus, the kubelet log during the hostage window records readiness probe connection refused: the listener is already closed so the probe fails while the pod keeps answering. Deathbed at its strangest.
 
 This finding also breaks a piece of received wisdom about deploy duration. The old-pod drain time of the properly-working graceful configuration (C) was 33-34 seconds, identical to the configuration that ignores signals outright (B). As long as keep-alive clients exist, **"graceful shutdown" does not equal "fast shutdown."** Grace protects in-flight requests, nothing more; termination time is decided by hostage connections and the grace period.
 
-Then who erases the final 3 RESETs? The server cannot, so the client remains. And in this series' premise, the keep-alive client is not a stranger; it is the BFF we own. The severed requests were GET (idempotent), so I added a client-side retry, one re-send on a fresh connection for connection-level failures only (ECONNRESET, ECONNREFUSED), and ran the same experiment 5 more times. **Zero failures; 1-3 requests absorbed by retry.** All 5 runs. The requests held hostage and severed completed their journeys over new connections on the already-running new pods. That the absorption is not 3 per run (one per pod) is a side effect of the retry itself: once the first retry plants a connection to a new pod in the pool, the odds of a request riding the remaining hostage sockets drop, and a socket severed while carrying no request leaves no error on the client; there is nothing to retry.
+Then who erases the final 3 RESETs? The server cannot, so the client remains. And in this series' premise, the keep-alive client is not a stranger; it is the BFF we own. The severed requests were GET, which is idempotent (sending it twice gives the same result), so I added a client-side retry, one re-send on a fresh connection for connection-level failures only (ECONNRESET, ECONNREFUSED), and ran the same experiment 5 more times. **Zero failures; 1-3 requests absorbed by retry.** All 5 runs. The requests held hostage and severed completed their journeys over new connections on the already-running new pods. That the absorption is not 3 per run (one per pod) is a side effect of the retry itself: once the first retry plants a connection to a new pod in the pool, the odds of a request riding the remaining hostage sockets drop, and a socket severed while carrying no request leaves no error on the client; there is nothing to retry.
 
 > **Prescription note**: Connection cleanup the server cannot finish falls to the client. Retry connection-level errors once on a fresh connection, idempotent requests only. Non-idempotent requests (POST etc.) must not be blindly retried, so also consider capping the lifetime of long-lived connections in the first place (the same direction as Part 3's skew mitigation).
 
@@ -186,6 +208,10 @@ The autopsy's findings, with prescriptions stacked one layer at a time, produce 
 | C. signal delivered + Next default drain | 4+1  | REFUSED 1-4 (6 in the long run) | RESET 3 (+occasional REF 1) | 33-34s        |
 | D. C + preStop sleep 3s                  | 5    | **0 (all 5 runs)**              | RESET 3                     | 32-34s        |
 | E. D + client idempotent retry           | 5    | **0**                           | **0** (retry absorbed 1-3)  | 31-33s        |
+
+The chart below leaves out B, a misconfiguration that ignores the signal, and the +1 runs, which used different observation conditions. Each value is the average per deploy, with both clients combined.
+
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=steps&lang=en" title="Average failed requests per deploy as each fix is added" aspectRatio="400 / 245" maxHeight={340} />
 
 The axis to read is one failure type vanishing per step. Going from A to C, most of the severances (RESET) disappear, leaving the convergence-window refusals (REFUSED). D's preStop erases those. The 3 hostage severances that still remain are absorbed by E's client retry. It also matters that the steps are cumulative, not independent switches: if the signal never reaches the server (A), none of the later prescriptions get a chance to run.
 
@@ -209,7 +235,7 @@ Two things to keep from the analogy: delisting from the delivery apps (routing) 
 
 ## Another Death 1: When the Health Check Kills the Patient
 
-Deploys are not the only way pods die. The most painful in practice is probe miswiring. Part 1 tabled the split (liveness failure restarts, readiness failure removes traffic), and here it gets verified by measurement. I built a "deep" health check `/api/health-deep` that also checks a downstream (internal-api, the Part 3 deployment), wired it to liveness in one deployment and readiness in another, then stopped internal-api for 100 seconds.
+Deploys are not the only way pods die. The most painful in practice is probe miswiring. Part 1 tabled the split (liveness failure restarts, readiness failure removes traffic), and here it gets verified by measurement. I built a "deep" health check `/api/health-deep` that also checks a downstream (an internal service the app calls; here, Part 3's internal-api), wired it to liveness in one deployment and readiness in another, then stopped internal-api for 100 seconds.
 
 | Same 100s downstream outage | Deployment with it on liveness                  | Deployment with it on readiness |
 | --------------------------- | ----------------------------------------------- | ------------------------------- |
@@ -231,16 +257,18 @@ Restart times (relative): 0, 0, +13s, +40s, +86s, +172s, +337s, then "back-off 5
 Interval sequence: ~10 → 20 → 40 → 80 → 160 → 300s (cap) + 3-7s startup overhead
 ```
 
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=backoff&lang=en" title="The CrashLoopBackOff wait doubles each time and stops at 300 seconds" aspectRatio="400 / 220" maxHeight={308} />
+
 The textbook doubling sequence, stopping at 5 minutes, exactly as advertised. This measurement doubles as a verdict: [KEP-4603](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/4603-tune-crashloopbackoff/README.md), which lowers the default back-off to 1 second initial and a 1-minute cap, is in progress, so this timetable may change at some version, but at least v1.36's default is still 10 seconds and 5 minutes.
 
 Exit-code reading also belongs here. This post's measurements alone produced four:
 
-| exit code | Meaning                              | Where it appeared in this post                             |
-| --------- | ------------------------------------ | ---------------------------------------------------------- |
-| 0         | Clean exit                           | (Rarely seen during deploys, in fact)                      |
-| 1         | App/wrapper error exit               | npm exiting on SIGTERM with an error (Cause 1)             |
-| 143       | 128+15, voluntary exit after SIGTERM | Next's drain-complete signature                            |
-| 137       | 128+9, force-killed by SIGKILL       | Grace exhausted (ignored signals, hostages), and OOMKilled |
+| exit code | Meaning                              | Where it appeared in this post                                                     |
+| --------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
+| 0         | Clean exit                           | (Rarely seen during deploys, in fact)                                              |
+| 1         | App/wrapper error exit               | npm exiting on SIGTERM with an error (Cause 1)                                     |
+| 143       | 128+15, voluntary exit after SIGTERM | Next's drain-complete signature                                                    |
+| 137       | 128+9, force-killed by SIGKILL       | Grace exhausted (ignored signals, hostages), and OOMKilled (over the memory limit) |
 
 The trap is that the same 137 has split causes: grace-exhaustion 137 and out-of-memory 137 share the number. Distinguish them with `kubectl describe`'s Reason (OOMKilled or not) and the memory context covered in the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing).
 

@@ -1,0 +1,25 @@
+<svg viewBox="0 0 400 216">
+  <text class="title" x="24" y="22" data-en="Pod deleted">파드 삭제</text>
+  <path class="axis" d="M24 30V162" />
+
+  <text class="title pod-text" x="32" y="50" data-en="App">앱</text>
+  <text class="mono" x="270" y="50">SIGTERM</text>
+  <rect class="pod" x="24" y="58" width="240" height="30" />
+  <text class="mid" x="144" y="78" data-en="preStop: keeps accepting">preStop: 계속 연결을 받는다</text>
+  <rect class="pod off" x="264" y="58" width="120" height="30" />
+  <text class="mid" x="324" y="78" data-en="refuses new">새 연결 거부</text>
+
+  <text class="title control-text" x="32" y="116" data-en="Routing">라우팅</text>
+  <text x="91" y="116" data-en="rules updated">규칙 갱신</text>
+  <rect class="control" x="24" y="124" width="61" height="30" />
+  <text class="mid" x="54.5" y="144" data-en="this pod">이 파드</text>
+  <rect class="control off" x="85" y="124" width="299" height="30" />
+  <text class="mid" x="234" y="144" data-en="sends to other pods">다른 파드로 보낸다</text>
+
+  <path class="axis" d="M24 172H384M24 172v5M104 172v5M184 172v5M264 172v5M344 172v5" />
+  <text class="muted" x="24" y="194" data-en="0s">0초</text>
+  <text class="muted mid" x="104" y="194">1</text>
+  <text class="muted mid" x="184" y="194">2</text>
+  <text class="muted mid" x="264" y="194">3</text>
+  <text class="muted mid" x="344" y="194">4</text>
+</svg>

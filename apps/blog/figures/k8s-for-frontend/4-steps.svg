@@ -1,0 +1,21 @@
+<svg viewBox="0 0 400 232">
+  <rect class="fail-solid" x="24" y="10" width="12" height="12" rx="2" />
+  <text class="mono" x="42" y="20">ECONNRESET</text>
+  <rect class="fail-light" x="136" y="10" width="12" height="12" rx="2" />
+  <text class="mono" x="154" y="20">ECONNREFUSED</text>
+
+  <text x="24" y="50">A. npm start</text>
+  <rect class="fail-solid" x="24" y="57" width="282" height="14" rx="2" />
+  <rect class="fail-light" x="308" y="57.75" width="24" height="12.5" rx="2" />
+  <text class="title" x="340" y="69">7</text>
+  <text x="24" y="96" data-en="C. node receives the signal itself">C. node가 직접 신호를 받는다</text>
+  <rect class="fail-solid" x="24" y="103" width="132" height="14" rx="2" />
+  <rect class="fail-light" x="158" y="103.75" width="108" height="12.5" rx="2" />
+  <text class="title" x="274" y="115">5.5</text>
+  <text x="24" y="142" data-en="D. C + preStop 3s">D. C + preStop 3초</text>
+  <rect class="fail-solid" x="24" y="149" width="132" height="14" rx="2" />
+  <text class="title" x="164" y="161">3</text>
+  <text x="24" y="188" data-en="E. D + client retry">E. D + 클라이언트 재시도</text>
+  <text class="title" x="26" y="207">0</text>
+  <path class="axis" d="M18 34V216" />
+</svg>
