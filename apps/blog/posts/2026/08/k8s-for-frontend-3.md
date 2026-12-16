@@ -7,7 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
-updated: 2026-12-16 15:21:30
+updated: 2026-12-16 15:36:45
 description: 'Service의 ClusterIP는 어느 기계에도 붙어 있지 않은 IP인데 curl 요청은 어떻게 파드에 도착할까. kind 클러스터에서 iptables 규칙과 conntrack, EndpointSlice, 클러스터 DNS의 ndots, Gateway, port-forward를 차례로 확인하며 요청 경로 따라가기'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 3
@@ -40,7 +40,7 @@ $ kubectl exec debug -- ping -c 3 10.96.35.226
 3 packets transmitted, 3 packets received, 0% packet loss
 ```
 
-응답이 온다. 두 편에 걸쳐 예고한 실험이 첫 명령에서 어긋난 것이다. 당황해서 어떤 Service에도 할당되지 않은 10.96.222.222에 ping을 쳐 봤다. 역시 응답한다. 그러면 존재 자체가 불가능한 주소는 어떤가. 198.51.100.7은 RFC 5737이 문서 예시용으로 예약해 둔 대역(TEST-NET-2)이라, 인터넷 어디에도 이 주소로 응답하는 호스트가 있어서는 안 된다.
+응답이 온다. 두 편에 걸쳐 예고한 실험이 첫 명령에서 어긋난 것이다. 당황해서 어떤 Service에도 할당되지 않은 10.96.222.222에 ping을 쳐 봤다. 역시 응답한다. 그러면 존재 자체가 불가능한 주소는 어떤가. 198.51.100.7은 RFC 5737이 문서 예시용으로 예약해 둔 대역(TEST-NET-2)이라,[^1] 인터넷 어디에도 이 주소로 응답하는 호스트가 있어서는 안 된다.
 
 ```bash
 $ kubectl exec debug -- ping -c 3 198.51.100.7
@@ -56,7 +56,9 @@ $ kubectl exec debug -- ping -c 3 198.51.100.7
 
 > 측정 환경: Apple M5 macOS 위의 colima VM(4 CPU/8GB), kind v0.32.0(kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy는 kind 기본값인 iptables 모드, 노드의 iptables는 v1.8.11(nf_tables), 앱은 Next.js 16.2.12 standalone(node:24-slim, Node v24.19.0, glibc)이다. LoadBalancer와 Gateway는 cloud-provider-kind v0.11.1과 Gateway API CRD v1.5.1로 구성했다. 배포 구성은 [2편](/2026/08/k8s-for-frontend-2)에서 세 가지가 달라졌다. Deployment는 2레플리카에서 3레플리카로 늘렸고, readiness probe는 `/api/health`를 5초 간격으로 본다(periodSeconds 5. 2편 매니페스트는 기본값인 10초였다). 그리고 2편까지는 만들지 않았던 Service를 이번에 추가했다. `app: k8s-fe-lab` 레이블의 파드들을 셀렉터로 묶어 port 80을 targetPort 3000에 연결하는 ClusterIP 타입이고, 본문의 10.96.35.226이 이 Service가 할당받은 주소다.
 >
-> 재현할 때 유의할 점이 두 가지 있다. colima의 유저모드 네트워크는 위에서 본 것처럼 모든 ICMP에 대신 응답하고, 앱 컨테이너(node:24-slim)에는 ping/curl/dig가 없어서 진단 도구를 담은 debug 파드와 Node 기준 실측(fetch, `dns.lookup`)용 client 파드를 따로 띄웠다. 측정 스크립트와 raw 로그는 별도 보관했다.
+> 재현할 때 유의할 점이 두 가지 있다. colima의 유저모드 네트워크는 위에서 본 것처럼 모든 ICMP에 대신 응답하고, 앱 컨테이너(node:24-slim)에는 ping/curl/dig가 없어서 진단 도구를 담은 debug 파드와 Node 기준 실측(fetch, `dns.lookup`)용 client 파드를 따로 띄웠다.
+>
+> 요청을 나눠 보낸 실험의 횟수는 각 표에 적었고, 규칙 덤프와 readiness 전환, DNS 조회는 한 번씩 측정했다. readiness 전환의 시각은 약 0.2초 간격으로 관찰한 값이라 그만큼의 오차가 있다. 측정 스크립트와 결과는 [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend)에 있다.
 
 ### 이 글에 나오는 용어
 
@@ -117,7 +119,7 @@ $ docker exec k8s-fe-lab-worker iptables-save -t nat | grep 10.96.35.226
    -j KUBE-SEP-5SCZPP47RXDJDPM7
 ```
 
-3레플리카에 대한 로드밸런싱이 이 세 줄이다. 첫 규칙이 1/3 확률로 첫 파드를 고르고, 남은 2/3 중 절반(0.5)이 둘째 파드, 나머지는 무조건 셋째 파드로 간다. 확률을 단계적으로 나눠서 결과적으로 각 파드가 1/3씩 받는 구조다. 규칙 주석에 대상 파드 IP까지 박혀 있어서, 이 덤프만으로 어느 파드로 갈 수 있는지가 다 보인다. 각 KUBE-SEP 체인의 내용은 DNAT, 즉 목적지 주소를 바꿔치기하는 것이다.
+3레플리카에 대한 로드밸런싱이 이 세 줄이다. 첫 규칙이 1/3 확률로 첫 파드를 고르고, 남은 2/3 중 절반(0.5)이 둘째 파드, 나머지는 무조건 셋째 파드로 간다. 확률을 단계적으로 나눠서 결과적으로 각 파드가 1/3씩 받는 구조다.[^2] 규칙 주석에 대상 파드 IP까지 박혀 있어서, 이 덤프만으로 어느 파드로 갈 수 있는지가 다 보인다. 각 KUBE-SEP 체인의 내용은 DNAT, 즉 목적지 주소를 바꿔치기하는 것이다.
 
 ```text
 # 목적지를 첫째 파드의 주소와 포트로 바꾼다
@@ -160,7 +162,7 @@ $ docker exec k8s-fe-lab-worker nft list chain ip nat KUBE-SERVICES
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=skew" title="연결 하나를 재사용하면 요청 30번이 모두 한 파드로 간다. 점 하나가 요청 하나다" aspectRatio="400 / 198" maxHeight={278} />
 
-첫 행이 문제를 재현한 결과다. 30번의 요청이 전부 한 파드로 갔다. 확률 규칙은 멀쩡하다. 다만 그 규칙은 **커넥션 단위로** 적용된다. iptables의 NAT는 커넥션의 첫 패킷에만 적용되고, 커널은 그 결정을 conntrack(연결 추적 테이블)에 기록해 뒀다가 같은 커넥션의 나머지 패킷을 전부 같은 파드로 보낸다. 노드에서 그 테이블을 열어 보면 결정의 기록이 그대로 있다.
+첫 행이 문제를 재현한 결과다. 30번의 요청이 전부 한 파드로 갔다. 확률 규칙은 멀쩡하다. 다만 그 규칙은 **커넥션 단위로** 적용된다. iptables의 NAT는 커넥션의 첫 패킷에만 적용되고,[^3] 커널은 그 결정을 conntrack(연결 추적 테이블)에 기록해 뒀다가 같은 커넥션의 나머지 패킷을 전부 같은 파드로 보낸다. 노드에서 그 테이블을 열어 보면 결정의 기록이 그대로 있다.
 
 ```text
 $ docker exec k8s-fe-lab-worker conntrack -L -d 10.96.35.226
@@ -170,7 +172,7 @@ tcp  ESTABLISHED src=10.244.1.9 dst=10.96.35.226 sport=45364 dport=80
 
 클라이언트(10.244.1.9)가 ClusterIP로 보낸 커넥션이 파드 10.244.1.13으로 변환되어 고정돼 있다(살아 있는 커넥션을 잡으려고 2초 간격 호출을 돌리는 동안 캡처한 것으로, 요청이 끝난 직후에 잡으면 같은 엔트리가 TIME_WAIT 상태로 남아 있다).
 
-그럼 왜 30번의 요청이 커넥션 하나였는가. Node의 fetch를 구현하는 undici가 기본으로 keep-alive 커넥션 풀을 쓰고, 그 유지 시간([keepAliveTimeout](https://github.com/nodejs/undici/blob/v7.29.0/docs/docs/api/Client.md), Node v24.19.0 내장 undici v7.29.0 기준)이 기본 4초이기 때문이다. SSR이나 BFF처럼 같은 내부 API를 계속 부르는 서버에서는 요청 간격이 4초를 넘기 어려우니, 사실상 커넥션 하나가 계속 재사용된다. 표의 셋째 행에서 그 경계가 확인된다. 요청 간격을 4.5초로 벌리자 커넥션이 매번 새로 열리면서 분배가 되살아났다.
+그럼 왜 30번의 요청이 커넥션 하나였는가. Node의 fetch를 구현하는 undici가[^4] 기본으로 keep-alive 커넥션 풀을 쓰고, 그 유지 시간([keepAliveTimeout](https://github.com/nodejs/undici/blob/v7.29.0/docs/docs/api/Client.md), Node v24.19.0 내장 undici v7.29.0 기준)이 기본 4초이기 때문이다. SSR이나 BFF처럼 같은 내부 API를 계속 부르는 서버에서는 요청 간격이 4초를 넘기 어려우니, 사실상 커넥션 하나가 계속 재사용된다. 표의 셋째 행에서 그 경계가 확인된다. 요청 간격을 4.5초로 벌리자 커넥션이 매번 새로 열리면서 분배가 되살아났다.
 
 실무로 옮기면, 커넥션을 오래 유지하는 클라이언트에게는 Service의 로드밸런싱이 사실상 동작하지 않는다. 레플리카를 늘려도 기존 커넥션은 옮겨가지 않고, BFF 인스턴스 수가 적으면 뒷단 파드 몇 개에 부하가 쏠린다. 이 성질은 gRPC처럼 커넥션을 더 오래 쓰는 프로토콜에서 더 심해지는 것으로 [잘 알려져 있고](https://learnkube.com/kubernetes-long-lived-connections), 해법으로는 커넥션 수명을 제한하거나, 클라이언트가 파드 목록을 보고 직접 분배하거나, 서비스 메시처럼 요청 단위로 프록시하는 계층을 두는 방법이 있다. 어떤 방법을 고르든 "Service가 알아서 골고루 나눠 줄 것"이라는 가정부터 접는 것이 시작이라고 생각한다.
 
@@ -189,7 +191,7 @@ Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointS
 
 1편에서 "Service가 트래픽을 보낼 준비된 파드 목록"이라고 소개한 Endpoints는, v1.33부터 공식적으로 폐기 예정이 된 [구세대 API](https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/)다. 오브젝트 자체는 계속 존재하고 채워지지만, 표준은 EndpointSlice로 넘어갔다. 그래서 이 글의 실측은 전부 EndpointSlice 기준으로 진행한다.
 
-EndpointSlice를 직접 열어 보면 1편의 설명을 정정할 부분이 하나 나온다. readiness에 실패해도 파드는 명단에서 빠지지 않는다. 엔드포인트는 목록에 그대로 남고, 세 가지 조건 중 `ready`가 false로 뒤집힐 뿐이다. 조건은 ready(트래픽을 받아도 되는가), serving(종료 여부와 무관하게 응답할 수 있는가), terminating(종료 중인가)의 셋인데, terminating은 파드가 죽는 이야기라 [다음 편](/2026/08/k8s-for-frontend-4)에서 다루고, 이번 편은 살아 있는 파드의 ready 전환만 다룬다.
+EndpointSlice를 직접 열어 보면 1편의 설명을 정정할 부분이 하나 나온다. readiness에 실패해도 파드는 명단에서 빠지지 않는다. 엔드포인트는 목록에 그대로 남고, 세 가지 조건 중 `ready`가 false로 뒤집힐 뿐이다. 조건은 ready(트래픽을 받아도 되는가), serving(종료 여부와 무관하게 응답할 수 있는가), terminating(종료 중인가)의 셋인데,[^5] terminating은 파드가 죽는 이야기라 [다음 편](/2026/08/k8s-for-frontend-4)에서 다루고, 이번 편은 살아 있는 파드의 ready 전환만 다룬다.
 
 그 전환에 시간이 얼마나 걸리는지 재 봤다. 예제 앱에 `/api/toggle?ready=false`를 추가해서, 프로세스는 멀쩡히 살아 있는 채로 readiness probe만 503을 받게 만들었다. 실험자가 실패의 시작 시각(T0)을 정할 수 있게 한 것이다. 동시에 클러스터 안에서 요청마다 새 커넥션을 여는 트래픽을 120ms 간격으로 계속 흘리면서(앞 절에서 본 대로, keep-alive 커넥션은 분배가 고정되어 이런 관찰에 쓸 수 없다), EndpointSlice의 ready 조건과 노드의 KUBE-SEP 규칙 존재 여부를 약 0.2초 간격(150ms 대기에 명령 실행 시간이 더해진 실측 간격)으로 관찰했다. probe는 5초 간격이고, 연속 3회 실패해야 NotReady가 되는 기본값(failureThreshold 3) 그대로다.
 
@@ -212,7 +214,7 @@ EndpointSlice를 직접 열어 보면 1편의 설명을 정정할 부분이 하�
 | EndpointSlice `ready=true` + KUBE-SEP 규칙 복원 | 13:47:12.8  | +4.3초  |
 | 해당 파드로의 첫 실트래픽 복귀                  | 13:47:12.8  | +4.3초  |
 
-탈락에는 11초, 복귀에는 4초가 걸렸다. 이 비대칭은 기본값에 의도적으로 들어 있다. 탈락은 연속 3회 실패(failureThreshold 3)를 요구하지만 복귀는 성공 1회(successThreshold 1)면 충분하다. 트래픽에서 빼는 결정은 신중하게, 되돌리는 결정은 빠르게 하겠다는 뜻으로 읽힌다. 참고로 readiness probe는 liveness와 달리 successThreshold를 1보다 크게 줄 수 있어서, 복귀를 일부러 신중하게 만들어 잦은 왕복(flapping)을 누르는 조정도 가능하다.
+탈락에는 11초, 복귀에는 4초가 걸렸다. 이 비대칭은 기본값에 의도적으로 들어 있다. 탈락은 연속 3회 실패(failureThreshold 3)를 요구하지만 복귀는 성공 1회(successThreshold 1)면 충분하다.[^6] 트래픽에서 빼는 결정은 신중하게, 되돌리는 결정은 빠르게 하겠다는 뜻으로 읽힌다. 참고로 readiness probe는 liveness와 달리 successThreshold를 1보다 크게 줄 수 있어서, 복귀를 일부러 신중하게 만들어 잦은 왕복(flapping)을 누르는 조정도 가능하다.
 
 기록해 둘 만한 관찰이 하나 더 있다. 이 전환 실험 동안 흘린 826개의 요청 중 **에러는 0개였다.** readiness에 의한 탈락은 새 커넥션이 그 파드를 피해 가게 만드는 일이라, 이미 진행 중인 요청을 죽이지 않는다. 다만 이 0을 readiness의 공으로만 읽으면 곤란하다. 이 실험은 probe 응답만 503으로 바꿨을 뿐 앱은 내내 정상이어서, 감지 창 10.6초 동안 그 파드로 간 요청들도 전부 200을 받았다. 파드가 실제로 고장 난 상황이라면 바로 그 감지 창이 에러가 새는 구간이 된다. 여기서 확인된 것은 전환 메커니즘 자체가 요청을 흘리지 않는다는 것까지다. 배포 때마다 5xx가 새는 문제는 파드가 종료될 때 벌어지는 별개의 경주에서 나오는데, 그 이야기는 [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 재현한다.
 
@@ -229,7 +231,7 @@ nameserver 10.96.0.10
 options ndots:5
 ```
 
-nameserver는 클러스터 DNS(CoreDNS)의 ClusterIP다. 문제는 나머지 두 줄의 조합이다. search는 이름 조회가 실패(NXDOMAIN, 그런 이름은 없다는 응답)했을 때 뒤에 붙여 볼 접미사 목록이고, ndots:5는 "점이 5개 미만인 이름은 완전한 이름이 아닐 수 있으니 search 접미사부터 붙여 보라"는 지시다. 점이 5개 이상인 도메인은 흔치 않으므로, 파드 안에서 조회하는 거의 모든 이름이 search 순회를 거치게 된다.
+nameserver는 클러스터 DNS(CoreDNS)의 ClusterIP다. 문제는 나머지 두 줄의 조합이다. search는 이름 조회가 실패(NXDOMAIN, 그런 이름은 없다는 응답)했을 때 뒤에 붙여 볼 접미사 목록이고, ndots:5는 "점이 5개 미만인 이름은 완전한 이름이 아닐 수 있으니 search 접미사부터 붙여 보라"는 지시다.[^7] 점이 5개 이상인 도메인은 흔치 않으므로, 파드 안에서 조회하는 거의 모든 이름이 search 순회를 거치게 된다.
 
 이게 실제로 몇 번의 조회를 만드는지, CoreDNS의 log 플러그인을 켜서 쿼리를 전수 계수해 봤다. 조회는 glibc 파드의 Node `dns.lookup`(HTTP 클라이언트가 실제로 타는 경로)으로 했고, A와 AAAA 레코드가 병렬로 나가므로 이름 시도 1번이 쿼리 2개다.
 
@@ -291,9 +293,9 @@ external-api.default.svc.cluster.local. 5 IN CNAME example.com.
 
 ## 클러스터 바깥에서 들어오는 길: Service 타입과 Gateway
 
-이제 경로의 남은 앞부분, 클러스터 바깥에서 들어오는 문이다. 1편에서 이 문을 Ingress라고 소개했는데, 그 사이 상황이 크게 변했다. 사실상의 표준 구현이던 ingress-nginx가 [2025년 11월에 은퇴를 발표](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/)했고, 2026년 3월에 저장소가 아카이브되면서 보안 패치까지 완전히 끊겼다. 마지막 릴리스의 지원 범위가 Kubernetes 1.35까지라 이 실험 클러스터(v1.36)와도 맞지 않는다. 공식 권장 이전 경로는 [Gateway API](https://gateway-api.sigs.k8s.io/)다. 규칙을 리소스 세 종(GatewayClass는 구현체 선언, Gateway는 리스너, HTTPRoute는 라우팅 규칙)으로 나눈 후속 표준으로, 핵심 리소스는 v1.0(2023년)부터 GA였고 이 글 시점의 최신은 v1.6이다(이 글의 실측은 v1.5.1 CRD 기준). 다만 Ingress API 자체가 폐기된 것은 아니고 폐기 계획도 없다는 것이 공식 입장이라, 지금 돌아가는 Ingress가 당장 깨지는 이야기는 아니다. 은퇴한 것은 특정 컨트롤러 구현이고, API는 그대로다.
+이제 경로의 남은 앞부분, 클러스터 바깥에서 들어오는 문이다. 1편에서 이 문을 Ingress라고 소개했는데, 그 사이 상황이 크게 변했다. 사실상의 표준 구현이던 ingress-nginx가 [2025년 11월에 은퇴를 발표](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/)했고, 2026년 3월에 저장소가 아카이브되면서 보안 패치까지 완전히 끊겼다. 마지막 릴리스의 지원 범위가 Kubernetes 1.35까지라 이 실험 클러스터(v1.36)와도 맞지 않는다. 공식 권장 이전 경로는 [Gateway API](https://gateway-api.sigs.k8s.io/)다. 규칙을 리소스 세 종(GatewayClass는 구현체 선언, Gateway는 리스너, HTTPRoute는 라우팅 규칙)으로 나눈 후속 표준으로, 핵심 리소스는 v1.0(2023년)부터 GA였고 이 글 시점의 최신은 v1.6이다(이 글의 실측은 v1.5.1 CRD 기준). 다만 Ingress API 자체가 폐기된 것은 아니고 폐기 계획도 없다는 것이 공식 입장이라,[^8] 지금 돌아가는 Ingress가 당장 깨지는 이야기는 아니다. 은퇴한 것은 특정 컨트롤러 구현이고, API는 그대로다.
 
-그래서 이 글의 실측도 Gateway API로 했다. kind에서는 cloud-provider-kind라는 도구가 LoadBalancer와 Gateway를 함께 흉내 내 준다(macOS에서 바이너리로 실행하면 sudo를 요구하는데, 도커 컨테이너로 띄우면 그 제약 없이 동작했다). 먼저 LoadBalancer 타입부터. 같은 파드들을 향하는 LoadBalancer Service를 하나 만들면 이런 출력이 나온다.
+그래서 이 글의 실측도 Gateway API로 했다. kind에서는 cloud-provider-kind라는 도구가 LoadBalancer와 Gateway를 함께 흉내 내 준다[^9](macOS에서 바이너리로 실행하면 sudo를 요구하는데, 도커 컨테이너로 띄우면 그 제약 없이 동작했다). 먼저 LoadBalancer 타입부터. 같은 파드들을 향하는 LoadBalancer Service를 하나 만들면 이런 출력이 나온다.
 
 ```text
 $ kubectl get svc k8s-fe-lab-lb
@@ -301,7 +303,7 @@ NAME            TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)
 k8s-fe-lab-lb   LoadBalancer   10.96.83.209   172.18.0.7    80:30562/TCP
 ```
 
-한 Service가 주소 세 개를 동시에 갖고 있다. 1편에서 타입 세 가지를 나열만 했는데, 실제로는 하나를 고르는 선택지라기보다 **서로를 포함하는 레이어**에 가깝다. LoadBalancer는 NodePort(모든 노드에 열리는 30562 포트)를 포함하고, NodePort는 ClusterIP를 포함한다(기본값 기준이며, `allocateLoadBalancerNodePorts: false`로 NodePort 없는 LoadBalancer를 만들 수도 있다). iptables에서도 NodePort로 들어온 패킷이 결국 ClusterIP와 같은 KUBE-SVC 체인으로 합류하는 규칙이 그대로 보인다. 바깥의 로드밸런서가 노드의 포트로 던지면, 거기서부터는 앞 절들에서 본 것과 같은 길이라는 뜻이다.
+한 Service가 주소 세 개를 동시에 갖고 있다. 1편에서 타입 세 가지를 나열만 했는데, 실제로는 하나를 고르는 선택지라기보다 **서로를 포함하는 레이어**에 가깝다. LoadBalancer는 NodePort(모든 노드에 열리는 30562 포트)를 포함하고, NodePort는 ClusterIP를 포함한다(기본값 기준이며, `allocateLoadBalancerNodePorts: false`로 NodePort 없는 LoadBalancer를 만들 수도 있다)[^10]. iptables에서도 NodePort로 들어온 패킷이 결국 ClusterIP와 같은 KUBE-SVC 체인으로 합류하는 규칙이 그대로 보인다. 바깥의 로드밸런서가 노드의 포트로 던지면, 거기서부터는 앞 절들에서 본 것과 같은 길이라는 뜻이다.
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=nesting" title="LoadBalancer는 NodePort를, NodePort는 ClusterIP를 포함한다" aspectRatio="400 / 192" maxHeight={271} />
 
@@ -347,7 +349,7 @@ $ kubectl port-forward svc/k8s-fe-lab 18081:80   # 이후 10회 요청
   10 k8s-fe-lab-5cfb6b8744-lhlf9
 ```
 
-10번의 요청이 전부 같은 파드다. **port-forward는 svc를 받아도 로드밸런싱하지 않고 파드 하나를 골라 고정한다.** 그래서 port-forward로 로컬에서 아무리 요청을 보내도 분배 문제는 보이지 않는다.
+10번의 요청이 전부 같은 파드다. **port-forward는 svc를 받아도 로드밸런싱하지 않고 파드 하나를 골라 고정한다.**[^11] 그래서 port-forward로 로컬에서 아무리 요청을 보내도 분배 문제는 보이지 않는다.
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=port-forward" title="port-forward는 Service를 거치지 않고 API 서버를 통해 파드 하나에 연결된다" aspectRatio="400 / 201" maxHeight={283} />
 
@@ -400,6 +402,15 @@ Service의 세계에서 이 파드는 존재하지 않지만, port-forward는 �
 
 > **단서 노트**: 세 경로가 모두 통과하는 단계는 하나도 없다. 그래서 증상만 보고도 어느 단계를 열어 볼지 꽤 좁힐 수 있다.
 
+## kind에서는 보이지 않는 것
+
+이 글에서 따라간 규칙은 실제 클러스터에도 있지만, 다음은 kind에서 확인할 수 없었다.
+
+- **실제 로드밸런서.** 여기서 쓴 LoadBalancer와 Gateway는 cloud-provider-kind가 컨테이너로 흉내 낸 것이다. 클라우드 로드밸런서의 상태 검사 주기, 대상 등록과 해제에 걸리는 시간, 노드 포트를 거치지 않고 파드를 직접 대상으로 삼는 구성은 빠져 있다.
+- **실제 노드의 conntrack.** 커넥션이 파드에 고정되는 동작은 같지만, 노드마다 따로 있는 conntrack 표가 가득 찼을 때의 패킷 유실이나 서로 다른 서버 사이의 네트워크 지연은 나타나지 않는다.
+- **다른 네트워크 구성.** kube-proxy가 nftables 모드이거나, Cilium처럼 kube-proxy의 역할을 대신하는 네트워크 플러그인을 쓰는 클러스터에는 이 글의 iptables 규칙이 없다. 그런 클러스터에서는 그 구현이 제공하는 도구로 같은 질문을 확인해야 한다.
+- **업스트림 DNS.** 노드의 search 도메인을 물려받는 클러스터에서는 실패하는 조회까지 바깥 DNS로 나가므로, 이 글의 2ms대 지연을 그대로 적용할 수 없다.
+
 ## 정리
 
 존재하지 않는 IP를 추적한 결과를, 각 절의 단서 노트를 모아 다시 적어 본다.
@@ -413,3 +424,25 @@ Service의 세계에서 이 파드는 존재하지 않지만, port-forward는 �
 - **port-forward는 이 중 어느 것도 거치지 않는다.** 명단에서 빠진 파드에도 닿고, 파드 IP에만 바인드된 앱에는 유일하게 실패한다. 그래서 로컬에서 되고 안 되고로 프로덕션의 상태를 판단할 수는 없다.
 
 [파드 사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 그레이스풀 셧다운을 다루며 "iptables와 로드밸런서가 수렴할 때까지"라는 표현을 썼는데, 그 수렴이 정확히 무엇인지가 이번 편으로 채워진 셈이다. 그리고 이번 편 내내 미뤄 둔 조건이 하나 남아 있다. EndpointSlice의 세 번째 조건인 terminating, 즉 파드가 죽으면서 명단에서 빠지는 경우다. 살아 있는 파드의 ready 전환은 에러 0개로 깔끔했지만, 종료할 때도 그러리라는 보장은 없다. 종료 신호와 명단 제거가 어떤 순서로 진행되는지, 그 틈에서 새는 5xx가 어디서 오는지는 다음 편인 [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 그 경주를 재현하며 살펴보고, 설정으로 5xx를 0으로 만드는 과정까지 다룬다.
+
+[^1]: [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737)
+
+[^2]: [Virtual IPs and Service Proxies: iptables proxy mode](https://kubernetes.io/docs/reference/networking/virtual-ips/#proxy-mode-iptables) (Kubernetes 문서). iptables 모드는 기본으로 백엔드 파드를 무작위로 고른다.
+
+[^3]: [iptables(8)](https://man7.org/linux/man-pages/man8/iptables.8.html). `nat` 테이블은 새 커넥션을 만드는 패킷이 들어올 때 참조된다.
+
+[^4]: [Node.js: fetch](https://nodejs.org/docs/latest-v24.x/api/globals.html#fetch). Node의 fetch는 undici를 바탕으로 구현돼 있다.
+
+[^5]: [EndpointSlices: Conditions](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/#conditions) (Kubernetes 문서). 세 조건의 뜻과 서로의 관계가 정리돼 있다.
+
+[^6]: [Liveness, Readiness, and Startup Probes: Configuration fields](https://kubernetes.io/docs/concepts/workloads/pods/probes/#configure-probes) (Kubernetes 문서). 두 값의 기본값과, successThreshold가 liveness와 startup에서는 1이어야 한다는 조건이 적혀 있다.
+
+[^7]: [resolv.conf(5)](https://man7.org/linux/man-pages/man5/resolv.conf.5.html)의 `ndots`와 `search` 항목. 파드의 기본값은 [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)에 있다.
+
+[^8]: [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) (Kubernetes 문서). Ingress API는 더 개발하지 않지만 제거할 계획도 없다고 적혀 있다.
+
+[^9]: [kubernetes-sigs/cloud-provider-kind](https://github.com/kubernetes-sigs/cloud-provider-kind)
+
+[^10]: [Service: Disabling load balancer NodePort allocation](https://kubernetes.io/docs/concepts/services-networking/service/#load-balancer-nodeport-allocation) (Kubernetes 문서). 기본값은 `true`이고, 파드로 바로 보내는 로드밸런서에서만 끄라고 안내한다.
+
+[^11]: [kubectl port-forward](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/) (Kubernetes 문서). 조건에 맞는 파드가 여럿이면 하나가 자동으로 선택되고, 그 파드가 종료되면 세션도 끝난다.

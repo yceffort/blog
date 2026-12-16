@@ -7,7 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
-updated: 2026-12-16 15:21:30
+updated: 2026-12-16 15:36:45
 description: "A Service's ClusterIP is an IP attached to no machine, so how does a curl request reach a pod? In a kind cluster, this post inspects iptables rules and conntrack, EndpointSlice, cluster DNS and ndots, Gateway, and port-forward in turn to follow the path a request takes."
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 3
@@ -40,7 +40,7 @@ $ kubectl exec debug -- ping -c 3 10.96.35.226
 3 packets transmitted, 3 packets received, 0% packet loss
 ```
 
-It answers. The experiment I had trailed for two posts broke on its very first command. Rattled, I pinged 10.96.222.222, an address assigned to no Service at all. It answers too. Then what about an address that cannot possibly exist? 198.51.100.7 sits in the block RFC 5737 reserves for documentation examples (TEST-NET-2), so no host anywhere on the internet should ever answer at this address.
+It answers. The experiment I had trailed for two posts broke on its very first command. Rattled, I pinged 10.96.222.222, an address assigned to no Service at all. It answers too. Then what about an address that cannot possibly exist? 198.51.100.7 sits in the block RFC 5737 reserves for documentation examples (TEST-NET-2),[^1] so no host anywhere on the internet should ever answer at this address.
 
 ```bash
 $ kubectl exec debug -- ping -c 3 198.51.100.7
@@ -54,7 +54,9 @@ But the commotion actually sharpened the question. Looking back at curl: the rea
 
 This is the third post in the "Kubernetes for Frontend Developers" series. You can follow it without the earlier parts: the table below explains the terms you need. For more detail, see [Part 1's concept map](/en/2026/08/k8s-for-frontend-1), and [Part 2](/en/2026/08/k8s-for-frontend-2) for what containers and pods physically are.
 
-> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy in kind's default iptables mode, node iptables v1.8.11 (nf_tables), app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0, glibc). LoadBalancer and Gateway were built with cloud-provider-kind v0.11.1 and Gateway API CRD v1.5.1. Three things changed from [Part 2](/en/2026/08/k8s-for-frontend-2)'s setup. The Deployment went from 2 replicas to 3; the readiness probe checks `/api/health` every 5 seconds (periodSeconds 5, versus the default 10 in Part 2's manifest); and I added the Service that did not exist through Part 2: a ClusterIP type that selects pods labeled `app: k8s-fe-lab` and maps port 80 to targetPort 3000, with 10.96.35.226 being the address this Service received. Two caveats for reproduction: colima's user-mode network answers all ICMP as shown above, and the app container (node:24-slim) has no ping/curl/dig, so I ran a separate debug pod with diagnostic tools and a client pod for Node-based measurements (fetch, `dns.lookup`). Measurement scripts and raw logs are archived separately.
+> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy in kind's default iptables mode, node iptables v1.8.11 (nf_tables), app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0, glibc). LoadBalancer and Gateway were built with cloud-provider-kind v0.11.1 and Gateway API CRD v1.5.1. Three things changed from [Part 2](/en/2026/08/k8s-for-frontend-2)'s setup. The Deployment went from 2 replicas to 3; the readiness probe checks `/api/health` every 5 seconds (periodSeconds 5, versus the default 10 in Part 2's manifest); and I added the Service that did not exist through Part 2: a ClusterIP type that selects pods labeled `app: k8s-fe-lab` and maps port 80 to targetPort 3000, with 10.96.35.226 being the address this Service received. Two caveats for reproduction: colima's user-mode network answers all ICMP as shown above, and the app container (node:24-slim) has no ping/curl/dig, so I ran a separate debug pod with diagnostic tools and a client pod for Node-based measurements (fetch, `dns.lookup`).
+>
+> The tables give the request counts for the experiments that send traffic; the rule dumps, the readiness transitions, and the DNS lookups were each measured once. Times in the readiness timeline come from polling about every 0.2 seconds, so they carry that much error. The measurement scripts and results are in [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend).
 
 ### Terms Used in This Post
 
@@ -115,7 +117,7 @@ In short, any packet destined for 10.96.35.226, TCP port 80, is handed to a chai
    -j KUBE-SEP-5SCZPP47RXDJDPM7
 ```
 
-Load balancing across 3 replicas is these three lines. The first rule picks the first pod with probability 1/3; of the remaining 2/3, half (0.5) goes to the second pod, and the rest unconditionally to the third. The result is a waterfall of probabilities where each pod receives 1/3. The rule comments even embed the target pod IPs, so this dump alone shows everywhere traffic can go. What each KUBE-SEP chain does is DNAT, swapping out the destination address.
+Load balancing across 3 replicas is these three lines. The first rule picks the first pod with probability 1/3; of the remaining 2/3, half (0.5) goes to the second pod, and the rest unconditionally to the third. The result is a waterfall of probabilities where each pod receives 1/3.[^2] The rule comments even embed the target pod IPs, so this dump alone shows everywhere traffic can go. What each KUBE-SEP chain does is DNAT, swapping out the destination address.
 
 ```text
 # Rewrite the destination to the first pod's address and port
@@ -158,7 +160,7 @@ The probability rules in the previous section suggest requests should scatter ev
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=skew&lang=en" title="When one connection is reused, all 30 requests go to the same pod. Each dot is one request" aspectRatio="400 / 198" maxHeight={278} />
 
-The first row is the reproduction. All 30 requests went to one pod. The probability rule is not broken; the unit the rule applies to is **not the request but the connection**. iptables NAT applies only to a connection's first packet; the kernel records that decision in conntrack (the connection-tracking table) and sends every remaining packet of the same connection to the same pod. Open that table on the node and the recorded decision is right there:
+The first row is the reproduction. All 30 requests went to one pod. The probability rule is not broken; the unit the rule applies to is **not the request but the connection**. iptables NAT applies only to a connection's first packet;[^3] the kernel records that decision in conntrack (the connection-tracking table) and sends every remaining packet of the same connection to the same pod. Open that table on the node and the recorded decision is right there:
 
 ```text
 $ docker exec k8s-fe-lab-worker conntrack -L -d 10.96.35.226
@@ -168,7 +170,7 @@ tcp  ESTABLISHED src=10.244.1.9 dst=10.96.35.226 sport=45364 dport=80
 
 The client's (10.244.1.9) connection to the ClusterIP is translated and pinned to pod 10.244.1.13. (Captured while running calls at 2-second intervals to catch a live connection; capture right after the requests end and the same entry remains in TIME_WAIT.)
 
-Then why were 30 requests one connection? Because undici, which implements Node's fetch, uses a keep-alive connection pool by default, and its retention window ([keepAliveTimeout](https://github.com/nodejs/undici/blob/v7.29.0/docs/docs/api/Client.md), per undici v7.29.0 as bundled in Node v24.19.0) defaults to 4 seconds. On an SSR or BFF server that keeps calling the same internal API, request gaps rarely exceed 4 seconds, so in practice one connection is reused indefinitely. The table's third row proves the boundary: widen the gap to 4.5 seconds and a fresh connection opens each time, reviving the distribution.
+Then why were 30 requests one connection? Because undici, which implements Node's fetch,[^4] uses a keep-alive connection pool by default, and its retention window ([keepAliveTimeout](https://github.com/nodejs/undici/blob/v7.29.0/docs/docs/api/Client.md), per undici v7.29.0 as bundled in Node v24.19.0) defaults to 4 seconds. On an SSR or BFF server that keeps calling the same internal API, request gaps rarely exceed 4 seconds, so in practice one connection is reused indefinitely. The table's third row proves the boundary: widen the gap to 4.5 seconds and a fresh connection opens each time, reviving the distribution.
 
 What this means in practice is blunt: **for a client that holds connections long, the Service's load balancing effectively does not exist.** Scaling up replicas does not migrate existing connections, and with few BFF instances the load piles onto a handful of backend pods. This trait is [well known](https://learnkube.com/kubernetes-long-lived-connections) to worsen with protocols like gRPC that hold connections even longer, and the fixes head toward capping connection lifetime, having the client see the pod list and balance on its own, or inserting a per-request proxy layer such as a service mesh. Whichever you pick, I think the starting point is dropping the assumption that "the Service will spread things out for us."
 
@@ -187,7 +189,7 @@ Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointS
 
 Endpoints, which Part 1 introduced as "the list of ready pods a Service sends traffic to," is a [legacy API](https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/) officially deprecated since v1.33. The object still exists and gets populated, but the standard has moved to EndpointSlice. All measurements in this post therefore use EndpointSlice.
 
-Opening an EndpointSlice directly surfaces one correction to Part 1's description: a pod failing readiness is not "removed" from the roster. The endpoint stays in the list; only one of its three conditions, `ready`, flips to false. The conditions are ready (may it receive traffic), serving (can it respond regardless of termination), and terminating (is it shutting down). terminating is a story about dying pods, which belongs to [the next part](/en/2026/08/k8s-for-frontend-4); this part covers only the ready transition of living pods.
+Opening an EndpointSlice directly surfaces one correction to Part 1's description: a pod failing readiness is not "removed" from the roster. The endpoint stays in the list; only one of its three conditions, `ready`, flips to false. The conditions are ready (may it receive traffic), serving (can it respond regardless of termination), and terminating (is it shutting down).[^5] terminating is a story about dying pods, which belongs to [the next part](/en/2026/08/k8s-for-frontend-4); this part covers only the ready transition of living pods.
 
 I measured how long that transition takes. I added `/api/toggle?ready=false` to the sample app so the readiness probe alone returns 503 while the process stays perfectly alive, giving the experimenter control of the failure's start time (T0). Meanwhile, traffic that opens a new connection per request flowed continuously at 120ms intervals (as the previous section showed, keep-alive connections have pinned distribution and are useless for this observation), and I sampled the EndpointSlice's ready condition and the node's KUBE-SEP rule existence roughly every 0.2 seconds (150ms sleep plus command execution time).The probe interval is 5 seconds with the default failureThreshold 3 (three consecutive failures make NotReady).
 
@@ -210,7 +212,7 @@ The recovery direction, measured the same way:
 | EndpointSlice `ready=true` + KUBE-SEP rule restored | 13:47:12.8      | +4.3s   |
 | First real traffic returns to the pod               | 13:47:12.8      | +4.3s   |
 
-Eleven seconds to leave, four to return. The asymmetry is not chance but designed defaults: removal demands three consecutive failures (failureThreshold 3) while return needs one success (successThreshold 1). I read it as: be deliberate about pulling traffic, be quick about giving it back. Note that readiness probes, unlike liveness, allow successThreshold above 1, so you can deliberately make recovery cautious to suppress flapping.
+Eleven seconds to leave, four to return. The asymmetry is not chance but designed defaults: removal demands three consecutive failures (failureThreshold 3) while return needs one success (successThreshold 1).[^6] I read it as: be deliberate about pulling traffic, be quick about giving it back. Note that readiness probes, unlike liveness, allow successThreshold above 1, so you can deliberately make recovery cautious to suppress flapping.
 
 One more observation worth recording: across the 826 requests flowing during this transition experiment, **there were zero errors.** Removal via readiness only makes new connections avoid the pod; it does not kill requests already in flight. But do not credit the zero entirely to readiness. This experiment only flipped the probe response to 503 while the app stayed healthy, so requests reaching the pod during the 10.6-second detection window all got 200. If the pod had genuinely broken, that same detection window is exactly where errors leak. What is confirmed here is only that the transition mechanism itself spills no requests. The deploy-time 5xx problem lives not on this path but in a different race at pod termination; it is reproduced in [the pod's life and death part](/en/2026/08/k8s-for-frontend-4).
 
@@ -227,7 +229,7 @@ nameserver 10.96.0.10
 options ndots:5
 ```
 
-The nameserver is the cluster DNS (CoreDNS) ClusterIP. The problem is the combination of the other two lines. search is the list of suffixes to append when a lookup fails (NXDOMAIN, "no such name"), and ndots:5 says "a name with fewer than 5 dots may not be complete, so try the search suffixes first." Domains with 5+ dots are rare, so almost every name looked up inside a pod goes through the search walk.
+The nameserver is the cluster DNS (CoreDNS) ClusterIP. The problem is the combination of the other two lines. search is the list of suffixes to append when a lookup fails (NXDOMAIN, "no such name"), and ndots:5 says "a name with fewer than 5 dots may not be complete, so try the search suffixes first."[^7] Domains with 5+ dots are rare, so almost every name looked up inside a pod goes through the search walk.
 
 To count what this actually produces, I enabled CoreDNS's log plugin and tallied every query. Lookups used `dns.lookup` from a glibc pod's Node (the path HTTP clients actually take), and since A and AAAA records go out in parallel, one name attempt equals two queries.
 
@@ -287,9 +289,9 @@ A good share of "but it worked locally" comes from the right column: a URL fine 
 
 ## Which Door Do Outside Requests Enter? Service Layers and Gateway
 
-Now the remaining front of the path: the door where traffic enters from outside the cluster. Part 1 introduced this door as Ingress, but the landscape has shifted substantially since. ingress-nginx, the de facto standard implementation, [announced retirement in November 2025](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/), and in March 2026 its repository was archived, ending even security patches. Its final release supports Kubernetes up to 1.35, which does not even match this experiment's cluster (v1.36). The officially recommended migration path is the [Gateway API](https://gateway-api.sigs.k8s.io/), the successor standard that splits the rules into three resources (GatewayClass declares the implementation, Gateway the listeners, HTTPRoute the routing rules). Its core resources have been GA since v1.0 (2023), the latest at the time of writing is v1.6 (this post measures against v1.5.1 CRDs). Note that the Ingress API itself is not deprecated and there is no plan to deprecate it (that is the official position), so Ingresses running today are not about to break. What retired is not the API but one controller implementation.
+Now the remaining front of the path: the door where traffic enters from outside the cluster. Part 1 introduced this door as Ingress, but the landscape has shifted substantially since. ingress-nginx, the de facto standard implementation, [announced retirement in November 2025](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/), and in March 2026 its repository was archived, ending even security patches. Its final release supports Kubernetes up to 1.35, which does not even match this experiment's cluster (v1.36). The officially recommended migration path is the [Gateway API](https://gateway-api.sigs.k8s.io/), the successor standard that splits the rules into three resources (GatewayClass declares the implementation, Gateway the listeners, HTTPRoute the routing rules). Its core resources have been GA since v1.0 (2023), the latest at the time of writing is v1.6 (this post measures against v1.5.1 CRDs). Note that the Ingress API itself is not deprecated and there is no plan to deprecate it (that is the official position),[^8] so Ingresses running today are not about to break. What retired is not the API but one controller implementation.
 
-Accordingly, this post's measurements use the Gateway API. In kind, a tool called cloud-provider-kind emulates both LoadBalancer and Gateway (run as a binary on macOS it demands sudo; run as a Docker container it worked without that constraint). LoadBalancer type first. Create a LoadBalancer Service pointing at the same pods and you get:
+Accordingly, this post's measurements use the Gateway API. In kind, a tool called cloud-provider-kind emulates both LoadBalancer and Gateway[^9] (run as a binary on macOS it demands sudo; run as a Docker container it worked without that constraint). LoadBalancer type first. Create a LoadBalancer Service pointing at the same pods and you get:
 
 ```text
 $ kubectl get svc k8s-fe-lab-lb
@@ -297,7 +299,7 @@ NAME            TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)
 k8s-fe-lab-lb   LoadBalancer   10.96.83.209   172.18.0.7    80:30562/TCP
 ```
 
-One Service holding three addresses at once. Part 1 merely listed the three types, but the real thing is not a set of exclusive options; it is **nested layers**. LoadBalancer contains NodePort (port 30562 open on every node), and NodePort contains ClusterIP (by default; `allocateLoadBalancerNodePorts: false` can produce a NodePort-less LoadBalancer). iptables shows the same story: packets arriving via NodePort merge into the very same KUBE-SVC chain as ClusterIP. Once the outside load balancer throws at a node's port, from there on it is the same road we have been walking.
+One Service holding three addresses at once. Part 1 merely listed the three types, but the real thing is not a set of exclusive options; it is **nested layers**. LoadBalancer contains NodePort (port 30562 open on every node), and NodePort contains ClusterIP (by default; `allocateLoadBalancerNodePorts: false` can produce a NodePort-less LoadBalancer)[^10]. iptables shows the same story: packets arriving via NodePort merge into the very same KUBE-SVC chain as ClusterIP. Once the outside load balancer throws at a node's port, from there on it is the same road we have been walking.
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=nesting&lang=en" title="LoadBalancer contains NodePort, and NodePort contains ClusterIP" aspectRatio="400 / 192" maxHeight={271} />
 
@@ -341,7 +343,7 @@ $ kubectl port-forward svc/k8s-fe-lab 18081:80   # then 10 requests
   10 k8s-fe-lab-5cfb6b8744-lhlf9
 ```
 
-All 10 requests, same pod. **port-forward accepts svc but does not load balance; it picks one pod and pins to it.** This is why no amount of local hammering will ever surface a distribution problem.
+All 10 requests, same pod. **port-forward accepts svc but does not load balance; it picks one pod and pins to it.**[^11] This is why no amount of local hammering will ever surface a distribution problem.
 
 <LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=port-forward&lang=en" title="port-forward skips the Service and connects to a single pod through the API server" aspectRatio="400 / 201" maxHeight={283} />
 
@@ -394,6 +396,15 @@ The verification method for each row sits in its section above, measurements inc
 
 > **Clue note**: Symptoms pinpoint layers. That no layer is traversed by all three paths is the diagnostic lever.
 
+## What kind Does Not Show
+
+The rules followed in this post exist on real clusters too, but kind could not show the following.
+
+- **A real load balancer.** The LoadBalancer and Gateway here are containers emulated by cloud-provider-kind. The health check interval of a cloud load balancer, the time it takes to register and deregister targets, and setups that target pods directly without going through a node port are all missing.
+- **conntrack on real nodes.** Connections stay pinned to a pod in the same way, but packet loss when a node's own conntrack table fills up and network latency between separate servers do not appear.
+- **Other network setups.** Clusters whose kube-proxy runs in nftables mode, or whose network plugin takes over kube-proxy's role as Cilium can, do not have the iptables rules in this post. There you need the tools of that implementation to answer the same questions.
+- **Upstream DNS.** On clusters that inherit the node's search domains, even failing lookups go out to external DNS, so the 2ms range measured here does not carry over.
+
 ## Wrap-up: The Answer to the Mystery
 
 The result of chasing an IP that does not exist, restated by collecting each section's clue notes:
@@ -407,3 +418,25 @@ The result of chasing an IP that does not exist, restated by collecting each sec
 - **port-forward passes by all of it.** It reaches pods missing from the roster, and uniquely fails against apps bound only to the pod IP. Local success and failure are no evidence about production.
 
 The [pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) used the phrase "until iptables and the load balancer converge" while covering graceful shutdown; this part has now filled in what that convergence actually is. And one condition deferred throughout this part remains: EndpointSlice's third condition, terminating: the case of a pod leaving the roster because it is dying. A living pod's ready transition was graceful, zero errors; there is no guarantee dying is equally graceful. In what order do the termination signal and roster removal race, and what are the 5xx that leak through the gap? [The next part, on the pod's life and death](/en/2026/08/k8s-for-frontend-4), reproduces that race and walks through driving the 5xx to zero with configuration.
+
+[^1]: [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737)
+
+[^2]: [Virtual IPs and Service Proxies: iptables proxy mode](https://kubernetes.io/docs/reference/networking/virtual-ips/#proxy-mode-iptables) (Kubernetes documentation). By default, iptables mode selects a backend pod at random.
+
+[^3]: [iptables(8)](https://man7.org/linux/man-pages/man8/iptables.8.html). The `nat` table is consulted when a packet that creates a new connection is encountered.
+
+[^4]: [Node.js: fetch](https://nodejs.org/docs/latest-v24.x/api/globals.html#fetch). Node's fetch is implemented on top of undici.
+
+[^5]: [EndpointSlices: Conditions](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/#conditions) (Kubernetes documentation). Defines the three conditions and how they relate.
+
+[^6]: [Liveness, Readiness, and Startup Probes: Configuration fields](https://kubernetes.io/docs/concepts/workloads/pods/probes/#configure-probes) (Kubernetes documentation). Gives both defaults and the rule that successThreshold must be 1 for liveness and startup probes.
+
+[^7]: The `ndots` and `search` entries of [resolv.conf(5)](https://man7.org/linux/man-pages/man5/resolv.conf.5.html). The defaults for pods are in [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/).
+
+[^8]: [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) (Kubernetes documentation). The Ingress API is no longer being developed, and there are no plans to remove it.
+
+[^9]: [kubernetes-sigs/cloud-provider-kind](https://github.com/kubernetes-sigs/cloud-provider-kind)
+
+[^10]: [Service: Disabling load balancer NodePort allocation](https://kubernetes.io/docs/concepts/services-networking/service/#load-balancer-nodeport-allocation) (Kubernetes documentation). The default is `true`; it should be disabled only for load balancers that route traffic directly to pods.
+
+[^11]: [kubectl port-forward](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/) (Kubernetes documentation). If several pods match, one is selected automatically, and the session ends when that pod terminates.

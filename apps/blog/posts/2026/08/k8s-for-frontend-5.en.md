@@ -7,7 +7,7 @@ tags:
   - backend
 published: true
 date: 2026-08-10 12:00:00
-updated: 2026-12-16 15:18:39
+updated: 2026-12-16 15:36:45
 description: 'Raise traffic 12x and it takes 31.5 seconds for a new pod to receive its first request, 22.5 of them spent before the HPA notices the load. The post also covers the conditions under which the autoscaler stops responding in the five minutes right after a deploy, why scale-down comes down in steps, why memory-based HPA does not fit Node apps, and scaling ahead of time with KEDA.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 5
@@ -29,7 +29,9 @@ In [Part 1](/en/2026/08/k8s-for-frontend-1) I wrote a single line, "scale-out is
 
 This is the fifth post in the "Kubernetes for Frontend Developers" series. You can follow it without the earlier parts: the table below explains the terms you need. For more detail, see [Part 1's concept map](/en/2026/08/k8s-for-frontend-1), [Part 2](/en/2026/08/k8s-for-frontend-2) for pods and containers, [Part 3](/en/2026/08/k8s-for-frontend-3) for the traffic path, and [Part 4](/en/2026/08/k8s-for-frontend-4) for how pods terminate.
 
-> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), metrics-server (15-second resolution), app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0), same as the previous parts. The experimental Deployment inherits [Part 4's final assembly](/en/2026/08/k8s-for-frontend-4) (preStop sleep 3s, no-vacancy stride, readiness 5s) but with requests lowered to CPU 200m / limit 400m. That value exists to create a scale where "scale-out actually recovers latency" on a single machine with only 4 physical cores. HPA is autoscaling/v2, CPU 70%, min 3 / max 12. Load was driven open-loop (fixed request rate) from a client pod inside the cluster. Pre-validation taught me that closed-loop load (fixed concurrency) produces ~150rps with just 4 concurrent workers and wakes HPA before the experiment even starts, and open-loop, where the arrival rate holds even as responses slow down, is also the more faithful model of a real traffic spike. KEDA is v2.20.2, and images are pulled from a local registry (registry:2) attached to the kind network. HPA controller source quotes are pinned to the kubernetes v1.36.1 tag. Measurement scripts and raw logs are archived separately.
+> Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), metrics-server (15-second resolution), app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0), same as the previous parts. The experimental Deployment inherits [Part 4's final assembly](/en/2026/08/k8s-for-frontend-4) (preStop sleep 3s, no-vacancy stride, readiness 5s) but with requests lowered to CPU 200m / limit 400m. That value exists to create a scale where "scale-out actually recovers latency" on a single machine with only 4 physical cores. HPA is autoscaling/v2, CPU 70%, min 3 / max 12. Load was driven open-loop (fixed request rate) from a client pod inside the cluster. Pre-validation taught me that closed-loop load (fixed concurrency) produces ~150rps with just 4 concurrent workers and wakes HPA before the experiment even starts, and open-loop, where the arrival rate holds even as responses slow down, is also the more faithful model of a real traffic spike.[^1] KEDA is v2.20.2, and images are pulled from a local registry (registry:2) attached to the kind network. HPA controller source quotes are pinned to the kubernetes v1.36.1 tag.
+>
+> Each spike experiment was measured once per condition. p95 is computed over successful requests in 15-second buckets. When HPA notices the load depends on how the two loops line up and changes from run to run, so a difference of a few seconds should not be attributed to the conditions. The measurement scripts and results are in [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend).
 
 ### Terms Used in This Post
 
@@ -52,7 +54,7 @@ A new pod goes through three steps before its first request. At 1 in the diagram
 
 ## The Autoscaler Is a 15-Second Loop
 
-To break the time down, we first need the shape of the loop. The HPA controller wakes once every 15 seconds (the default), reads the target pods' metrics, computes one formula, and rewrites the Deployment's replicas if needed. The formula is all of this:
+To break the time down, we first need the shape of the loop. The HPA controller wakes once every 15 seconds (the default),[^2] reads the target pods' metrics, computes one formula, and rewrites the Deployment's replicas if needed. The formula is all of this:[^3]
 
 ```text
 desiredReplicas = ceil( currentReplicas × current utilization / target utilization )
@@ -62,11 +64,11 @@ If 3 pods are running at 140%, double the 70% target, then ceil(3 × 140/70) = 6
 
 First, **the "utilization" in the denominator is relative to requests.** This is where the connection previewed in [Part 1](/en/2026/08/k8s-for-frontend-1) gets confirmed by measurement: the ratio is against requests, not limit, so this experiment's pods (requests 200m, limit 400m) can reach 200% utilization. If requests drift away from actual usage, the entire formula is off.
 
-Second, **the metrics being read already carry two layers of delay.** metrics-server scrapes kubelet's stats every 15 seconds (this cluster's `--metric-resolution=15s`), and HPA reads that every 15 seconds again. Depending on how the two loops' phases interlock, it takes up to around 30 seconds for HPA to "see" a load increase. If the spike starts right after a scrape, you wait up to 15 seconds for the next scrape, and up to another 15 for that value to catch HPA's next decision cycle. In the measurements below, this detection window turns out to be the dominant term of the total delay.
+Second, **the metrics being read already carry two layers of delay.** metrics-server scrapes kubelet's stats every 15 seconds[^4] (this cluster's `--metric-resolution=15s`), and HPA reads that every 15 seconds again. Depending on how the two loops' phases interlock, it takes up to around 30 seconds for HPA to "see" a load increase. If the spike starts right after a scrape, you wait up to 15 seconds for the next scrape, and up to another 15 for that value to catch HPA's next decision cycle. In the measurements below, this detection window turns out to be the dominant term of the total delay.
 
 <LiveDemo src="/demos/k8s-for-frontend-5/index.html?view=pipeline&lang=en" title="Usage goes through two 15-second collection intervals before it reaches HPA" aspectRatio="400 / 143" maxHeight={209} />
 
-Third, **there is an ignore band called tolerance.** If the current/target ratio is within ±0.1 of 1.0, HPA does not move. This is why replicas do not flap while utilization wanders between 70 and 77%. Interestingly, this 0.1 was a cluster-global setting for a long time, but on this experiment cluster (v1.36), putting `spec.behavior.scaleUp.tolerance` on an individual HPA object was accepted and stored as-is. That means the [per-HPA tolerance](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) that entered as alpha in v1.33 is alive behind a default-on gate. Here is the record of checking it directly.
+Third, **there is an ignore band called tolerance.** If the current/target ratio is within ±0.1 of 1.0, HPA does not move. This is why replicas do not flap while utilization wanders between 70 and 77%. Interestingly, this 0.1 was a cluster-global setting for a long time, but on this experiment cluster (v1.36), putting `spec.behavior.scaleUp.tolerance` on an individual HPA object was accepted and stored as-is. That means the [per-HPA tolerance](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) that entered as alpha in v1.33 is alive behind a default-on gate.[^5] Here is the record of checking it directly.
 
 ```text
 $ kubectl patch hpa autoscale-lab --type=merge \
@@ -81,7 +83,7 @@ $ kubectl get hpa autoscale-lab -o jsonpath='{.spec.behavior.scaleUp}'
 
 Stored without rejection (0.2 is written in quantity notation as "200m"). As a bonus, this dump is also the original text of the next paragraph's default expansion policy, "4 pods or 100%, whichever is larger, every 15 seconds."
 
-And there is **behavior**, which filters the computed result once instead of applying it directly. By default, scale-up moves up to "4 pods or 100% of current, whichever is larger" every 15 seconds, and scale-down moves only to the maximum of the values computed over the last 300 seconds (the stabilization window). Scale up fast, scale down carefully. We will see the scale-down device in the flesh in the scale-down section below.
+And there is **behavior**, which filters the computed result once instead of applying it directly. By default, scale-up moves up to "4 pods or 100% of current, whichever is larger" every 15 seconds, and scale-down moves only to the maximum of the values computed over the last 300 seconds (the stabilization window).[^6] Scale up fast, scale down carefully. We will see the scale-down device in the flesh in the scale-down section below.
 
 That is the whole loop. What matters is that HPA's job ends at **rewriting the replicas number**. Actually launching pods is the chain from [Part 2](/en/2026/08/k8s-for-frontend-2) (Deployment → ReplicaSet → scheduler → kubelet), and traffic reaching the new pods is the world of [Part 3](/en/2026/08/k8s-for-frontend-3) (readiness → EndpointSlice → each node's rules). The time from spike to first request is the sum of these three layers.
 
@@ -147,7 +149,7 @@ This is a lower bound centered on decompression cost, with no network round trip
 
 To sum up: the detection window (15 to 30 seconds) is HPA's structure and hard to shrink, startup (1 to 2 seconds) is already short, and forcing a mass launch backfires. The places to intervene come down to two: headroom to survive the detection window (minReplicas and requests sizing), and preparation that keeps startup short (small images, preloading).
 
-One more thing worth writing down: a much larger block of time can attach in front of this whole timeline. The experiments so far always had a node ready to accept pods, but in a preliminary run with maxReplicas set too greedily, I watched 2 of the desired 11 freeze in Pending (waiting because no node has room for them). The sum of requests exceeded what the nodes could accommodate. [Part 1](/en/2026/08/k8s-for-frontend-1) said pod scaling and node scaling are different layers; this situation is that boundary. A node autoscaler (Cluster Autoscaler, Karpenter) that sees Pending takes minutes to bring up a node, and that time is added verbatim in front of every timeline in this post. I could not reproduce it on single-machine kind, so no measurement, but it deserves the note: it is the biggest variable that can follow the detection window. There is also another axis, VPA (Vertical Pod Autoscaler), which resizes a single pod, but it is outside this series' scope, so I leave only the name.
+One more thing worth writing down: a much larger block of time can attach in front of this whole timeline. The experiments so far always had a node ready to accept pods, but in a preliminary run with maxReplicas set too greedily, I watched 2 of the desired 11 freeze in Pending (waiting because no node has room for them). The sum of requests exceeded what the nodes could accommodate. [Part 1](/en/2026/08/k8s-for-frontend-1) said pod scaling and node scaling are different layers; this situation is that boundary. A node autoscaler (Cluster Autoscaler, Karpenter) that sees Pending takes minutes to bring up a node,[^7] and that time is added verbatim in front of every timeline in this post. I could not reproduce it on single-machine kind, so no measurement, but it deserves the note: it is the biggest variable that can follow the detection window. There is also another axis, VPA (Vertical Pod Autoscaler), which resizes a single pod, but it is outside this series' scope, so I leave only the name.
 
 ## The 146.7 Seconds the Autoscaler Stopped Responding
 
@@ -175,7 +177,7 @@ Warning  FailedComputeMetricsReplicas  (x10 over 6m36s)  horizontal-pod-autoscal
   resource metric value: ...
 ```
 
-The front of the chain is clear. When overload deepens the response queue, the readiness probe's requests line up in the same event loop. The probe's default timeout is 1 second, so even with the app working perfectly hard, the check fails 3 in a row and the pod goes NotReady (exactly [Part 3](/en/2026/08/k8s-for-frontend-3)'s removal timeline). And, as the events say, HPA failed to receive metrics and withheld judgment. That much is observation; the remaining question is the connective. Does going NotReady really drop you from the metrics? I went down into the HPA controller source. The sentence in those events comes from here in `pkg/controller/podautoscaler/replica_calculator.go` (v1.36.1).
+The front of the chain is clear. When overload deepens the response queue, the readiness probe's requests line up in the same event loop. The probe's default timeout is 1 second,[^8] so even with the app working perfectly hard, the check fails 3 in a row and the pod goes NotReady (exactly [Part 3](/en/2026/08/k8s-for-frontend-3)'s removal timeline). And, as the events say, HPA failed to receive metrics and withheld judgment. That much is observation; the remaining question is the connective. Does going NotReady really drop you from the metrics? I went down into the HPA controller source. The sentence in those events comes from here in `pkg/controller/podautoscaler/replica_calculator.go` (v1.36.1).[^9]
 
 ```go
 removeMetricsForPods(metrics, ignoredPods)
@@ -186,7 +188,7 @@ if len(metrics) == 0 {
 }
 ```
 
-It deletes the metrics of pods classified as unready from the sample, and if the remaining sample is 0, it withholds judgment with that error. Then what is unready? `groupPods` in the same file splits it like this for the CPU metric.
+It deletes the metrics of pods classified as unready from the sample, and if the remaining sample is 0, it withholds judgment with that error. Then what is unready? `groupPods` in the same file splits it like this for the CPU metric.[^10]
 
 ```go
 if resource == v1.ResourceCPU {
@@ -208,7 +210,7 @@ if resource == v1.ResourceCPU {
 }
 ```
 
-Read it and it is not "NotReady means excluded." There are two branches. A pod whose `cpuInitializationPeriod` has not yet elapsed since startup, that is, **a recently born pod**, is excluded if NotReady, and excluded even when Ready if its metric is stale relative to the last state transition. It is a grace device to keep young pods, whose CPU numbers are contaminated by startup cost, out of the decision, and its length is set by a flag of kube-controller-manager, the control plane program that runs the HPA controller (`--horizontal-pod-autoscaler-cpu-initialization-period`), which defaults to **5 minutes**. A pod past the grace period, by contrast, is excluded only if it has "never been Ready." In other words, **a long-running pod stays in the sample even when overload flips it NotReady.**
+Read it and it is not "NotReady means excluded." There are two branches. A pod whose `cpuInitializationPeriod` has not yet elapsed since startup, that is, **a recently born pod**, is excluded if NotReady, and excluded even when Ready if its metric is stale relative to the last state transition. It is a grace device to keep young pods, whose CPU numbers are contaminated by startup cost, out of the decision, and its length is set by a flag of kube-controller-manager, the control plane program that runs the HPA controller (`--horizontal-pod-autoscaler-cpu-initialization-period`), which defaults to **5 minutes**.[^11] A pod past the grace period, by contrast, is excluded only if it has "never been Ready." In other words, **a long-running pod stays in the sample even when overload flips it NotReady.**
 
 Then why did the measured blindness happen? The answer was in the pods' age. Because I rolled the Deployment before each run to change settings, the serving pods at spike time were all 2 to 3 minutes old: every one of them inside the 5-minute grace window. And decisively, the moment blindness lifted matches "serving pod creation + 5 minutes" to the second, run after run.
 
@@ -324,7 +326,7 @@ Two mechanisms overlap. First, V8. Heap and RSS that swelled under load are not 
 
 ## Scaling That Knows the Clock: KEDA
 
-If the detection window is structural delay, predictable spikes can skip detection entirely: commute hours, the lunch peak, a broadcast slot, traffic whose clock you know. HPA has no concept of time, but put [KEDA](https://keda.sh/) (Kubernetes Event-driven Autoscaler) on top and a cron trigger lets you declare "at least N during this window." KEDA does not replace HPA; it is a layer that creates and steers one, so hang a cpu trigger alongside and unpredicted load is still caught the usual way.
+If the detection window is structural delay, predictable spikes can skip detection entirely: commute hours, the lunch peak, a broadcast slot, traffic whose clock you know. HPA has no concept of time, but put [KEDA](https://keda.sh/) (Kubernetes Event-driven Autoscaler) on top and a cron trigger lets you declare "at least N during this window."[^12] KEDA does not replace HPA; it is a layer that creates and steers one, so hang a cpu trigger alongside and unpredicted load is still caught the usual way.
 
 The setup is one ScaledObject. Delete the existing HPA (ownership overlaps on the same target) and hang cron and cpu triggers side by side.
 
@@ -398,6 +400,15 @@ If an actual download is stamped at every expansion, pull time is being appended
 
 If one is, check on a graph whether scale-in ever happens. If replicas do not come down after load drains, you are in the same state as this post's reproduction.
 
+## What kind Does Not Show
+
+The timelines here are missing a few segments that a real cluster would have.
+
+- **The time to start a new node.** There was always a node ready to accept pods. When nodes run short, the time the node autoscaler takes to start a server comes first, and I could not measure it here.
+- **The time to download the image.** In the spike experiments the image was already on the nodes. Even the 0.23 and 7.7 seconds of the cold-node experiment are lower bounds from a registry on the same laptop.
+- **The time for a load balancer to register a new pod.** Load went to the Service from inside the cluster. If a load balancer targets pods directly, the time to pass its health checks and join the targets is added.
+- **CPUs on separate servers.** The load generator, the pods, and the control plane shared 4 cores. That is part of why p95 jumped to 421ms with the looser behavior policy and why metric collection faltered under deep overload.
+
 ## Wrap-up: An Itemized Bill of Time
 
 - **Spike to first request took 31.5 seconds, and the dominant term is the detection window (22.5s).** It is structural delay made by the phase of the 15-second scrape and the 15-second decision, hard to shrink with settings. Startup (1-2s) is already short, and the 9 seconds from Ready to first traffic belong to keep-alive distribution ([Part 3](/en/2026/08/k8s-for-frontend-3)).
@@ -408,3 +419,27 @@ If one is, check on a graph whether scale-in ever happens. If replicas do not co
 - **A spike whose clock you know skips detection.** The 143rps spike that reactive scaling let slide to a 1.6-second p95, KEDA's cron preemptive scaling absorbed at a worst p95 of 101ms.
 
 This part measured the time it takes for the herd's size to change. The next and final piece of the series is **how much to mold a single pod**: requests and limits, NODE_OPTIONS and the heap, and how it all becomes the bill. The [Node.js pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) holds that answer as the series' terminus.
+
+[^1]: [Grafana k6: Open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/). Explains the difference and how a closed model sends fewer requests as responses slow down.
+
+[^2]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/config/v1alpha1/defaults.go` L40-L54](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/config/v1alpha1/defaults.go#L40-L54). The 15-second period, the 5-minute downscale stabilization window, the 5-minute CPU initialization period, and the 0.1 tolerance are all set here.
+
+[^3]: [Horizontal Pod Autoscaling: Algorithm details](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details) (Kubernetes documentation). Explains the formula and the order of its exceptions.
+
+[^4]: [Kubernetes Metrics Server](https://kubernetes-sigs.github.io/metrics-server/). It describes itself as collecting metrics every 15 seconds for autoscaling.
+
+[^5]: [Feature Gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) (Kubernetes documentation). `HPAConfigurableTolerance` entered as alpha in v1.33 and has been on by default since v1.35.
+
+[^6]: [Horizontal Pod Autoscaling: Default behavior](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#default-behavior) (Kubernetes documentation). Shows the default scale-up and scale-down policies as YAML.
+
+[^7]: [Karpenter](https://karpenter.sh/docs/). It watches for pods the scheduler could not place and provisions nodes that fit them. I did not measure how long that takes; it depends on the cloud and the instance type.
+
+[^8]: [Liveness, Readiness, and Startup Probes: Configuration fields](https://kubernetes.io/docs/concepts/workloads/pods/probes/#configure-probes) (Kubernetes documentation). `timeoutSeconds` defaults to 1 second and `failureThreshold` to 3.
+
+[^9]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/replica_calculator.go` L205-L210](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/replica_calculator.go#L205-L210)
+
+[^10]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/replica_calculator.go` L443-L463](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/replica_calculator.go#L443-L463). I omitted two comment lines from the original.
+
+[^11]: [Horizontal Pod Autoscaling: Pod readiness and autoscaling metrics](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#pod-readiness-and-autoscaling-metrics) (Kubernetes documentation). Gives 5 minutes as the default of `--horizontal-pod-autoscaler-cpu-initialization-period` and recommends setting it to cover the startup duration.
+
+[^12]: [KEDA 2.20: Cron scaler](https://keda.sh/docs/2.20/scalers/cron/). `desiredReplicas` sets how many replicas to keep between `start` and `end`.

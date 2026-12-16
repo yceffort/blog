@@ -7,7 +7,7 @@ tags:
   - backend
 published: true
 date: 2026-08-10 12:00:00
-updated: 2026-12-16 15:18:39
+updated: 2026-12-16 15:36:45
 description: '트래픽을 12배로 올렸을 때 새 파드가 첫 요청을 받기까지 걸린 31.5초와, 그중 HPA가 부하를 알아채는 데 쓴 22.5초. 배포 직후 5분 동안 오토스케일러가 반응하지 못하는 조건, 스케일 다운이 계단식으로 내려오는 이유, 메모리 기준 HPA가 Node 앱에 맞지 않는 이유, KEDA로 미리 확장하는 방법'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 5
@@ -29,7 +29,9 @@ art:
 
 이 글은 "프론트엔드 개발자가 알아야 할 쿠버네티스" 시리즈의 다섯 번째 편이다. 앞 편을 읽지 않았어도 따라올 수 있도록 필요한 용어는 아래 표에 먼저 풀어 두었다. 더 자세한 설명은 [1편의 개념 지도](/2026/08/k8s-for-frontend-1)에, 파드와 컨테이너는 [2편](/2026/08/k8s-for-frontend-2)에, 트래픽 경로는 [3편](/2026/08/k8s-for-frontend-3)에, 파드의 종료는 [4편](/2026/08/k8s-for-frontend-4)에 있다.
 
-> 측정 환경: Apple M5 macOS 위의 colima VM(4 CPU/8GB), kind v0.32.0(kindest/node v1.36.1, Kubernetes v1.36.1), metrics-server(해상도 15초), 앱은 Next.js 16.2.12 standalone(node:24-slim, Node v24.19.0)으로 앞 편들과 같다. 실험용 Deployment는 [4편 최종 조립본](/2026/08/k8s-for-frontend-4)(preStop sleep 3초, 결원 없는 보폭, readiness 5초)을 계승하되 requests CPU 200m/limit 400m으로 줄였다. 물리 코어가 4개뿐인 단일 머신에서 "스케일 아웃이 실제로 지연을 회복시키는" 규모를 만들기 위한 값이다. HPA는 autoscaling/v2, CPU 70%, min 3/max 12. 부하는 클러스터 안 client 파드에서 개루프(고정 요청률)로 흘렸다. 폐루프(동시성 고정) 부하는 동시성 4만으로도 150rps가 나와 실험 전에 HPA를 깨워 버린다는 것을 사전 검증에서 배웠고, 응답이 늦어져도 유입률이 유지되는 개루프가 트래픽 스파이크의 실제 모형이기도 하다. KEDA는 v2.20.2, 이미지는 kind 네트워크에 붙인 로컬 레지스트리(registry:2)에서 받는다. HPA 컨트롤러 소스 인용은 kubernetes v1.36.1 태그 기준이다. 측정 스크립트와 raw 로그는 별도 보관했다.
+> 측정 환경: Apple M5 macOS 위의 colima VM(4 CPU/8GB), kind v0.32.0(kindest/node v1.36.1, Kubernetes v1.36.1), metrics-server(해상도 15초), 앱은 Next.js 16.2.12 standalone(node:24-slim, Node v24.19.0)으로 앞 편들과 같다. 실험용 Deployment는 [4편 최종 조립본](/2026/08/k8s-for-frontend-4)(preStop sleep 3초, 결원 없는 보폭, readiness 5초)을 계승하되 requests CPU 200m/limit 400m으로 줄였다. 물리 코어가 4개뿐인 단일 머신에서 "스케일 아웃이 실제로 지연을 회복시키는" 규모를 만들기 위한 값이다. HPA는 autoscaling/v2, CPU 70%, min 3/max 12. 부하는 클러스터 안 client 파드에서 개루프(고정 요청률)로 흘렸다. 폐루프(동시성 고정) 부하는 동시성 4만으로도 150rps가 나와 실험 전에 HPA를 깨워 버린다는 것을 사전 검증에서 배웠고, 응답이 늦어져도 유입률이 유지되는 개루프가 트래픽 스파이크의 실제 모형이기도 하다.[^1] KEDA는 v2.20.2, 이미지는 kind 네트워크에 붙인 로컬 레지스트리(registry:2)에서 받는다. HPA 컨트롤러 소스 인용은 kubernetes v1.36.1 태그 기준이다.
+>
+> 스파이크 실험은 조건마다 한 번씩 측정했다. p95는 성공한 요청을 15초 구간으로 나눠 구한 값이다. HPA가 부하를 알아채는 시각은 두 루프가 맞물리는 시점에 따라 회차마다 달라지므로, 몇 초 정도의 차이는 조건 때문이라고 보기 어렵다. 측정 스크립트와 결과는 [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend)에 있다.
 
 ### 이 글에 나오는 용어
 
@@ -52,7 +54,7 @@ art:
 
 ## 오토스케일러는 15초짜리 루프다
 
-구간을 분해하려면 먼저 루프의 생김새를 알아야 한다. HPA 컨트롤러는 15초마다 한 번씩 깨어나(기본값), 대상 파드들의 메트릭을 읽고, 공식 하나를 계산하고, 필요하면 Deployment의 replicas를 고쳐 쓴다. 계산에 쓰는 공식은 이것 하나다.
+구간을 분해하려면 먼저 루프의 생김새를 알아야 한다. HPA 컨트롤러는 15초마다 한 번씩 깨어나(기본값),[^2] 대상 파드들의 메트릭을 읽고, 공식 하나를 계산하고, 필요하면 Deployment의 replicas를 고쳐 쓴다. 계산에 쓰는 공식은 이것 하나다.[^3]
 
 ```text
 desiredReplicas = ceil( currentReplicas × 현재 사용률 / 목표 사용률 )
@@ -62,11 +64,11 @@ desiredReplicas = ceil( currentReplicas × 현재 사용률 / 목표 사용률 )
 
 먼저 분모의 "사용률"은 requests 기준이다. [1편](/2026/08/k8s-for-frontend-1)에서 예고한 연결을 여기서 실측으로 확인하게 되는데, limit이 아니라 requests 대비 비율이라서 이번 실험(requests 200m, limit 400m)의 파드는 사용률이 200%까지 올라갈 수 있다. requests가 실사용과 동떨어져 있으면 이 공식 전체가 어긋난다.
 
-또 HPA가 읽는 메트릭에는 이미 두 번의 지연이 끼어 있다. kubelet의 통계를 metrics-server가 15초 간격으로 수집(스크레이프)하고(이 클러스터의 `--metric-resolution=15s`), HPA가 그것을 다시 15초 간격으로 읽는다. 두 루프의 위상이 맞물리는 정도에 따라, 부하가 올라도 HPA가 그것을 "볼" 때까지 최대 30초 안팎이 걸린다. 스파이크가 스크레이프 직후에 시작되면 다음 스크레이프까지 15초를 기다리고, 그 값이 HPA의 다음 판단 주기에 걸리기까지 다시 최대 15초가 쌓이는 식이다. 뒤의 실측에서는 이 감지 창이 전체 지연에서 가장 큰 비중을 차지했다.
+또 HPA가 읽는 메트릭에는 이미 두 번의 지연이 끼어 있다. kubelet의 통계를 metrics-server가 15초 간격으로 수집(스크레이프)하고[^4](이 클러스터의 `--metric-resolution=15s`), HPA가 그것을 다시 15초 간격으로 읽는다. 두 루프의 위상이 맞물리는 정도에 따라, 부하가 올라도 HPA가 그것을 "볼" 때까지 최대 30초 안팎이 걸린다. 스파이크가 스크레이프 직후에 시작되면 다음 스크레이프까지 15초를 기다리고, 그 값이 HPA의 다음 판단 주기에 걸리기까지 다시 최대 15초가 쌓이는 식이다. 뒤의 실측에서는 이 감지 창이 전체 지연에서 가장 큰 비중을 차지했다.
 
 <LiveDemo src="/demos/k8s-for-frontend-5/index.html?view=pipeline" title="사용량은 15초 간격의 수집을 두 번 거쳐 HPA에 닿는다" aspectRatio="400 / 143" maxHeight={209} />
 
-그리고 tolerance라는 무시 구간이 있다. 현재/목표 비율이 1.0에서 ±0.1 안이면 HPA는 움직이지 않는다. 사용률이 70\~77% 사이를 오가는 동안 replicas가 출렁이지 않는 이유다. 이 0.1은 오랫동안 클러스터 전역 설정이었는데, 이번 실험 클러스터(v1.36)에서는 HPA 오브젝트별로 `spec.behavior.scaleUp.tolerance`를 넣어 보니 그대로 수용되어 저장됐다. v1.33에서 알파로 들어온 [HPA별 tolerance](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)가 기본 게이트로 살아 있다는 뜻이다. 직접 확인한 기록은 이렇다.
+그리고 tolerance라는 무시 구간이 있다. 현재/목표 비율이 1.0에서 ±0.1 안이면 HPA는 움직이지 않는다. 사용률이 70\~77% 사이를 오가는 동안 replicas가 출렁이지 않는 이유다. 이 0.1은 오랫동안 클러스터 전역 설정이었는데, 이번 실험 클러스터(v1.36)에서는 HPA 오브젝트별로 `spec.behavior.scaleUp.tolerance`를 넣어 보니 그대로 수용되어 저장됐다. v1.33에서 알파로 들어온 [HPA별 tolerance](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)가 기본 게이트로 살아 있다는 뜻이다.[^5] 직접 확인한 기록은 이렇다.
 
 ```text
 $ kubectl patch hpa autoscale-lab --type=merge \
@@ -81,7 +83,7 @@ $ kubectl get hpa autoscale-lab -o jsonpath='{.spec.behavior.scaleUp}'
 
 거부 없이 저장됐다(0.2가 수량 표기 "200m"으로 적혀 있다). 이 출력에는 다음 문단에서 설명할 기본 확장 정책("15초마다 4개 또는 100% 중 큰 쪽")의 원문도 함께 찍혀 있다.
 
-그리고 계산 결과를 바로 적용하지 않고 한 번 거르는 **behavior**가 있다. 기본값 기준으로 확장은 15초마다 "4개 또는 현재의 100% 중 큰 쪽"까지, 축소는 지난 300초의 계산값 중 최댓값으로만(안정화 창) 움직인다. 확장은 빠르게 하고 축소는 신중하게 하도록 짠 설계다. 축소 장치가 실제로 어떻게 움직이는지는 뒤의 스케일 다운 절에서 본다.
+그리고 계산 결과를 바로 적용하지 않고 한 번 거르는 **behavior**가 있다. 기본값 기준으로 확장은 15초마다 "4개 또는 현재의 100% 중 큰 쪽"까지, 축소는 지난 300초의 계산값 중 최댓값으로만(안정화 창) 움직인다.[^6] 확장은 빠르게 하고 축소는 신중하게 하도록 짠 설계다. 축소 장치가 실제로 어떻게 움직이는지는 뒤의 스케일 다운 절에서 본다.
 
 HPA가 하는 일은 여기까지다. 즉 **replicas 숫자를 고쳐 쓰는 데서 끝난다.** 파드를 실제로 띄우는 것은 [2편](/2026/08/k8s-for-frontend-2)에서 본 사슬(Deployment → ReplicaSet → 스케줄러 → kubelet)이고, 트래픽이 새 파드에 닿는 것은 [3편](/2026/08/k8s-for-frontend-3)에서 본 경로(readiness → EndpointSlice → 각 노드의 규칙)를 거친다. 스파이크에서 첫 요청까지의 시간은 이 세 단계에 걸린 시간을 더한 값이다.
 
@@ -147,7 +149,7 @@ Ready는 1\~2초 만에 일제히 끝났는데, 첫 요청은 31초에서 169초
 
 정리하면 이렇다. 감지 창(15\~30초)은 HPA의 구조라 줄이기 어렵고, 기동(1\~2초)은 이미 짧으며, 억지로 몰아서 띄우면 오히려 손해를 본다. 개입할 지점은 결국 두 곳이다. 감지 창을 버틸 여유(minReplicas와 requests 사이징), 그리고 기동을 짧게 유지하는 준비(작은 이미지, 프리로드).
 
-하나 더, 이 타임라인 앞에 훨씬 큰 시간이 붙을 수 있다는 것도 적어 둔다. 지금까지의 실험은 파드를 받아줄 노드가 항상 있었지만, 예비 실험에서 maxReplicas를 여유 없이 잡았을 때는 desired 11 중 2개가 Pending(배치될 노드가 없어 기다리는 상태)으로 굳는 것을 봤다. requests의 합이 노드가 수용할 수 있는 양을 넘은 것이다. [1편](/2026/08/k8s-for-frontend-1)에서 파드 스케일링과 노드 스케일링은 별개라고 했는데, 이 상황이 그 경계다. Pending을 본 노드 오토스케일러(Cluster Autoscaler, Karpenter)가 노드를 새로 띄우는 데는 분 단위가 걸리고, 그 시간이 이 글의 모든 타임라인 앞에 그대로 더해진다. 단일 머신 kind에서는 재현할 수 없어 실측은 못 했지만, 감지 창 뒤에 붙는 변수 중에서는 이것이 가장 크다. 파드 하나의 크기를 조절하는 VPA(Vertical Pod Autoscaler)라는 다른 축도 있는데, 이 시리즈의 범위 밖이라 이름만 남긴다.
+하나 더, 이 타임라인 앞에 훨씬 큰 시간이 붙을 수 있다는 것도 적어 둔다. 지금까지의 실험은 파드를 받아줄 노드가 항상 있었지만, 예비 실험에서 maxReplicas를 여유 없이 잡았을 때는 desired 11 중 2개가 Pending(배치될 노드가 없어 기다리는 상태)으로 굳는 것을 봤다. requests의 합이 노드가 수용할 수 있는 양을 넘은 것이다. [1편](/2026/08/k8s-for-frontend-1)에서 파드 스케일링과 노드 스케일링은 별개라고 했는데, 이 상황이 그 경계다. Pending을 본 노드 오토스케일러(Cluster Autoscaler, Karpenter)가 노드를 새로 띄우는 데는 분 단위가 걸리고,[^7] 그 시간이 이 글의 모든 타임라인 앞에 그대로 더해진다. 단일 머신 kind에서는 재현할 수 없어 실측은 못 했지만, 감지 창 뒤에 붙는 변수 중에서는 이것이 가장 크다. 파드 하나의 크기를 조절하는 VPA(Vertical Pod Autoscaler)라는 다른 축도 있는데, 이 시리즈의 범위 밖이라 이름만 남긴다.
 
 ## 오토스케일러가 반응을 멈춘 146.7초
 
@@ -175,7 +177,7 @@ Warning  FailedComputeMetricsReplicas  (x10 over 6m36s)  horizontal-pod-autoscal
   resource metric value: ...
 ```
 
-사슬의 앞부분은 분명하다. 과부하로 응답 큐가 깊어지면, readiness probe의 요청도 같은 이벤트 루프에 줄을 선다. probe의 기본 타임아웃은 1초라, 앱이 멀쩡히 일하고 있어도 검사는 3연속 실패하고 파드는 NotReady가 된다([3편](/2026/08/k8s-for-frontend-3)의 탈락 타임라인 그대로다). 그리고 이벤트에 찍힌 대로 HPA는 메트릭을 받지 못해 판단을 보류했다. 여기까지는 관찰한 사실이고, 남은 질문은 두 사실을 잇는 고리다. NotReady가 되면 정말 메트릭에서 빠지는가? HPA 컨트롤러 소스로 내려가 봤다. 이벤트의 그 문장은 `pkg/controller/podautoscaler/replica_calculator.go`(v1.36.1)의 여기서 나온다.
+사슬의 앞부분은 분명하다. 과부하로 응답 큐가 깊어지면, readiness probe의 요청도 같은 이벤트 루프에 줄을 선다. probe의 기본 타임아웃은 1초라,[^8] 앱이 멀쩡히 일하고 있어도 검사는 3연속 실패하고 파드는 NotReady가 된다([3편](/2026/08/k8s-for-frontend-3)의 탈락 타임라인 그대로다). 그리고 이벤트에 찍힌 대로 HPA는 메트릭을 받지 못해 판단을 보류했다. 여기까지는 관찰한 사실이고, 남은 질문은 두 사실을 잇는 고리다. NotReady가 되면 정말 메트릭에서 빠지는가? HPA 컨트롤러 소스로 내려가 봤다. 이벤트의 그 문장은 `pkg/controller/podautoscaler/replica_calculator.go`(v1.36.1)의 여기서 나온다.[^9]
 
 ```go
 removeMetricsForPods(metrics, ignoredPods)
@@ -186,7 +188,7 @@ if len(metrics) == 0 {
 }
 ```
 
-unready로 분류된 파드의 메트릭을 표본에서 지우고, 남은 표본이 0이면 저 에러와 함께 판단을 보류한다. 그럼 무엇이 unready인가. 같은 파일의 `groupPods`가 CPU 메트릭일 때 이렇게 가른다.
+unready로 분류된 파드의 메트릭을 표본에서 지우고, 남은 표본이 0이면 저 에러와 함께 판단을 보류한다. 그럼 무엇이 unready인가. 같은 파일의 `groupPods`가 CPU 메트릭일 때 이렇게 가른다.[^10]
 
 ```go
 if resource == v1.ResourceCPU {
@@ -208,7 +210,7 @@ if resource == v1.ResourceCPU {
 }
 ```
 
-읽어 보면 단순히 "NotReady면 뺀다"는 규칙이 아니고, 조건이 두 갈래로 나뉜다. 기동 후 `cpuInitializationPeriod`가 지나지 않은 파드, 즉 **생긴 지 얼마 안 된 파드**는 NotReady면 빠지고, Ready여도 상태 전이 직후의 낡은 메트릭이면 빠진다. CPU 사용량에 기동 비용이 섞인 어린 파드를 판단에 넣지 않으려는 유예 장치고, 그 길이는 kube-controller-manager(HPA 컨트롤러를 실행하는 컨트롤 플레인 프로그램)의 플래그(`--horizontal-pod-autoscaler-cpu-initialization-period`) 기본값으로 **5분**이다. 반면 유예가 끝난 파드는 "한 번도 Ready였던 적이 없는" 경우에만 빠진다. 다시 말해 **오래 돌던 파드는 과부하로 NotReady가 되어도 표본에 남는다.**
+읽어 보면 단순히 "NotReady면 뺀다"는 규칙이 아니고, 조건이 두 갈래로 나뉜다. 기동 후 `cpuInitializationPeriod`가 지나지 않은 파드, 즉 **생긴 지 얼마 안 된 파드**는 NotReady면 빠지고, Ready여도 상태 전이 직후의 낡은 메트릭이면 빠진다. CPU 사용량에 기동 비용이 섞인 어린 파드를 판단에 넣지 않으려는 유예 장치고, 그 길이는 kube-controller-manager(HPA 컨트롤러를 실행하는 컨트롤 플레인 프로그램)의 플래그(`--horizontal-pod-autoscaler-cpu-initialization-period`) 기본값으로 **5분**이다.[^11] 반면 유예가 끝난 파드는 "한 번도 Ready였던 적이 없는" 경우에만 빠진다. 다시 말해 **오래 돌던 파드는 과부하로 NotReady가 되어도 표본에 남는다.**
 
 그렇다면 실측에서는 왜 표본이 통째로 사라졌을까. 답은 파드들의 나이에 있었다. 매 회차 실측 전에 설정을 바꾸며 롤아웃을 했기 때문에, 스파이크 시점의 서빙 파드들은 전부 생후 2\~3분, 전원이 5분 유예 창 안이었다. 게다가 실명이 풀린 시각이 회차마다 "서빙 파드 생성 + 5분"과 초 단위로 일치한다.
 
@@ -324,7 +326,7 @@ HPA의 메트릭으로 CPU 대신 메모리를 쓰면 어떻게 되는가. Node.
 
 ## 시간을 아는 스케일링: KEDA
 
-감지 창이 구조적 지연이라면, 예측 가능한 스파이크는 감지 자체를 건너뛸 수 있다. 출근 시간, 점심 피크, 방송 노출처럼 시각을 아는 트래픽이다. HPA에는 시간 개념이 없지만, [KEDA](https://keda.sh/)(Kubernetes Event-driven Autoscaler)를 얹으면 cron 트리거로 "이 시간대에는 미리 N개"를 선언할 수 있다. KEDA는 HPA를 대체하지 않고 HPA를 직접 만들어 관리한다. 그래서 cpu 트리거를 함께 걸면 예측 밖 부하는 기존 방식대로 받친다.
+감지 창이 구조적 지연이라면, 예측 가능한 스파이크는 감지 자체를 건너뛸 수 있다. 출근 시간, 점심 피크, 방송 노출처럼 시각을 아는 트래픽이다. HPA에는 시간 개념이 없지만, [KEDA](https://keda.sh/)(Kubernetes Event-driven Autoscaler)를 얹으면 cron 트리거로 "이 시간대에는 미리 N개"를 선언할 수 있다.[^12] KEDA는 HPA를 대체하지 않고 HPA를 직접 만들어 관리한다. 그래서 cpu 트리거를 함께 걸면 예측 밖 부하는 기존 방식대로 받친다.
 
 설정은 ScaledObject 하나다. 기존 HPA는 지우고(같은 대상을 두고 소유권이 겹친다), cron과 cpu 두 트리거를 나란히 건다.
 
@@ -398,6 +400,15 @@ kubectl get events --sort-by=.metadata.creationTimestamp | grep -i "pulling\|pul
 
 걸려 있다면 스케일 인이 되는지 그래프로 확인해 보는 것이 좋다. 부하가 빠져도 replicas가 안 내려온다면 이 글의 재현과 같은 상태다.
 
+## kind에서는 보이지 않는 것
+
+이 글의 타임라인에는 실제 클러스터라면 있을 구간이 몇 가지 빠져 있다.
+
+- **노드가 새로 뜨는 시간.** 파드를 받아 줄 노드가 항상 있었다. 노드가 모자라면 노드 오토스케일러가 서버를 띄우는 시간이 먼저 걸리고, 이 글에서는 측정하지 못했다.
+- **이미지를 내려받는 시간.** 스파이크 실험에서는 이미지를 노드에 미리 넣어 뒀다. 콜드 노드 실험의 0.23초와 7.7초도 같은 노트북 안의 레지스트리에서 받은 하한값이다.
+- **로드밸런서가 새 파드를 등록하는 시간.** 부하는 클러스터 안에서 Service로 보냈다. 로드밸런서가 파드를 직접 대상으로 삼는 구성에서는 상태 검사를 통과해 대상에 들어가는 시간이 더해진다.
+- **서로 다른 서버의 CPU.** 부하 발생기와 파드, 컨트롤 플레인이 코어 4개를 나눠 썼다. behavior를 풀었을 때 p95가 421ms로 튄 것과 깊은 과부하에서 메트릭 수집이 흔들린 것에는 이 영향이 섞여 있다.
+
 ## 정리: 시간의 내역서
 
 스파이크에서 첫 요청까지 걸린 31.5초 가운데 22.5초가 감지 창이었다. 스크레이프 15초와 판단 15초의 위상에서 생기는 구조적 지연이라 설정으로 줄이기는 어렵다. 기동(1\~2초)은 이미 짧았고, Ready 뒤 첫 트래픽까지의 9초는 keep-alive 분배([3편](/2026/08/k8s-for-frontend-3)) 때문이었다.
@@ -409,3 +420,27 @@ kubectl get events --sort-by=.metadata.creationTimestamp | grep -i "pulling\|pul
 내려올 때는 304초가 걸렸다. 안정화 창 300초 안의 최댓값이 12→8→3 계단을 만들었고, 내려가는 파드는 [4편](/2026/08/k8s-for-frontend-4)의 종료 시퀀스를 그대로 탄다. 메모리 HPA는 Node에서 제대로 동작하지 않았다. 부하 3분 만에 2→8로 늘어난 파드가, V8이 반납하지 않는 RSS와 새 파드로 인한 평균 희석 때문에 부하가 빠진 뒤에도 8개로 굳었다. 반대로 시각을 아는 스파이크는 감지 창을 건너뛸 수 있었다. 반응형 확장에서 p95가 1.6초까지 밀렸던 143rps 스파이크를, KEDA cron 선제 확장은 p95 최악 101ms로 받아냈다.
 
 이번 편에서는 파드 수가 정해지기까지의 시간을 쟀다. 시리즈의 마지막 조각은 **파드 하나의 크기를 어떻게 정하는가**다. requests와 limits, NODE_OPTIONS와 힙, 그리고 그것이 청구서가 되는 과정까지는 시리즈의 마지막 글인 [Node.js 파드 사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 다룬다.
+
+[^1]: [Grafana k6: Open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/). 두 방식의 차이와, 응답이 느려질 때 폐루프의 요청률이 함께 떨어지는 문제를 설명한다.
+
+[^2]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/config/v1alpha1/defaults.go` L40-L54](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/config/v1alpha1/defaults.go#L40-L54). 판단 주기 15초, 축소 안정화 창 5분, CPU 초기화 기간 5분, tolerance 0.1이 모두 여기서 정해진다.
+
+[^3]: [Horizontal Pod Autoscaling: Algorithm details](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details) (Kubernetes 문서). 공식과 예외 처리 순서가 설명돼 있다.
+
+[^4]: [Kubernetes Metrics Server](https://kubernetes-sigs.github.io/metrics-server/). 15초마다 메트릭을 수집해 오토스케일링에 쓴다고 소개한다.
+
+[^5]: [Feature Gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) (Kubernetes 문서). `HPAConfigurableTolerance`는 v1.33에서 알파로 들어와 v1.35부터 기본으로 켜져 있다.
+
+[^6]: [Horizontal Pod Autoscaling: Default behavior](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#default-behavior) (Kubernetes 문서). 확장과 축소의 기본 정책이 YAML로 적혀 있다.
+
+[^7]: [Karpenter](https://karpenter.sh/docs/). 스케줄러가 배치하지 못한 파드를 지켜보다가 요구 조건에 맞는 노드를 만든다. 걸리는 시간은 이 글에서 측정하지 않았고, 클라우드와 인스턴스 종류에 따라 다르다.
+
+[^8]: [Liveness, Readiness, and Startup Probes: Configuration fields](https://kubernetes.io/docs/concepts/workloads/pods/probes/#configure-probes) (Kubernetes 문서). `timeoutSeconds`의 기본값은 1초, `failureThreshold`의 기본값은 3이다.
+
+[^9]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/replica_calculator.go` L205-L210](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/replica_calculator.go#L205-L210)
+
+[^10]: [Kubernetes `v1.36.1` `pkg/controller/podautoscaler/replica_calculator.go` L443-L463](https://github.com/kubernetes/kubernetes/blob/v1.36.1/pkg/controller/podautoscaler/replica_calculator.go#L443-L463). 본문에는 원문의 주석 두 줄을 빼고 옮겼다.
+
+[^11]: [Horizontal Pod Autoscaling: Pod readiness and autoscaling metrics](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#pod-readiness-and-autoscaling-metrics) (Kubernetes 문서). `--horizontal-pod-autoscaler-cpu-initialization-period`의 기본값을 5분으로 설명하고, 기동에 걸리는 시간을 덮도록 정하라고 권한다.
+
+[^12]: [KEDA 2.20: Cron scaler](https://keda.sh/docs/2.20/scalers/cron/). `start`와 `end` 사이에 유지할 개수를 `desiredReplicas`로 정한다.

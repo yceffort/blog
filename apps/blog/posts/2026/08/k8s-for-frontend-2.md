@@ -6,7 +6,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 21:00:00
-updated: 2026-12-16 15:26:51
+updated: 2026-12-16 15:36:45
 description: '같은 Next.js 앱으로 만든 1.72GB와 208MB짜리 두 이미지. 사라진 1.5GB를 레이어에서 역추적하고, 컨테이너가 격리된 프로세스라는 것을 PID와 cgroup 파일로 직접 확인해보기'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 2
@@ -29,6 +29,8 @@ art:
 이 글은 "프론트엔드 개발자가 알아야 할 쿠버네티스" 시리즈의 두 번째 편이다. [1편](/2026/08/k8s-for-frontend-1)에서 용어와 개념을 정리했다면, 이번 편부터는 그것들을 직접 실행하고 측정한다. 첫 대상이 컨테이너와 파드다. 이후 [트래픽 경로](/2026/08/k8s-for-frontend-3), [파드의 삶과 죽음](/2026/08/k8s-for-frontend-4), 오토스케일링으로 이어지고, 종착점은 이미 공개한 [Node.js 파드 사이징 글](/2026/08/nodejs-k8s-pod-sizing)로, 시리즈의 심화편에 해당한다.
 
 > 측정 환경: Apple M5(10코어, 24GB RAM) macOS 위에 colima VM(4 CPU/8GB, Docker 29.5.2)을 두고 측정했다. 쿠버네티스는 kind v0.32.0(kindest/node v1.36.1, Kubernetes v1.36.1), 예제 앱은 **Next.js 16.2.12**를 standalone으로 빌드했고, 컨테이너의 Node는 node:24 이미지 기준 **v24.19.0**이다. 이미지 크기는 arm64 아키텍처, 압축을 푼(디스크에 놓인) 크기 기준이다. 절대치는 환경마다 다르니 숫자 자체보다는 구조를 봐 주면 좋겠다.
+>
+> 크기는 구성마다 한 번씩 빌드해 `docker history`에 나온 레이어를 더한 값이고, 컨테이너 안팎의 값과 배포 타임라인은 한 번씩 실행한 결과다. 예제 앱과 Dockerfile, 측정 스크립트와 결과는 [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend)에 있다. `public/` 복사와 `USER`, alpine의 이미지 최적화는 2026년 12월에 같은 앱으로 따로 확인했다.
 
 ### 이 글에 나오는 용어
 
@@ -85,7 +87,7 @@ CMD ["npm", "start"]
 
 <LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=layers" title="1,715MB 이미지를 이루는 레이어. 앱 빌드 산출물은 맨 위의 얇은 층 하나다" aspectRatio="400 / 230" maxHeight={319} />
 
-이 표에서 두 가지가 보인다. 첫째, 우리가 만든 것은 맨 아래 두 줄, 그중에서도 앱 산출물이라 부를 만한 것은 42.5MB뿐이다. 둘째, `node:24` 베이스 이미지 혼자 1.2GB를 차지하는데, 그 절반이 gcc와 g++, imagemagick, 수십 개의 `-dev` 헤더 패키지 같은 **빌드 도구**다. `node:24`가 잘못 만들어진 이미지라는 뜻은 아니다. 네이티브 애드온(C++로 작성되어 설치 시 컴파일이 필요한 npm 패키지)을 어떤 환경에서도 빌드할 수 있도록 준비물을 다 갖춘, 의도적으로 완전하게 만든 이미지다. 문제는 그 준비물이 빌드가 끝난 뒤의 **실행 시점**에는 필요 없다는 것이다. 컴파일러를 서비스와 함께 배포하고 있었던 셈이다.
+이 표에서 두 가지가 보인다. 첫째, 우리가 만든 것은 맨 아래 두 줄, 그중에서도 앱 산출물이라 부를 만한 것은 42.5MB뿐이다. 둘째, `node:24` 베이스 이미지 혼자 1.2GB를 차지하는데, 그 절반이 gcc와 g++, imagemagick, 수십 개의 `-dev` 헤더 패키지 같은 **빌드 도구**다. `node:24`가 잘못 만들어진 이미지라는 뜻은 아니다. 네이티브 애드온(C++로 작성되어 설치 시 컴파일이 필요한 npm 패키지)을 어떤 환경에서도 빌드할 수 있도록 준비물을 다 갖춘, 의도적으로 완전하게 만든 이미지다.[^1] 문제는 그 준비물이 빌드가 끝난 뒤의 **실행 시점**에는 필요 없다는 것이다. 컴파일러를 서비스와 함께 배포하고 있었던 셈이다.
 
 그래서 감량은 두 방향에서 이뤄진다. 베이스 이미지를 바꾸는 것과, 담는 파일을 줄이는 것이다. 단계별로 재보면 이렇게 내려간다.
 
@@ -110,7 +112,7 @@ const nextConfig = {
 }
 ```
 
-이렇게 하면 `next build`가 `.next/standalone` 디렉토리에 **자립형 서버 사본**을 만든다. Next.js가 빌드 과정에서 실제 실행 경로가 참조하는 파일을 추적해서, `node_modules`에서 그 파일들만 골라 담는 방식이다. 개발 의존성, 빌드에만 쓰인 패키지, 참조되지 않는 코드가 전부 빠진다. 이 예제에서 그 결과가 458MB 대 37.3MB다. 약 12분의 1이다. 실행에 필요한 것은 전체 의존성 트리의 일부뿐이라, 앱이 커져도 이렇게 줄어드는 경향은 유지된다.
+이렇게 하면 `next build`가 `.next/standalone` 디렉토리에 **자립형 서버 사본**을 만든다. Next.js가 빌드 과정에서 실제 실행 경로가 참조하는 파일을 추적해서, `node_modules`에서 그 파일들만 골라 담는 방식이다.[^2] 개발 의존성, 빌드에만 쓰인 패키지, 참조되지 않는 코드가 전부 빠진다. 이 예제에서 그 결과가 458MB 대 37.3MB다. 약 12분의 1이다. 실행에 필요한 것은 전체 의존성 트리의 일부뿐이라, 앱이 커져도 이렇게 줄어드는 경향은 유지된다.
 
 남은 것은 이 사본만 최종 이미지에 담는 것이다. 빌드는 도구가 다 있는 단계에서 하고, 결과물만 가벼운 단계로 옮기는 멀티스테이지 빌드다.
 
@@ -137,7 +139,7 @@ CMD ["node", "server.js"]
 
 마지막 `runner` 스테이지에는 `npm ci`도 `COPY . .`도 없다. standalone 사본과 정적 파일만 얹는다. 그 결과가 304MB이고, 러너 베이스를 alpine으로 바꾸면 208MB다. 서두의 1,715MB와 비교하면 8분의 1이다.
 
-alpine 단계에는 확인할 것이 하나 있다. alpine은 C 라이브러리로 glibc 대신 musl을 쓴다. 표의 208MB 이미지는 의존성을 slim(glibc)에서 설치하고 러너만 alpine으로 바꾼 것이라, `next/image`가 쓰는 sharp의 네이티브 바이너리를 불러오지 못한다. 같은 149KB PNG를 `/_next/image`로 요청해 보니 slim 러너는 9KB WebP를 돌려줬고, alpine 러너는 원본 PNG를 그대로 돌려줬다. 상태 코드는 똑같이 200이고 서버 로그에도 아무것도 남지 않아 알아채기 어렵다. 세 스테이지를 모두 `node:24-alpine`으로 맞추면 musl용 sharp가 설치되어 다시 9KB WebP가 나왔고, 이미지 크기는 달라지지 않았다. sharp 말고도 네이티브 애드온을 쓰는 패키지가 있다면 같은 확인이 필요하다.
+alpine 단계에는 확인할 것이 하나 있다. alpine은 C 라이브러리로 glibc 대신 musl을 쓴다. 표의 208MB 이미지는 의존성을 slim(glibc)에서 설치하고 러너만 alpine으로 바꾼 것이라, `next/image`가 쓰는 sharp의 네이티브 바이너리를 불러오지 못한다.[^3] 같은 149KB PNG를 `/_next/image`로 요청해 보니 slim 러너는 9KB WebP를 돌려줬고, alpine 러너는 원본 PNG를 그대로 돌려줬다. 상태 코드는 똑같이 200이고 서버 로그에도 아무것도 남지 않아 알아채기 어렵다. 세 스테이지를 모두 `node:24-alpine`으로 맞추면 musl용 sharp가 설치되어 다시 9KB WebP가 나왔고, 이미지 크기는 달라지지 않았다. sharp 말고도 네이티브 애드온을 쓰는 패키지가 있다면 같은 확인이 필요하다.
 
 위 Dockerfile은 크기를 측정할 때 쓴 그대로라서, 실제 서비스에 옮길 때는 러너 스테이지의 `COPY` 두 줄을 다음 네 줄로 바꾸는 편이 좋다.
 
@@ -148,7 +150,7 @@ COPY --chown=node:node --from=build /app/public ./public
 USER node
 ```
 
-먼저 `public/` 복사다. 예제 앱에는 이 폴더가 없어서 뺐는데, standalone 출력에 `public/`은 포함되지 않는다. 폴더가 있는 앱에서 이 줄을 빠뜨리면 `robots.txt` 같은 파일이 404가 된다. 다음은 실행 사용자다. `USER`를 지정하지 않으면 컨테이너의 프로세스는 root로 실행된다. `node` 이미지에는 `node`라는 일반 사용자가 이미 있어서 한 줄로 바꿀 수 있지만, 파일의 소유자도 `--chown`으로 함께 바꿔야 한다. 소유자가 root인 채로 `USER node`만 넣어 보니 서버는 정상으로 시작했고, ISR 페이지를 다시 만들 때마다 캐시 파일을 쓰지 못해 `EACCES: permission denied` 오류가 로그에 남았다.
+먼저 `public/` 복사다. 예제 앱에는 이 폴더가 없어서 뺐는데, standalone 출력에 `public/`은 포함되지 않는다. 폴더가 있는 앱에서 이 줄을 빠뜨리면 `robots.txt` 같은 파일이 404가 된다. 다음은 실행 사용자다. `USER`를 지정하지 않으면 컨테이너의 프로세스는 root로 실행된다. `node` 이미지에는 `node`라는 일반 사용자가 이미 있어서 한 줄로 바꿀 수 있지만, 파일의 소유자도 `--chown`으로 함께 바꿔야 한다.[^4] 소유자가 root인 채로 `USER node`만 넣어 보니 서버는 정상으로 시작했고, ISR 페이지를 다시 만들 때마다 캐시 파일을 쓰지 못해 `EACCES: permission denied` 오류가 로그에 남았다.
 
 > 재는 도중에 표기 문제를 하나 알게 됐다. 최근 도커(containerd 이미지 스토어)의 `docker image ls`는 압축본과 압축 해제본을 **합친** 디스크 사용량을 보여준다. 그래서 위의 1,715MB짜리 이미지가 목록에는 2.31GB로 찍힌다. 이 글의 숫자는 `docker history` 합산, 즉 압축을 푼 파일시스템 기준으로 통일했다.
 
@@ -178,11 +180,11 @@ $ ps -o pid,comm -p 7632
    7632 containerd-shim
 ```
 
-같은 `next-server` 프로세스가 안에서는 PID 1이고, 밖에서는 PID 7656이다. 이름이 잘린 이유는 이렇다. Next.js는 `start-server.js`에서 `process.title = 'next-server (v16.2.12)'`로 이름을 지정하는데, 리눅스에서 프로세스 타이틀은 원래 명령줄이 차지하던 argv 메모리 위에 덮어쓰는 방식이라 `node server.js`라는 원래 명령의 길이(14자)만큼만 담긴다. comm에는 15자라는 커널 제한도 따로 있지만, 여기서 잘린 원인은 argv 공간이다(긴 명령줄로 실행해 보면 타이틀은 온전하고 comm만 정확히 15자에서 잘리는 것으로 구분된다). 부모는 containerd-shim이라는 컨테이너 런타임의 관리 프로세스다. 호스트에서 보면 컨테이너는 프로세스 트리의 한 가지일 뿐이고, `ps`로 보이는 이웃 프로세스와 다를 게 없다. 차이는 커널이 이 프로세스에 씌워 둔 두 가지 장치에 있다.
+같은 `next-server` 프로세스가 안에서는 PID 1이고, 밖에서는 PID 7656이다. 이름이 잘린 이유는 이렇다. Next.js는 `start-server.js`에서 `process.title = 'next-server (v16.2.12)'`로 이름을 지정하는데, 리눅스에서 프로세스 타이틀은 원래 명령줄이 차지하던 argv 메모리 위에 덮어쓰는 방식이라 `node server.js`라는 원래 명령의 길이(14자)만큼만 담긴다.[^5] comm에는 15자라는 커널 제한도 따로 있지만, 여기서 잘린 원인은 argv 공간이다(긴 명령줄로 실행해 보면 타이틀은 온전하고 comm만 정확히 15자에서 잘리는 것으로 구분된다). 부모는 containerd-shim이라는 컨테이너 런타임의 관리 프로세스다. 호스트에서 보면 컨테이너는 프로세스 트리의 한 가지일 뿐이고, `ps`로 보이는 이웃 프로세스와 다를 게 없다. 차이는 커널이 이 프로세스에 씌워 둔 두 가지 장치에 있다.
 
 <LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=pid" title="프로세스는 하나인데 컨테이너 안에서는 PID 1, 호스트에서는 PID 7656으로 보인다" aspectRatio="400 / 183" maxHeight={259} />
 
-첫 번째 장치가 **namespace**다. 프로세스에게 보여주는 세계를 분리한다. PID namespace 덕에 컨테이너 안에서는 자기가 PID 1이고 다른 프로세스가 보이지 않으며, 네트워크 namespace 덕에 자기만의 네트워크 인터페이스를 가지고, 마운트 namespace 덕에 이미지의 파일시스템이 루트(`/`)로 보인다. 격리 가운데 "보이는 것"을 맡는 장치다.
+첫 번째 장치가 **namespace**다. 프로세스에게 보여주는 세계를 분리한다. PID namespace 덕에 컨테이너 안에서는 자기가 PID 1이고 다른 프로세스가 보이지 않으며, 네트워크 namespace 덕에 자기만의 네트워크 인터페이스를 가지고, 마운트 namespace 덕에 이미지의 파일시스템이 루트(`/`)로 보인다. 격리 가운데 "보이는 것"을 맡는 장치다.[^6]
 
 두 번째 장치인 **cgroup**은 쓰는 양을 제한한다. 호스트에서 이 프로세스의 cgroup을 따라가 보면, 아까 `docker run`에 준 제한이 파일로 그대로 적혀 있다.
 
@@ -196,7 +198,7 @@ $ cat /sys/fs/cgroup/docker/f00ea3e52f44.../cpu.max
 100000 100000    # 100ms마다 100ms어치 = 1코어
 ```
 
-`--memory=256m`이라는 도커 옵션의 실체는 이 `memory.max` 파일에 적힌 숫자 하나다. 쿠버네티스의 메모리 limit도, 뒤에서 볼 파드의 자원 계약도, 끝까지 따라가면 전부 이 파일에 도착한다. [파드 사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 OOMKill(메모리 한도를 넘은 프로세스의 강제 종료)과 CFS 스로틀(CPU를 할당량만큼만 쓰게 막는 커널 동작)을 다뤘는데, 그 제한이 실제로 걸리는 곳이 이 파일이다.
+`--memory=256m`이라는 도커 옵션의 실체는 이 `memory.max` 파일에 적힌 숫자 하나다. 쿠버네티스의 메모리 limit도, 뒤에서 볼 파드의 자원 계약도, 끝까지 따라가면 전부 이 파일에 도착한다.[^7] [파드 사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 OOMKill(메모리 한도를 넘은 프로세스의 강제 종료)과 CFS 스로틀(CPU를 할당량만큼만 쓰게 막는 커널 동작)을 다뤘는데, 그 제한이 실제로 걸리는 곳이 이 파일이다.
 
 호스트를 건물 하나로 비유하면 이 구조가 한 장에 들어온다. 호스트 커널은 건물의 골조와 설비이고 모든 호실이 공유한다. 컨테이너는 호실 하나다. namespace는 호실의 벽이라 옆집이 보이지 않게 하고, cgroup은 임대 계약서라 전기와 수도를 얼마나 쓸 수 있는지 적혀 있다. VM은 설비(커널)까지 따로 짓는 단독주택이다. 튼튼하지만 무겁고, 그래서 컨테이너에는 VM에 있는 "부팅"이 없다. 시작이 프로세스 실행만큼 빠른 이유, 커널 수준의 격리는 VM보다 약한 이유, 그리고 PID 1인 프로세스가 죽으면 컨테이너가 통째로 죽는 이유([파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 종료 신호 이야기로 다시 만난다)가 전부 이 구조에서 따라 나온다.
 
@@ -212,7 +214,7 @@ $ cat /sys/fs/cgroup/docker/f00ea3e52f44.../cpu.max
 | `v8.getHeapStatistics().heap_size_limit` |      4,288MiB |            2,240MiB |               **259MiB** |
 | cgroup `memory.max`                      |             - |                 max |              536,870,912 |
 
-볼 곳은 마지막 열이다. CPU 1개, 메모리 512MB로 제한한 컨테이너인데, `os.cpus()`는 여전히 4개(colima VM의 코어 수)를 돌려주고 `os.totalmem()`도 VM 전체 메모리인 7.9GB를 돌려준다. 이 둘은 커널의 전역 정보를 읽기 때문에 cgroup을 모른다. 건물 비유로는 창밖 풍경(건물 전체)을 보여주는 셈이다. 반면 `availableParallelism()`은 1을 돌려준다. libuv가 cgroup의 CPU 쿼터를 반영해 주기 때문이다. V8도 힙 상한을 4,288MiB에서 259MiB로 스스로 줄였다. cgroup의 `memory.max`를 읽고 그에 맞춰 기본값을 잡는, [사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 다룬 Node 24의 컨테이너 인식이 여기서 동작한 것이다. 이 두 값은 계약서를 읽어 주는 셈이다.
+볼 곳은 마지막 열이다. CPU 1개, 메모리 512MB로 제한한 컨테이너인데, `os.cpus()`는 여전히 4개(colima VM의 코어 수)를 돌려주고 `os.totalmem()`도 VM 전체 메모리인 7.9GB를 돌려준다. 이 둘은 커널의 전역 정보를 읽기 때문에 cgroup을 모른다. 건물 비유로는 창밖 풍경(건물 전체)을 보여주는 셈이다. 반면 `availableParallelism()`은 1을 돌려준다. libuv가 cgroup의 CPU 쿼터를 반영해 주기 때문이다.[^8] V8도 힙 상한을 4,288MiB에서 259MiB로 스스로 줄였다.[^9] cgroup의 `memory.max`를 읽고 그에 맞춰 기본값을 잡는, [사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 다룬 Node 24의 컨테이너 인식이 여기서 동작한 것이다. 이 두 값은 계약서를 읽어 주는 셈이다.
 
 값의 기준이 이렇게 섞여 있다 보니 실무에서는 두 종류의 사고가 난다. 하나는 `os.cpus().length`로 워커 수를 정하는 코드다. 64코어 노드 위의 1코어 파드에서 이 값은 64를 돌려주고, 워커 64개가 1코어 쿼터를 나눠 먹으며 스로틀이 심하게 걸린다(pm2의 `-i max`가 정확히 이 함정이고, 사이징 글에서 자세히 다뤘다). 다른 하나는 `totalmem()` 기반의 캐시 크기 계산 같은 코드인데, 컨테이너 limit의 몇 배를 "가용 메모리"로 믿게 된다. 컨테이너 안에서 병렬성이 필요하면 `availableParallelism()`을, 메모리 판단이 필요하면 cgroup 값을 읽는 것이 안전하다.
 
@@ -222,7 +224,7 @@ $ cat /sys/fs/cgroup/docker/f00ea3e52f44.../cpu.max
 
 여기까지는 도커만으로도 가능한 이야기였다. 여기서 쿠버네티스가 등장한다. 쿠버네티스는 컨테이너를 직접 다루지 않고 **파드(Pod)**라는 포장 단위로 다루는데, 컨테이너가 이미 실행 단위인데 왜 한 단계를 더 씌우는지가 첫 질문이 된다.
 
-파드는 컨테이너 한 개 이상을 묶어서, 그 묶음에 세 가지를 붙인 것이다. 첫째, **IP 주소 하나**. 파드 안의 컨테이너들은 네트워크 namespace를 공유해서, 서로를 localhost로 부르고 바깥에는 하나의 IP로 보인다. 로그 수집기나 프록시 같은 보조 컨테이너(사이드카)를 앱 옆에 붙이는 패턴이 이 공유 덕에 성립한다. 둘째, **자원 계약**. 파드 명세의 `requests`/`limits`가 앞 절에서 본 cgroup 파일로 강제된다. 셋째, **생명주기 하나**. 쿠버네티스는 파드 단위로 만들고, 옮기고, 죽인다. 스케줄링도 재시작도 파드가 최소 단위다.
+파드는 컨테이너 한 개 이상을 묶어서, 그 묶음에 세 가지를 붙인 것이다. 첫째, **IP 주소 하나**. 파드 안의 컨테이너들은 네트워크 namespace를 공유해서, 서로를 localhost로 부르고 바깥에는 하나의 IP로 보인다.[^10] 로그 수집기나 프록시 같은 보조 컨테이너(사이드카)를 앱 옆에 붙이는 패턴이 이 공유 덕에 성립한다. 둘째, **자원 계약**. 파드 명세의 `requests`/`limits`가 앞 절에서 본 cgroup 파일로 강제된다. 셋째, **생명주기 하나**. 쿠버네티스는 파드 단위로 만들고, 옮기고, 죽인다. 스케줄링도 재시작도 파드가 최소 단위다.
 
 이 네트워크 공유가 사실인지도 직접 확인했다. 같은 standalone 이미지로 앱 컨테이너와, 아무 일도 하지 않고 잠만 자는 사이드카 컨테이너를 한 파드에 넣고, 각자에게 자기 네트워크 인터페이스를 물어봤다.
 
@@ -331,13 +333,13 @@ $ kubectl exec deploy/k8s-fe-lab -- node -e "fetch('http://localhost:3000/api/in
 Error: connect ECONNREFUSED 127.0.0.1:3000
 ```
 
-readiness probe는 통과하고 서비스도 정상인데 localhost만 안 된다. 원인은 Next.js standalone이 생성하는 `server.js`에 있다. 바인드 주소를 정하는 줄이 이렇게 생겼다(Next.js 16.2.12 기준).
+readiness probe는 통과하고 서비스도 정상인데 localhost만 안 된다. 원인은 Next.js standalone이 생성하는 `server.js`에 있다. 바인드 주소를 정하는 줄이 이렇게 생겼다[^11](Next.js 16.2.12 기준).
 
 ```js
 const hostname = process.env.HOSTNAME || '0.0.0.0'
 ```
 
-`HOSTNAME`이 있으면 그 주소에 바인드한다는 뜻인데, 하필 쿠버네티스에서는 이미지가 `HOSTNAME`을 따로 정의하지 않는 한 파드의 `HOSTNAME` 환경변수가 **파드 이름**으로 채워진다. 파드 이름은 파드 안 `/etc/hosts`에서 파드 IP로 풀리므로, 서버는 `0.0.0.0`(모든 인터페이스)이 아니라 **파드 IP에만** 바인드된다. 파드 IP로 들어오는 readiness probe와 서비스 트래픽은 멀쩡하고, 127.0.0.1로 들어가려는 것들만 거부된다. `kubectl exec`로 하는 로컬 디버깅, localhost를 호출하는 사이드카, `exec` 기반 헬스체크 스크립트가 여기에 걸린다.
+`HOSTNAME`이 있으면 그 주소에 바인드한다는 뜻인데, 하필 쿠버네티스에서는 이미지가 `HOSTNAME`을 따로 정의하지 않는 한 파드의 `HOSTNAME` 환경변수가 **파드 이름**으로 채워진다.[^12] 파드 이름은 파드 안 `/etc/hosts`에서 파드 IP로 풀리므로, 서버는 `0.0.0.0`(모든 인터페이스)이 아니라 **파드 IP에만** 바인드된다. 파드 IP로 들어오는 readiness probe와 서비스 트래픽은 멀쩡하고, 127.0.0.1로 들어가려는 것들만 거부된다. `kubectl exec`로 하는 로컬 디버깅, localhost를 호출하는 사이드카, `exec` 기반 헬스체크 스크립트가 여기에 걸린다.
 
 사이드카가 실제로 걸리는지는, 파드 절에서 네트워크 공유를 확인했던 그 파드로 이어서 실험했다. 사이드카 컨테이너에서 앱을 localhost로 부르면 그대로 거부된다.
 
@@ -372,7 +374,7 @@ kubectl rollout status deploy/k8s-fe-lab
 kubectl port-forward deploy/k8s-fe-lab 3000:3000
 ```
 
-`kind load`는 로컬에서 빌드한 이미지를 레지스트리 없이 노드에 넣어 주는 명령이다. 마지막 명령을 실행해 두고 `http://localhost:3000`을 열면 파드가 응답한다. `HOSTNAME` 설정을 빠뜨리면 `port-forward`만 연결이 거부되는데, 바로 앞에서 본 함정과 같은 이유다([트래픽 편](/2026/08/k8s-for-frontend-3)에서 다시 다룬다). 자기 앱으로 해 본다면 `readinessProbe`의 경로를 그 앱에서 200을 돌려주는 경로로 바꿔야 한다. 다 쓴 클러스터는 `kind delete cluster --name k8s-fe-lab`으로 지운다.
+`kind load`는 로컬에서 빌드한 이미지를 레지스트리 없이 노드에 넣어 주는 명령이다.[^13] 마지막 명령을 실행해 두고 `http://localhost:3000`을 열면 파드가 응답한다. `HOSTNAME` 설정을 빠뜨리면 `port-forward`만 연결이 거부되는데, 바로 앞에서 본 함정과 같은 이유다([트래픽 편](/2026/08/k8s-for-frontend-3)에서 다시 다룬다). 자기 앱으로 해 본다면 `readinessProbe`의 경로를 그 앱에서 200을 돌려주는 경로로 바꿔야 한다. 다 쓴 클러스터는 `kind delete cluster --name k8s-fe-lab`으로 지운다.
 
 ## 우리 서비스에 대볼 다섯 가지 질문
 
@@ -418,6 +420,15 @@ kubectl exec deploy/my-app -- node -e "fetch('http://localhost:'+(process.env.PO
 
 `ECONNREFUSED`가 나오면 서버가 파드 IP에만 바인드된 상태다. localhost 기반 사이드카나 exec 헬스체크가 있다면 `ENV HOSTNAME=0.0.0.0`을 검토한다.
 
+## kind에서는 보이지 않는 것
+
+이 글의 실험은 노트북 안의 가상 머신 하나에서 실행한 것이라, 실제 클러스터에서는 다음이 달라진다.
+
+- **이미지를 받는 시간이 빠져 있다.** 이미지를 `kind load`로 노드에 미리 넣었기 때문에 배포가 0.97초에 끝났다. 실제 클러스터의 새 노드에서는 전송 크기에 비례한 다운로드 시간이 더해진다.
+- **노드 세 개가 같은 가상 머신을 쓴다.** 컨테이너 안의 `os.cpus()`가 4를 돌려준 것은 이 가상 머신의 코어가 4개여서다. 실제 노드에서는 그 서버의 코어 수가 보이므로 limit과의 차이가 더 커지기 쉽다.
+- **크기는 arm64 기준이다.** amd64 이미지는 같은 Dockerfile로 빌드해도 크기가 다르다.
+- **이미지의 `HOSTNAME`이 파드 이름보다 우선하는 것은 containerd에서만 확인했다.** 다른 컨테이너 런타임을 쓴다면 파드 안에서 `process.env.HOSTNAME`을 한 번 출력해 보는 것이 안전하다.
+
 ## 정리
 
 이 글에서 측정으로 확인한 것을 요약한다.
@@ -430,3 +441,29 @@ kubectl exec deploy/my-app -- node -e "fetch('http://localhost:'+(process.env.PO
 - 쿠버네티스가 넣어 주는 `HOSTNAME`(파드 이름)이 Next.js standalone의 바인드 주소가 되면서 사이드카의 localhost 호출까지 깨지는 것을 확인했다. 해법은 `ENV HOSTNAME=0.0.0.0`이고, 파드 신원은 `os.hostname()`으로 읽는다. 로컬과 도커에서 멀쩡하던 것이 파드에서만 이상할 때는 환경변수부터 의심해 볼 만하다.
 
 컨테이너와 파드가 실제로 무엇인지는 여기까지의 측정으로 확인했다. [다음 편](/2026/08/k8s-for-frontend-3)은 바깥에서 들어온 요청이 이 파드에 도착하기까지의 경로다. `kubectl get svc`가 보여주는 ClusterIP라는 주소는 ping도 받지 않는 이상한 IP인데, 어떻게 트래픽이 그리로 흘러 들어가는지를 이번처럼 직접 열어서 확인한다.
+
+[^1]: [nodejs/docker-node: Image Variants](https://github.com/nodejs/docker-node/blob/main/README.md#image-variants). 기본 태그가 흔히 쓰는 Debian 패키지를 많이 담은 `buildpack-deps`를 바탕으로 한다고 설명한다.
+
+[^2]: [next.config.js: output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output) (Next.js 문서). standalone 출력이 만들어지는 방식과 담기는 파일을 설명한다.
+
+[^3]: [sharp: Installation](https://sharp.pixelplumbing.com/install/). 리눅스용 바이너리가 glibc용과 musl용으로 따로 배포된다.
+
+[^4]: [Next.js `v16.2.12` `examples/with-docker/Dockerfile` L90-L106](https://github.com/vercel/next.js/blob/v16.2.12/examples/with-docker/Dockerfile#L90-L106). Next.js의 공식 예제도 `--chown=node:node`와 `USER node`를 함께 쓴다.
+
+[^5]: [Node.js: process.title](https://nodejs.org/docs/latest-v24.x/api/process.html#processtitle). 리눅스와 macOS에서는 바이너리 이름과 명령줄 인자를 합친 길이로 제한된다고 적혀 있다.
+
+[^6]: [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) (Linux man-pages). namespace의 종류와 각각이 격리하는 대상을 정리한 문서다.
+
+[^7]: [Control Group v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) (Linux 커널 문서). `memory.max`는 메모리 사용량의 상한이고, 사용량을 줄일 수 없으면 OOM killer가 호출된다.
+
+[^8]: [Node.js `v24.19.0` `deps/uv/src/unix/core.c` L2126-L2134](https://github.com/nodejs/node/blob/v24.19.0/deps/uv/src/unix/core.c#L2126-L2134). 쿼터가 코어 수보다 작으면 쿼터를 돌려준다.
+
+[^9]: [Node.js `v24.19.0` `src/api/environment.cc` L210-L221](https://github.com/nodejs/node/blob/v24.19.0/src/api/environment.cc#L210-L221). `uv_get_constrained_memory()`로 읽은 값과 전체 메모리 중 작은 쪽을 V8에 넘긴다.
+
+[^10]: [Pods: Pod networking](https://kubernetes.io/docs/concepts/workloads/pods/#pod-networking) (Kubernetes 문서). 파드 안의 컨테이너는 IP 주소와 포트를 공유하고 `localhost`로 통신할 수 있다.
+
+[^11]: [Next.js `v16.2.12` `packages/next/src/build/utils.ts` L1387](https://github.com/vercel/next.js/blob/v16.2.12/packages/next/src/build/utils.ts#L1387). standalone의 `server.js`를 만드는 템플릿이다.
+
+[^12]: [Pod Hostname](https://kubernetes.io/docs/concepts/workloads/pods/pod-hostname/) (Kubernetes 문서). 파드의 hostname은 `metadata.name`에서 정해진다.
+
+[^13]: [kind: Loading an Image Into Your Cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#loading-an-image-into-your-cluster)

@@ -6,7 +6,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 21:00:00
-updated: 2026-12-16 15:26:51
+updated: 2026-12-16 15:36:45
 description: 'The same Next.js app produced one 1.72GB image and one 208MB image. This post traces the missing 1.5GB back through the layers, and verifies with PIDs and cgroup files that a container is an isolated process.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 2
@@ -29,6 +29,8 @@ Change how the same app is packaged and the number drops to 208MB. The pages and
 This is the second post in the "Kubernetes for Frontend Developers" series. [Part 1](/en/2026/08/k8s-for-frontend-1) organized the vocabulary and concepts; from this part on, we run and measure them. First up: containers and pods. It continues with the traffic path in [Part 3](/en/2026/08/k8s-for-frontend-3), the life and death of pods in [Part 4](/en/2026/08/k8s-for-frontend-4), and autoscaling, with the already-published [Node.js pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) as the deep-dive terminus the series arrives at.
 
 > Measurement environment: a colima VM (4 CPU/8GB, Docker 29.5.2) on Apple M5 (10 cores, 24GB RAM) macOS. Kubernetes is kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), the sample app is **Next.js 16.2.12** built standalone, and the container's Node is **v24.19.0** per the node:24 image. Image sizes are arm64, uncompressed (as laid out on disk). Absolute values vary by environment; what this post is after is not the absolutes but the structure.
+>
+> Each image size is the sum of the layers in `docker history` from a single build per setup, and the values inside and outside the container and the deploy timeline come from one run each. The sample app, Dockerfiles, measurement scripts, and results are in [blog-experiments `e8dff59` k8s-for-frontend](https://github.com/yceffort/blog-experiments/tree/e8dff59c23f73e9c75017ab3c3fbd76cde0f87c1/k8s-for-frontend). I checked the `public/` copy, `USER`, and image optimization on alpine separately in December 2026 with the same app.
 
 ### Terms Used in This Post
 
@@ -85,7 +87,7 @@ Built this way, the image is 1,715MB. An image is a stack of layers (a layer bei
 
 <LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=layers&lang=en" title="The layers of the 1,715MB image. The app build output is the one thin layer on top" aspectRatio="400 / 230" maxHeight={319} />
 
-Two things show in this table. First, what we made is the bottom two rows, and what deserves to be called app output is just 42.5MB. Second, the `node:24` base image alone takes 1.2GB, half of it **build tooling**: gcc and g++, imagemagick, dozens of `-dev` header packages. Not because `node:24` is lazy. It is a deliberately complete image, equipped to build native addons (npm packages written in C++ that compile at install time) in any environment. The problem is that those provisions are unnecessary at **runtime**, after the build is done. We had been shipping a compiler along with the service.
+Two things show in this table. First, what we made is the bottom two rows, and what deserves to be called app output is just 42.5MB. Second, the `node:24` base image alone takes 1.2GB, half of it **build tooling**: gcc and g++, imagemagick, dozens of `-dev` header packages. Not because `node:24` is lazy. It is a deliberately complete image, equipped to build native addons (npm packages written in C++ that compile at install time) in any environment.[^1] The problem is that those provisions are unnecessary at **runtime**, after the build is done. We had been shipping a compiler along with the service.
 
 So the diet proceeds from two directions: changing the base image, and shrinking what gets packed. Measured stage by stage:
 
@@ -110,7 +112,7 @@ const nextConfig = {
 }
 ```
 
-With this, `next build` creates a **self-contained server copy** in `.next/standalone`. The key is that Next.js traces which files the actual execution path references during the build, and picks only those files out of `node_modules`. Dev dependencies, build-only packages, and unreferenced code all drop out. In this sample, the result is 458MB versus 37.3MB. That is a twelfth, and the direction of the ratio holds as apps grow: what execution needs is a fraction of the full dependency tree.
+With this, `next build` creates a **self-contained server copy** in `.next/standalone`. The key is that Next.js traces which files the actual execution path references during the build, and picks only those files out of `node_modules`.[^2] Dev dependencies, build-only packages, and unreferenced code all drop out. In this sample, the result is 458MB versus 37.3MB. That is a twelfth, and the direction of the ratio holds as apps grow: what execution needs is a fraction of the full dependency tree.
 
 What remains is packing only this copy into the final image: build where the tools are, carry only the result to a light stage. A multi-stage build.
 
@@ -137,7 +139,7 @@ CMD ["node", "server.js"]
 
 The final `runner` stage has no `npm ci` and no `COPY . .`. Only the standalone copy and static files go in. That yields 304MB, and swapping the runner base to alpine gives 208MB. Against the intro's 1,715MB, one eighth.
 
-The alpine step needs one check. Alpine uses musl instead of glibc as its C library. The 208MB image in the table installs dependencies on slim (glibc) and switches only the runner to alpine, so the native binary of sharp, which `next/image` relies on, fails to load. When I requested the same 149KB PNG through `/_next/image`, the slim runner returned a 9KB WebP and the alpine runner returned the original PNG untouched. Both respond with 200 and nothing appears in the server log, so it is easy to miss. With all three stages on `node:24-alpine`, the musl build of sharp is installed and the 9KB WebP came back, with no change in image size. If you depend on other packages with native addons, check them the same way.
+The alpine step needs one check. Alpine uses musl instead of glibc as its C library. The 208MB image in the table installs dependencies on slim (glibc) and switches only the runner to alpine, so the native binary of sharp, which `next/image` relies on, fails to load.[^3] When I requested the same 149KB PNG through `/_next/image`, the slim runner returned a 9KB WebP and the alpine runner returned the original PNG untouched. Both respond with 200 and nothing appears in the server log, so it is easy to miss. With all three stages on `node:24-alpine`, the musl build of sharp is installed and the 9KB WebP came back, with no change in image size. If you depend on other packages with native addons, check them the same way.
 
 The Dockerfile above is exactly the one I measured. For a real service, I recommend replacing the two `COPY` lines in the runner stage with these four.
 
@@ -148,7 +150,7 @@ COPY --chown=node:node --from=build /app/public ./public
 USER node
 ```
 
-First, copying `public/`. The sample app has no such folder, so I left it out, but the standalone output does not include `public/`. If your app has one and you skip this line, files like `robots.txt` return 404. Second, the user the process runs as. Without `USER`, the container's process runs as root. The `node` image already ships with a regular user named `node`, so switching takes one line, but the files' owner has to change with it through `--chown`. When I added only `USER node` and left the files owned by root, the server started normally, and then every ISR regeneration failed to write its cache file and logged `EACCES: permission denied`.
+First, copying `public/`. The sample app has no such folder, so I left it out, but the standalone output does not include `public/`. If your app has one and you skip this line, files like `robots.txt` return 404. Second, the user the process runs as. Without `USER`, the container's process runs as root. The `node` image already ships with a regular user named `node`, so switching takes one line, but the files' owner has to change with it through `--chown`.[^4] When I added only `USER node` and left the files owned by root, the server started normally, and then every ISR regeneration failed to write its cache file and logged `EACCES: permission denied`.
 
 > One display quirk discovered while measuring. Recent Docker (the containerd image store) has `docker image ls` show disk usage that **combines** the compressed and uncompressed copies, so the 1,715MB image above appears in the listing as 2.31GB. Numbers in this post are unified on the `docker history` sum, that is, the uncompressed filesystem.
 
@@ -178,11 +180,11 @@ $ ps -o pid,comm -p 7632
    7632 containerd-shim
 ```
 
-The same `next-server` process is PID 1 inside and PID 7656 outside. On the truncated name, since we are here: Next.js sets `process.title = 'next-server (v16.2.12)'` in `start-server.js`, and on Linux a process title is written over the argv memory the original command line occupied, so only as much fits as the original command's length, the 14 characters of `node server.js`. comm also has its own 15-character kernel cap, but the culprit here is the argv space, not that cap (run it with a long command line and the title survives intact while comm truncates at exactly 15, which is how you tell them apart). The parent is containerd-shim, the container runtime's supervisor process. In other words, from the host's viewpoint a container is just one branch of the process tree, no different from the neighboring processes `ps` shows. What is different is the two wrappers the kernel has fitted onto this process.
+The same `next-server` process is PID 1 inside and PID 7656 outside. On the truncated name, since we are here: Next.js sets `process.title = 'next-server (v16.2.12)'` in `start-server.js`, and on Linux a process title is written over the argv memory the original command line occupied, so only as much fits as the original command's length, the 14 characters of `node server.js`.[^5] comm also has its own 15-character kernel cap, but the culprit here is the argv space, not that cap (run it with a long command line and the title survives intact while comm truncates at exactly 15, which is how you tell them apart). The parent is containerd-shim, the container runtime's supervisor process. In other words, from the host's viewpoint a container is just one branch of the process tree, no different from the neighboring processes `ps` shows. What is different is the two wrappers the kernel has fitted onto this process.
 
 <LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=pid&lang=en" title="One process, seen as PID 1 inside the container and PID 7656 on the host" aspectRatio="400 / 183" maxHeight={259} />
 
-The first wrapper is the **namespace**. It partitions the world shown to the process. Thanks to the PID namespace, inside the container the process is PID 1 and sees no other processes; thanks to the network namespace it has its own network interfaces; thanks to the mount namespace the image's filesystem appears as its root (`/`). Namespaces handle the "what is visible" side of isolation.
+The first wrapper is the **namespace**. It partitions the world shown to the process. Thanks to the PID namespace, inside the container the process is PID 1 and sees no other processes; thanks to the network namespace it has its own network interfaces; thanks to the mount namespace the image's filesystem appears as its root (`/`). Namespaces handle the "what is visible" side of isolation.[^6]
 
 The second wrapper is the **cgroup**. It caps not what is visible but what is consumed. Follow this process's cgroup from the host, and the caps given to `docker run` are written there as files, verbatim.
 
@@ -196,7 +198,7 @@ $ cat /sys/fs/cgroup/docker/f00ea3e52f44.../cpu.max
 100000 100000    # 100ms worth every 100ms = 1 core
 ```
 
-The reality of the Docker option `--memory=256m` is one number in this `memory.max` file. Kubernetes' memory limit, and the pod resource contract we will see shortly, all arrive at this same file if you follow them to the end. The [pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) covered OOMKills (force-killing a process that exceeds its memory limit) and CFS throttling (the kernel holding a process to its CPU quota); this is where that enforcement happens.
+The reality of the Docker option `--memory=256m` is one number in this `memory.max` file. Kubernetes' memory limit, and the pod resource contract we will see shortly, all arrive at this same file if you follow them to the end.[^7] The [pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) covered OOMKills (force-killing a process that exceeds its memory limit) and CFS throttling (the kernel holding a process to its CPU quota); this is where that enforcement happens.
 
 Picture the host as a building and the structure fits in one frame. The host kernel is the building's frame and utilities, shared by every unit. A container is one unit. Namespaces are the unit's walls, keeping the neighbors out of sight; the cgroup is the lease, stating how much power and water may be used. A VM is a detached house that builds even the utilities (the kernel) separately. Sturdy but heavy, which is why containers have no "boot": why startup is as fast as launching a process, why kernel-level isolation is weaker than a VM's, and why the container dies wholesale when its PID 1 process dies (we meet this again in [the life and death part](/en/2026/08/k8s-for-frontend-4) with the termination-signal story). All of it follows from this structure.
 
@@ -212,7 +214,7 @@ Deceiving a process about its world has side effects. When the Node.js inside as
 | `v8.getHeapStatistics().heap_size_limit` |     4,288MiB |              2,240MiB |               **259MiB** |
 | cgroup `memory.max`                      |            - |                   max |              536,870,912 |
 
-The axis to read is the last column. The container is capped at 1 CPU and 512MB of memory, yet `os.cpus()` still returns 4 (the colima VM's core count) and `os.totalmem()` returns the VM's full 7.9GB. These two read the kernel's global information and know nothing of cgroups. In the building analogy, they show you the view out the window (the whole building). `availableParallelism()`, by contrast, returns 1, because libuv factors in the cgroup CPU quota. V8 also shrank its own heap ceiling from 4,288MiB to 259MiB: it reads the cgroup's `memory.max` and sets its default accordingly, the Node 24 container awareness covered in the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing). These are the APIs that read the lease.
+The axis to read is the last column. The container is capped at 1 CPU and 512MB of memory, yet `os.cpus()` still returns 4 (the colima VM's core count) and `os.totalmem()` returns the VM's full 7.9GB. These two read the kernel's global information and know nothing of cgroups. In the building analogy, they show you the view out the window (the whole building). `availableParallelism()`, by contrast, returns 1, because libuv factors in the cgroup CPU quota.[^8] V8 also shrank its own heap ceiling from 4,288MiB to 259MiB: it reads the cgroup's `memory.max` and sets its default accordingly,[^9] the Node 24 container awareness covered in the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing). These are the APIs that read the lease.
 
 Half of this table being a lie shows up in production as two kinds of accidents. One is code sizing its worker count from `os.cpus().length`. In a 1-core pod on a 64-core node this returns 64, and 64 workers carve up a 1-core quota into throttling hell (pm2's `-i max` is exactly this trap, covered in detail in the sizing post). The other is code like cache sizing based on `totalmem()`, which comes to believe several multiples of the container limit is "available memory." Inside a container, read `availableParallelism()` when you need parallelism and cgroup values when you need memory judgment.
 
@@ -222,7 +224,7 @@ Looking again at how the heap ceiling tracks the cgroup, by condition: 259MiB at
 
 Everything so far was possible with Docker alone. Here Kubernetes enters. Kubernetes does not handle containers directly; it works in a packaging unit called the **Pod**, and the first question is why one more wrapper goes around a container that is already an execution unit.
 
-A pod bundles one or more containers and attaches three things to the bundle. First, **one IP address**. Containers in a pod share a network namespace, calling each other over localhost and appearing to the outside as a single IP. The pattern of attaching helper containers (sidecars) such as log collectors or proxies beside the app stands on this sharing. Second, a **resource contract**. The pod spec's `requests`/`limits` are enforced through the cgroup files of the previous section. Third, **one lifecycle**. Kubernetes creates, moves, and kills at pod granularity; scheduling and restarts likewise treat the pod as the smallest unit.
+A pod bundles one or more containers and attaches three things to the bundle. First, **one IP address**. Containers in a pod share a network namespace, calling each other over localhost and appearing to the outside as a single IP.[^10] The pattern of attaching helper containers (sidecars) such as log collectors or proxies beside the app stands on this sharing. Second, a **resource contract**. The pod spec's `requests`/`limits` are enforced through the cgroup files of the previous section. Third, **one lifecycle**. Kubernetes creates, moves, and kills at pod granularity; scheduling and restarts likewise treat the pod as the smallest unit.
 
 I verified the network sharing directly too. Using the same standalone image, I put an app container and a sidecar container that does nothing but sleep into one pod, and asked each about its own network interface.
 
@@ -331,13 +333,13 @@ $ kubectl exec deploy/k8s-fe-lab -- node -e "fetch('http://localhost:3000/api/in
 Error: connect ECONNREFUSED 127.0.0.1:3000
 ```
 
-The readiness probe passes and the service is fine; only localhost fails. The cause is in the `server.js` that Next.js standalone generates. The line deciding the bind address looks like this (as of Next.js 16.2.12):
+The readiness probe passes and the service is fine; only localhost fails. The cause is in the `server.js` that Next.js standalone generates. The line deciding the bind address looks like this[^11] (as of Next.js 16.2.12):
 
 ```js
 const hostname = process.env.HOSTNAME || '0.0.0.0'
 ```
 
-If `HOSTNAME` exists, bind to that address. And as it happens, in Kubernetes, unless the image defines `HOSTNAME` itself, the pod's `HOSTNAME` environment variable is filled with the **pod name**. The pod name resolves to the pod IP via the pod's `/etc/hosts`, so the server binds not to `0.0.0.0` (all interfaces) but **only to the pod IP**. Readiness probes and Service traffic arriving at the pod IP are fine; only things trying to enter through 127.0.0.1 are refused. `kubectl exec` debugging, sidecars calling localhost, and exec-based health check scripts all get caught.
+If `HOSTNAME` exists, bind to that address. And as it happens, in Kubernetes, unless the image defines `HOSTNAME` itself, the pod's `HOSTNAME` environment variable is filled with the **pod name**.[^12] The pod name resolves to the pod IP via the pod's `/etc/hosts`, so the server binds not to `0.0.0.0` (all interfaces) but **only to the pod IP**. Readiness probes and Service traffic arriving at the pod IP are fine; only things trying to enter through 127.0.0.1 are refused. `kubectl exec` debugging, sidecars calling localhost, and exec-based health check scripts all get caught.
 
 Whether sidecars really get caught, I tested on the same pod used to verify network sharing in the pod section. Call the app from the sidecar container over localhost and it is refused outright.
 
@@ -372,7 +374,7 @@ kubectl rollout status deploy/k8s-fe-lab
 kubectl port-forward deploy/k8s-fe-lab 3000:3000
 ```
 
-`kind load` puts a locally built image onto the nodes without a registry. Leave the last command running, open `http://localhost:3000`, and the pod answers. If you leave out the `HOSTNAME` setting, only `port-forward` is refused, for the same reason as the trap just above ([the traffic part](/en/2026/08/k8s-for-frontend-3) returns to it). If you try this with your own app, change the `readinessProbe` path to one that returns 200 there. When you are done, remove the cluster with `kind delete cluster --name k8s-fe-lab`.
+`kind load` puts a locally built image onto the nodes without a registry.[^13] Leave the last command running, open `http://localhost:3000`, and the pod answers. If you leave out the `HOSTNAME` setting, only `port-forward` is refused, for the same reason as the trap just above ([the traffic part](/en/2026/08/k8s-for-frontend-3) returns to it). If you try this with your own app, change the `readinessProbe` path to one that returns 200 there. When you are done, remove the cluster with `kind delete cluster --name k8s-fe-lab`.
 
 ## Five Questions to Ask Your Own Service
 
@@ -418,6 +420,15 @@ kubectl exec deploy/my-app -- node -e "fetch('http://localhost:'+(process.env.PO
 
 `ECONNREFUSED` means the server is bound only to the pod IP. If you have localhost-based sidecars or exec health checks, consider `ENV HOSTNAME=0.0.0.0`.
 
+## What kind Does Not Show
+
+These experiments ran inside a single virtual machine on a laptop, so the following will differ on a real cluster.
+
+- **The time to pull the image is missing.** I loaded the image onto the nodes beforehand with `kind load`, which is why the deploy finished in 0.97 seconds. On a new node in a real cluster, download time proportional to the transfer size is added.
+- **All three nodes share one virtual machine.** `os.cpus()` returned 4 inside the container because this virtual machine has 4 cores. On a real node you see that server's core count, so the gap from the limit tends to be larger.
+- **Sizes are for arm64.** An amd64 image built from the same Dockerfile has a different size.
+- **I confirmed only on containerd that an image-defined `HOSTNAME` wins over the pod name.** With another container runtime, print `process.env.HOSTNAME` inside a pod once to be safe.
+
 ## Wrap-up
 
 What this post verified by measurement:
@@ -429,3 +440,29 @@ What this post verified by measurement:
 - **Environment variables are injected differently per runtime environment.** The `HOSTNAME` Kubernetes fills in (the pod name) became Next.js standalone's bind address, breaking even the sidecar's localhost calls, as verified. The fix is `ENV HOSTNAME=0.0.0.0`, and pod identity is then read via `os.hostname()`, not the environment variable. When something fine locally and in Docker acts up only in a pod, suspect this first.
 
 What containers and pods actually are has been verified by the measurements above. [The next part](/en/2026/08/k8s-for-frontend-3) is the path a request from outside takes to arrive at this pod. The ClusterIP address that `kubectl get svc` shows is a strange IP that does not even answer ping; how traffic flows into it is opened up and verified the same way as here.
+
+[^1]: [nodejs/docker-node: Image Variants](https://github.com/nodejs/docker-node/blob/main/README.md#image-variants). The default tag is based on `buildpack-deps`, which includes a large number of common Debian packages.
+
+[^2]: [next.config.js: output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output) (Next.js documentation). Explains how the standalone output is built and what it contains.
+
+[^3]: [sharp: Installation](https://sharp.pixelplumbing.com/install/). Linux binaries are published separately for glibc and musl.
+
+[^4]: [Next.js `v16.2.12` `examples/with-docker/Dockerfile` L90-L106](https://github.com/vercel/next.js/blob/v16.2.12/examples/with-docker/Dockerfile#L90-L106). The official Next.js example also pairs `--chown=node:node` with `USER node`.
+
+[^5]: [Node.js: process.title](https://nodejs.org/docs/latest-v24.x/api/process.html#processtitle). On Linux and macOS it is limited to the size of the binary name plus the command-line arguments.
+
+[^6]: [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) (Linux man-pages). Lists the kinds of namespaces and what each one isolates.
+
+[^7]: [Control Group v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) (Linux kernel documentation). `memory.max` is the hard limit, and the OOM killer is invoked when usage cannot be reduced below it.
+
+[^8]: [Node.js `v24.19.0` `deps/uv/src/unix/core.c` L2126-L2134](https://github.com/nodejs/node/blob/v24.19.0/deps/uv/src/unix/core.c#L2126-L2134). It returns the quota when that is smaller than the core count.
+
+[^9]: [Node.js `v24.19.0` `src/api/environment.cc` L210-L221](https://github.com/nodejs/node/blob/v24.19.0/src/api/environment.cc#L210-L221). Node passes V8 the smaller of `uv_get_constrained_memory()` and total memory.
+
+[^10]: [Pods: Pod networking](https://kubernetes.io/docs/concepts/workloads/pods/#pod-networking) (Kubernetes documentation). Containers in a pod share the IP address and ports and can communicate over `localhost`.
+
+[^11]: [Next.js `v16.2.12` `packages/next/src/build/utils.ts` L1387](https://github.com/vercel/next.js/blob/v16.2.12/packages/next/src/build/utils.ts#L1387). This is the template that generates the standalone `server.js`.
+
+[^12]: [Pod Hostname](https://kubernetes.io/docs/concepts/workloads/pods/pod-hostname/) (Kubernetes documentation). A pod's hostname is derived from `metadata.name`.
+
+[^13]: [kind: Loading an Image Into Your Cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#loading-an-image-into-your-cluster)

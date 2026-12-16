@@ -5,7 +5,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 20:00:00
-updated: 2026-12-16 15:28:55
+updated: 2026-12-16 15:36:45
 description: 'The Kubernetes vocabulary and structure that frontend developers running SSR actually encounter, organized in the order of real work: cluster structure, deploys, pod state and resources, the traffic path, and autoscaling.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 1
@@ -67,7 +67,7 @@ A node is just a server. On AWS, one EC2 instance is one node. Apps are packaged
 
 On the control plane side, three components are worth knowing.
 
-- **API server**: the cluster's single gateway. `kubectl` (coming up shortly), the deploy pipeline, and even Kubernetes' internal components all talk exclusively through the API server. The one and only way to ask the cluster to do anything is to send a request to this API.
+- **API server**: the cluster's single gateway. `kubectl` (coming up shortly), the deploy pipeline, and even Kubernetes' internal components all talk exclusively through the API server. The one and only way to ask the cluster to do anything is to send a request to this API.[^1]
 - **etcd**: the ledger database where all cluster state is recorded (which apps, how many copies, where, with what configuration). You will rarely touch it directly, but the sense that the only truth of the cluster is what is written here helps in understanding many behaviors.
 - **Scheduler**: looks at pods that have been created but not yet placed, and decides which node each should land on. It picks seats by accounting for each node's remaining reserved capacity.
 
@@ -92,7 +92,7 @@ What CI does is turn code into an **image**. An image is a snapshot of the app a
 
 <LiveDemo src="/demos/k8s-for-frontend-1/index.html?view=deploy&lang=en" title="The steps from merged code to a pod that takes requests" aspectRatio="400 / 245" maxHeight={338} />
 
-What you actually write and edit in a deploy is not the image but a YAML document called a **manifest**, and at its center sits the **Deployment**. A Deployment is a **declaration**: "keep this image running as N pods." Here is Kubernetes' central idea. You do not command "start a pod"; you write "I want a state where 3 pods are running" into the ledger. Automated agents called controllers then keep pushing the current state toward the state written in the ledger. This is why a dead pod is replaced with no separate command: closing the gap between declaration and reality is the controllers' job.
+What you actually write and edit in a deploy is not the image but a YAML document called a **manifest**, and at its center sits the **Deployment**. A Deployment is a **declaration**: "keep this image running as N pods." Here is Kubernetes' central idea. You do not command "start a pod"; you write "I want a state where 3 pods are running" into the ledger. Automated agents called controllers then keep pushing the current state toward the state written in the ledger. This is why a dead pod is replaced with no separate command: closing the gap between declaration and reality is the controllers' job.[^2]
 
 Between the Deployment and the pods there is one more middle manager, the **ReplicaSet**. You can live without knowing it exists, but it is the reason pod names in `kubectl get pods` look like `my-app-6c8fb44888-wvx2x`: `my-app` (the Deployment), then the hash for the ReplicaSet, then five characters unique to the pod. As a hierarchy:
 
@@ -110,7 +110,7 @@ A snapshot mid-replacement looks like two ReplicaSets on a seesaw under one Depl
 
 <LiveDemo src="/demos/k8s-for-frontend-1/index.html?view=rollout&lang=en" title="A rolling update replaces pods with the new version one at a time" aspectRatio="400 / 196" maxHeight={276} />
 
-Rolling a deploy back is simple thanks to the same structure. The previous ReplicaSet is still around, so `kubectl rollout undo` performs a **rollback** by scaling the previous version's pods back up, no rebuild needed. How many old ReplicaSets are kept is set by the Deployment's `revisionHistoryLimit` (10 by default); set it to 0 and there is no version left to go back to. Along with `kubectl rollout status` for watching a deploy's progress, every command carrying the word rollout is a tool for this Deployment version swap.
+Rolling a deploy back is simple thanks to the same structure. The previous ReplicaSet is still around, so `kubectl rollout undo` performs a **rollback** by scaling the previous version's pods back up, no rebuild needed. How many old ReplicaSets are kept is set by the Deployment's `revisionHistoryLimit` (10 by default); set it to 0 and there is no version left to go back to.[^3] Along with `kubectl rollout status` for watching a deploy's progress, every command carrying the word rollout is a tool for this Deployment version swap.
 
 Two more concepts belong in this section: **labels** and **selectors**. In Kubernetes, every membership relation ("this Deployment's pods," "the pods this Service sends traffic to") is established by selecting labels (key-value pairs like `app: my-app`) attached to pods with a selector. Objects are bound loosely by labels rather than referencing each other by name, so when traffic goes to the wrong pods, checking this label-selector matching is usually where you start.
 
@@ -183,23 +183,23 @@ First, the three **probes** that judge a pod's health. All are checks kubelet ru
 | readiness | OK to receive traffic right now? | Removed from traffic targets (not killed)  |
 | liveness  | Alive at all?                    | Container restart                          |
 
-"The deploy went out but readiness never came up, so traffic is going to the previous version" is a situation you can read straight off this table: the new pods failed readiness and never made the traffic list, the rolling update paused at that point, and requests keep flowing to the old pods. The readiness/liveness distinction is where practice most often goes wrong. Liveness failure leads to the destructive remedy of a restart, so wiring external dependencies (a DB, a downstream API) into liveness turns a dependency outage into cascading restarts across every pod. That accident is reproduced in [the life and death part](/en/2026/08/k8s-for-frontend-4).
+"The deploy went out but readiness never came up, so traffic is going to the previous version" is a situation you can read straight off this table: the new pods failed readiness and never made the traffic list, the rolling update paused at that point, and requests keep flowing to the old pods. The readiness/liveness distinction is where practice most often goes wrong. Liveness failure leads to the destructive remedy of a restart, so wiring external dependencies (a DB, a downstream API) into liveness turns a dependency outage into cascading restarts across every pod.[^4] That accident is reproduced in [the life and death part](/en/2026/08/k8s-for-frontend-4).
 
 Next, the resource contract. A pod spec carries two values each for CPU and memory: **requests** and **limits**.
 
 - **requests**: the reservation. The value the scheduler uses to compute which nodes can host this pod; unrelated to actual usage.
-- **limits**: the ceiling. Exceed it and enforcement arrives; CPU slows down (throttling), memory dies (OOMKill). This asymmetry matters.
+- **limits**: the ceiling. Exceed it and enforcement arrives; CPU slows down (throttling), memory dies (OOMKill).[^5] This asymmetry matters.
 
-A pod killed for crossing its memory limit is recorded as **OOMKilled** (Out Of Memory). It appears in `kubectl describe pod` with exit code **137**, the conventional code for death by SIGKILL (128 + signal number 9). The app's logs do not say why it died: the kernel terminates the process from outside, instantly, so no JS stack trace will ever surface it. What the app logged before that point is still there, so use `kubectl logs --previous`, covered later, to see what it was doing. Setting requests and limits from measurements is the entire topic of the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing); from here, carry only the distinction of reservation versus ceiling.
+A pod killed for crossing its memory limit is recorded as **OOMKilled** (Out Of Memory). It appears in `kubectl describe pod` with exit code **137**, the conventional code for death by SIGKILL (128 + signal number 9).[^6] The app's logs do not say why it died: the kernel terminates the process from outside, instantly, so no JS stack trace will ever surface it. What the app logged before that point is still there, so use `kubectl logs --previous`, covered later, to see what it was doing. Setting requests and limits from measurements is the entire topic of the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing); from here, carry only the distinction of reservation versus ceiling.
 
 The abnormal states you meet most often in `kubectl get pods`' STATUS column also belong here.
 
 - **Pending**: the pod exists but has not been placed on any node. The classic cause is no node able to accommodate its requests.
 - **ImagePullBackOff**: the image could not be pulled from the registry and retries are backing off. Typos in the image tag, registry auth failures, and nonexistent tags are the common causes.
-- **CrashLoopBackOff**: the pod keeps dying on arrival, and kubelet has widened the restart interval exponentially (starting at 10 seconds, up to 5 minutes). It means the cause of death has not been resolved and only restarts are repeating.
+- **CrashLoopBackOff**: the pod keeps dying on arrival, and kubelet has widened the restart interval exponentially (starting at 10 seconds, up to 5 minutes)[^7]. It means the cause of death has not been resolved and only restarts are repeating.
 - **Evicted**: kubelet expelled the pod due to node resource pressure (mostly memory or disk). Different in kind from the above: it may be the node's circumstances, not the pod's fault.
 
-Finally, the procedure by which a pod terminates. When Kubernetes takes a pod down, it first sends **SIGTERM** to give it time to clean up, and if **terminationGracePeriodSeconds** (default 30) expires unfinished, it force-kills with SIGKILL. An app receiving SIGTERM, finishing its in-flight requests, and exiting is called a **graceful shutdown**, and in Node.js apps this signal has surprisingly many ways of failing to arrive (the PID 1 problem). That too belongs to [the life and death part](/en/2026/08/k8s-for-frontend-4).
+Finally, the procedure by which a pod terminates. When Kubernetes takes a pod down, it first sends **SIGTERM** to give it time to clean up, and if **terminationGracePeriodSeconds** (default 30) expires unfinished, it force-kills with SIGKILL.[^8] An app receiving SIGTERM, finishing its in-flight requests, and exiting is called a **graceful shutdown**, and in Node.js apps this signal has surprisingly many ways of failing to arrive (the PID 1 problem). That too belongs to [the life and death part](/en/2026/08/k8s-for-frontend-4).
 
 ## The Path of Traffic: Service, Ingress, DNS
 
@@ -209,13 +209,13 @@ The starting point is that pods have IPs. Every pod receives its own IP, valid i
 
 A Service groups a fleet of pods with a label selector and raises a fixed virtual IP called the **ClusterIP** in front of them. Clients send requests to the ClusterIP (or its DNS name), and each request is distributed to one of the healthy pods behind it. The verdict for "healthy" is the previous section's readiness: only pods passing readiness make it onto the Service's target list (**Endpoints**). readiness, Service, and Endpoints move as one set.
 
-The ClusterIP, as the name says, works only inside the cluster. Interestingly, it is a virtual address attached to no machine or process, existing only as network rules (which is why it does not answer ping), and opening up its true identity is the core measurement of [the traffic part](/en/2026/08/k8s-for-frontend-3). For now just note that Services come in a few types by use: cluster-internal ClusterIP is the default, NodePort opens a port on the nodes, and LoadBalancer attaches a cloud load balancer.
+The ClusterIP, as the name says, works only inside the cluster. Interestingly, it is a virtual address attached to no machine or process, existing only as network rules[^9] (which is why it does not answer ping), and opening up its true identity is the core measurement of [the traffic part](/en/2026/08/k8s-for-frontend-3). For now just note that Services come in a few types by use: cluster-internal ClusterIP is the default, NodePort opens a port on the nodes, and LoadBalancer attaches a cloud load balancer.
 
 The door for external HTTP traffic is separate: **Ingress** (or, more recently, the Gateway API). An Ingress is an L7 routing rule ("requests for this domain and this path go to this Service"), and the proxy that actually enforces the rule (nginx, ALB, and so on) is called the Ingress controller. The typical route of a request leaving a browser is summarized as CDN → load balancer → Ingress → Service → pod (strictly, many Ingress controllers skip the Service and send straight to the Endpoints' pod IPs; that bypass is verified in [the traffic part](/en/2026/08/k8s-for-frontend-3)).
 
 For a frontend service, it pays to separate traffic that takes this route from traffic that does not. **Static assets, JS bundles and images, mostly end at the CDN.** What reaches the cluster's pods is the SSR requests that must render HTML, and API calls. So "traffic went up" splits in two: increased CDN hits are unrelated to the pods, and only the dynamic requests passing through the cache become pod load. This distinction connects directly to which numbers matter in autoscaling below.
 
-Calls inside the cluster take a different road. When a BFF calls an internal API server, there is no need to exit through the Ingress and come back; it connects to the Service directly by the name that the **cluster's internal DNS** (CoreDNS) provides, addresses like `http://api-service` or `http://api-service.namespace.svc.cluster.local`. Within the cluster this way is shorter and faster, which is the background for the advice "skip the ingress, use internal DNS."
+Calls inside the cluster take a different road. When a BFF calls an internal API server, there is no need to exit through the Ingress and come back; it connects to the Service directly by the name that the **cluster's internal DNS** (CoreDNS) provides, addresses like `http://api-service` or `http://api-service.namespace.svc.cluster.local`.[^10] Within the cluster this way is shorter and faster, which is the background for the advice "skip the ingress, use internal DNS."
 
 The two routes overlaid: static assets end at the CDN, only dynamic requests reach the pods, and internal calls inside the cluster never pass the door (Ingress).
 
@@ -229,13 +229,13 @@ One name collision needs sorting here: the `namespace` that just appeared. Kuber
 
 The automation that adjusts pod count to traffic is the **HPA** (Horizontal Pod Autoscaler). The name says it all: Horizontal (increase the count, not the size of one pod), Pod (pods, not nodes), Autoscaler (automatically, from metrics).
 
-The HPA periodically reads a metric (CPU utilization being the classic) and adjusts the Deployment's replicas to whatever count sustains the target. Here the earlier concepts connect: when someone says "70% CPU utilization," the denominator is **requests**. The ratio is actual use over reservation, so if requests drift from reality, autoscaling judgment drifts with them. And growing the pod count means a new pod must pass the scheduler, land on a node, pull the image, and pass readiness before taking traffic, so scale-out is automatic but not instant. Which segments make up that delay is measured in [the autoscaling part](/en/2026/08/k8s-for-frontend-5).
+The HPA periodically reads a metric (CPU utilization being the classic) and adjusts the Deployment's replicas to whatever count sustains the target. Here the earlier concepts connect: when someone says "70% CPU utilization," the denominator is **requests**.[^11] The ratio is actual use over reservation, so if requests drift from reality, autoscaling judgment drifts with them. And growing the pod count means a new pod must pass the scheduler, land on a node, pull the image, and pass readiness before taking traffic, so scale-out is automatic but not instant. Which segments make up that delay is measured in [the autoscaling part](/en/2026/08/k8s-for-frontend-5).
 
 As pods multiply, nodes eventually run short. Adding and removing nodes is not the HPA's job but that of a separate **node autoscaler** (Cluster Autoscaler, or Karpenter, common in AWS shops). Pod scaling and node scaling being different tools on different layers matters especially for cost: the cloud bill arrives per node (EC2), not per pod, and what determines node count is ultimately the sum of the pods' requests. This link, requests as the bill, is covered in the cost section of the [sizing post](/en/2026/08/nodejs-k8s-pod-sizing).
 
 Configuration and secrets get organized around here too. Pods must receive the same configuration no matter which node or how many copies, so the convention is to keep config out of the image and inject it as environment variables or files via two objects: **ConfigMap** (plain settings) and **Secret** (sensitive values). The answer to "where do the app's environment variables come from" is usually these two.
 
-There is one frontend-specific trap here: **build-time versus runtime environment variables**. Next.js' `NEXT_PUBLIC_*` variables are baked into the bundled JavaScript as strings at build time. They are decided when the image is built, so injecting different values into the pod via ConfigMap does not reach the client bundle. Incidents like "we deployed the dev image to prod and the API URL points at dev" are rooted here. What ConfigMap/Secret can change is only what server code reads from `process.env` **at runtime**; values going to the browser belong to the image build step.
+There is one frontend-specific trap here: **build-time versus runtime environment variables**. Next.js' `NEXT_PUBLIC_*` variables are baked into the bundled JavaScript as strings at build time.[^12] They are decided when the image is built, so injecting different values into the pod via ConfigMap does not reach the client bundle. Incidents like "we deployed the dev image to prod and the API URL points at dev" are rooted here. What ConfigMap/Secret can change is only what server code reads from `process.env` **at runtime**; values going to the browser belong to the image build step.
 
 ## Where Logs and Metrics Go
 
@@ -243,7 +243,7 @@ In a structure where pods scatter across nodes and keep getting replaced, "where
 
 Kubernetes' log model is simple. **Apps write logs to stdout/stderr, not files.** The container runtime captures that output on the node, and `kubectl logs` reads it back. With many pods, the usual setup is a per-node collection agent (Fluent Bit and the like; this one-per-node arrangement is the DaemonSet of the next section) gathering all pods' stdout into a central store (Elasticsearch, Loki, CloudWatch, and so on). For the app, remember one thing: creating and rotating log files is not the app's job; write to stdout, and the outside handles the rest.
 
-A useful investigation flag is `kubectl logs --previous`. `kubectl logs` shows the currently running container's log, so right after a pod restarts you only see the new container's clean log. What happened just before death is visible only through `--previous`, the **previous container's** log. For an OOMKilled container the cause is not in this log and has to be read from `kubectl describe pod`, but what the process was doing until the end gives you clues here.
+A useful investigation flag is `kubectl logs --previous`.[^13] `kubectl logs` shows the currently running container's log, so right after a pod restarts you only see the new container's clean log. What happened just before death is visible only through `--previous`, the **previous container's** log. For an OOMKilled container the cause is not in this log and has to be read from `kubectl describe pod`, but what the process was doing until the end gives you clues here.
 
 Two names on the metrics side. **Prometheus** is the time-series store that periodically scrapes and keeps pod and node metrics (CPU, memory, request counts), and **Grafana** is the dashboard that graphs it. If the team says "check Grafana," this pair is running. Note that the CPU/memory metrics the HPA consults by default come not from this stack but from a separate lightweight collector called **metrics-server**; the Prometheus stack connects to the HPA when scaling on custom metrics like request count.
 
@@ -257,7 +257,7 @@ First, **workload kinds** other than Deployment. SSR/BFF is almost always a Depl
 - **StatefulSet**: gives each pod a fixed name and storage. For workloads where pods being consumable is unacceptable, like databases; the opposite end from stateless web services.
 - **Job / CronJob**: runs work that ends, once (Job) or on a schedule (CronJob). Batch work rides here.
 
-**PDB** (PodDisruptionBudget) is the object that sets "the cap on how many pods may be down at once." It is a safety device that **applies only to voluntary disruptions**, administrative work like node replacement or cluster cleanup that empties pods out, so it does not protect against accidents like OOMKills or crashes. It returns in [the life and death part](/en/2026/08/k8s-for-frontend-4).
+**PDB** (PodDisruptionBudget) is the object that sets "the cap on how many pods may be down at once." It is a safety device that **applies only to voluntary disruptions**, administrative work like node replacement or cluster cleanup that empties pods out, so it does not protect against accidents like OOMKills or crashes.[^14] It returns in [the life and death part](/en/2026/08/k8s-for-frontend-4).
 
 **kubeconfig** and **contexts** hold which cluster and which account kubectl sends requests as. You switch between dev and prod clusters with `kubectl config use-context`, and typing commands without checking your current context becomes a dangerous habit.
 
@@ -334,3 +334,31 @@ The whole post's vocabulary in one table, for returning to from anywhere in the 
 The skeleton, summarized: the **structure**, where the control plane decides from the ledger and kubelet executes; the **deploy model**, where pods are consumables and the thing you manage is the Deployment declaration; **state and resources**, where requests is reservation, limits is ceiling, and probes split traffic from restarts; the **path**, where only readiness-passing pods enter the Service's Endpoints and receive traffic; and **scaling**, where the HPA adjusts pod count and the node autoscalers adjust node count. Those five lines are this post's summary.
 
 But everything up to here organizes definitions and relations; whether each concept actually behaves that way has not been verified. Confirming by PID that a container really is a single process, dissecting the layers behind an image's 1.72GB, and hunting the network rules for the true identity of the virtual IP called ClusterIP are the work of the following parts. [Part 2](/en/2026/08/k8s-for-frontend-2) starts by running and measuring containers and pods directly.
+
+[^1]: [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/) (Kubernetes documentation). Lists the components of the control plane and the nodes.
+
+[^2]: [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/) (Kubernetes documentation). Compares moving the current state toward the desired state to a thermostat.
+
+[^3]: [Deployments: Clean up Policy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy) (Kubernetes documentation). States the default of 10 and warns that 0 makes rollback impossible.
+
+[^4]: [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/#liveness-probe) (Kubernetes documentation). Warns that an incorrect liveness probe can lead to cascading failures.
+
+[^5]: [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) (Kubernetes documentation). CPU limits are enforced by throttling, memory limits by OOM kills.
+
+[^6]: [Assign Memory Resources to Containers and Pods](https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/) (Kubernetes documentation). Its example of exceeding a memory limit shows `exitCode: 137` and `reason: OOMKilled`.
+
+[^7]: [Pod Lifecycle: Container restarts](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy) (Kubernetes documentation). The delay grows 10s, 20s, 40s and is capped at 300 seconds.
+
+[^8]: [Pod Lifecycle: Termination of Pods](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) (Kubernetes documentation). Describes the order of pod termination and the grace period.
+
+[^9]: [Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/) (Kubernetes documentation). Explains how kube-proxy implements virtual IPs in each mode.
+
+[^10]: [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) (Kubernetes documentation). Covers the DNS names that Services receive.
+
+[^11]: [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details) (Kubernetes documentation). Utilization is computed as a percentage of the containers' resource requests.
+
+[^12]: [How to use environment variables in Next.js](https://nextjs.org/docs/app/guides/environment-variables) (Next.js documentation). After a build, the app no longer responds to changes in these variables.
+
+[^13]: [kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/) (Kubernetes documentation). `-p, --previous` prints the logs of the previous instance of the container in a pod.
+
+[^14]: [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/) (Kubernetes documentation). Distinguishes voluntary from involuntary disruptions and notes that PDBs cannot prevent the latter.

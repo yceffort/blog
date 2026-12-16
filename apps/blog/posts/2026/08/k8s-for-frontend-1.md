@@ -5,7 +5,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 20:00:00
-updated: 2026-12-16 15:28:55
+updated: 2026-12-16 15:36:45
 description: 'SSR을 운영하는 프론트엔드 개발자를 위해 클러스터 구성, 배포, 파드의 상태와 자원, 트래픽 경로, 오토스케일링 순서로 정리한 쿠버네티스 핵심 개념'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 1
@@ -67,7 +67,7 @@ Next.js든 Remix든, SSR이나 BFF(Backend For Frontend, 프론트엔드 팀이 
 
 컨트롤 플레인에서 알아둘 구성 요소는 세 가지다.
 
-- **API 서버**: 클러스터의 유일한 관문이다. 뒤에 나올 `kubectl`도, 배포 파이프라인도, 쿠버네티스 내부 구성 요소들끼리도 전부 API 서버를 통해서만 대화한다. 클러스터에 무언가를 시키는 방법은 이 API에 요청을 보내는 것 하나뿐이다.
+- **API 서버**: 클러스터의 유일한 관문이다. 뒤에 나올 `kubectl`도, 배포 파이프라인도, 쿠버네티스 내부 구성 요소들끼리도 전부 API 서버를 통해서만 대화한다. 클러스터에 무언가를 시키는 방법은 이 API에 요청을 보내는 것 하나뿐이다.[^1]
 - **etcd**: 클러스터의 모든 상태(어떤 앱이 몇 개, 어디에, 어떤 설정으로 떠 있어야 하는지)가 기록되는 장부 데이터베이스다. 직접 만질 일은 거의 없지만, 클러스터에서 믿을 수 있는 상태는 여기 적힌 것뿐이라고 생각해 두면 여러 동작이 쉽게 이해된다.
 - **스케줄러(scheduler)**: 새로 만들어졌지만 아직 갈 곳이 정해지지 않은 파드를 보고, 어느 노드에 둘지 정한다. 각 노드에 남은 예약량을 따져서 자리를 고른다.
 
@@ -92,7 +92,7 @@ CI가 하는 일은 코드를 **이미지**(image)로 만드는 것이다. 이�
 
 <LiveDemo src="/demos/k8s-for-frontend-1/index.html?view=deploy" title="머지한 코드가 요청을 받는 파드가 되기까지의 순서" aspectRatio="400 / 245" maxHeight={338} />
 
-배포에서 실제로 작성하고 수정하는 것은 이미지가 아니라 **매니페스트**(manifest)라는 YAML 문서이고, 그 중심에 **Deployment**가 있다. Deployment는 "이 이미지를 파드 몇 개로 유지하라"는 **선언**이다. 여기에 쿠버네티스의 중심 사상이 담겨 있다. "파드를 띄워라"라고 명령하는 대신 "파드 3개가 떠 있는 상태를 원한다"라고 장부에 적어 둔다. 그러면 컨트롤러라는 자동화 장치들이 현재 상태를 장부에 적힌 상태 쪽으로 계속 밀고 간다. 파드 하나가 죽어도 별도 명령 없이 새로 만들어지는 것은 선언과 현실의 차이를 메우는 것이 컨트롤러의 일이기 때문이다.
+배포에서 실제로 작성하고 수정하는 것은 이미지가 아니라 **매니페스트**(manifest)라는 YAML 문서이고, 그 중심에 **Deployment**가 있다. Deployment는 "이 이미지를 파드 몇 개로 유지하라"는 **선언**이다. 여기에 쿠버네티스의 중심 사상이 담겨 있다. "파드를 띄워라"라고 명령하는 대신 "파드 3개가 떠 있는 상태를 원한다"라고 장부에 적어 둔다. 그러면 컨트롤러라는 자동화 장치들이 현재 상태를 장부에 적힌 상태 쪽으로 계속 밀고 간다. 파드 하나가 죽어도 별도 명령 없이 새로 만들어지는 것은 선언과 현실의 차이를 메우는 것이 컨트롤러의 일이기 때문이다.[^2]
 
 Deployment와 파드 사이에는 **ReplicaSet**이라는 중간 관리자가 하나 더 있다. 평소에는 존재를 몰라도 되지만, `kubectl get pods`에서 파드 이름이 `my-app-6c8fb44888-wvx2x`처럼 생긴 이유가 이것이다. `my-app`(Deployment) 뒤의 해시가 ReplicaSet, 마지막 다섯 글자가 파드 고유 접미사다. 계층으로 정리하면 이렇다.
 
@@ -110,7 +110,7 @@ Deployment와 파드 사이에는 **ReplicaSet**이라는 중간 관리자가 �
 
 <LiveDemo src="/demos/k8s-for-frontend-1/index.html?view=rollout" title="롤링 업데이트는 파드를 하나씩 새 버전으로 바꾼다" aspectRatio="400 / 196" maxHeight={276} />
 
-배포를 되돌리는 일도 이 구조 덕에 단순하다. 이전 ReplicaSet이 남아 있으므로 `kubectl rollout undo`는 새로 빌드할 것 없이 이전 버전의 파드를 다시 늘리는 것으로 **롤백**을 수행한다. 남겨 두는 개수는 Deployment의 `revisionHistoryLimit`(기본 10개)으로 정하는데, 이 값을 0으로 두면 되돌아갈 버전이 남지 않는다. 배포 진행 상황을 지켜보는 `kubectl rollout status`와 함께, rollout이라는 단어가 붙은 명령들은 전부 이 Deployment의 버전 교체를 다루는 도구다.
+배포를 되돌리는 일도 이 구조 덕에 단순하다. 이전 ReplicaSet이 남아 있으므로 `kubectl rollout undo`는 새로 빌드할 것 없이 이전 버전의 파드를 다시 늘리는 것으로 **롤백**을 수행한다. 남겨 두는 개수는 Deployment의 `revisionHistoryLimit`(기본 10개)으로 정하는데, 이 값을 0으로 두면 되돌아갈 버전이 남지 않는다.[^3] 배포 진행 상황을 지켜보는 `kubectl rollout status`와 함께, rollout이라는 단어가 붙은 명령들은 전부 이 Deployment의 버전 교체를 다루는 도구다.
 
 배포 이야기에 빠지지 않는 개념으로 **레이블**(label)과 **셀렉터**(selector)도 있다. 쿠버네티스에서 "이 Deployment의 파드들", "이 서비스가 트래픽을 보낼 파드들" 같은 소속 관계는 전부, 파드에 붙은 레이블(`app: my-app` 같은 키-값)을 셀렉터로 골라내는 방식으로 성립한다. 오브젝트들이 서로를 이름으로 직접 참조하지 않고 레이블로 느슨하게 묶이는 구조라서, 트래픽이 엉뚱한 파드로 가는 문제를 만나면 대개 이 레이블-셀렉터 매칭부터 확인하게 된다.
 
@@ -183,23 +183,23 @@ spec:
 | readiness | 지금 트래픽을 받아도 되는가? | 트래픽 대상에서 제외 (죽이지는 않는다) |
 | liveness  | 살아는 있는가?               | 컨테이너 재시작                        |
 
-"배포는 나갔는데 readiness가 안 떠서 트래픽이 이전 버전으로 가고 있다"는 상황은 이 표로 읽을 수 있다. 새 파드가 readiness 검사를 통과하지 못해 트래픽 대상 목록에 오르지 못했고, 롤링 업데이트가 그 지점에서 멈춰 있으니 요청은 계속 옛 파드들로 간다는 뜻이다. readiness와 liveness의 구분은 실무에서 자주 틀리는 지점인데, liveness 실패는 재시작이라는 파괴적 조치로 이어지므로 외부 의존성(DB, 다운스트림 API)의 상태를 liveness에 엮으면 의존성 장애가 전체 파드의 연쇄 재시작으로 번진다. 이 사고의 재현은 [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다룬다.
+"배포는 나갔는데 readiness가 안 떠서 트래픽이 이전 버전으로 가고 있다"는 상황은 이 표로 읽을 수 있다. 새 파드가 readiness 검사를 통과하지 못해 트래픽 대상 목록에 오르지 못했고, 롤링 업데이트가 그 지점에서 멈춰 있으니 요청은 계속 옛 파드들로 간다는 뜻이다. readiness와 liveness의 구분은 실무에서 자주 틀리는 지점인데, liveness 실패는 재시작이라는 파괴적 조치로 이어지므로 외부 의존성(DB, 다운스트림 API)의 상태를 liveness에 엮으면 의존성 장애가 전체 파드의 연쇄 재시작으로 번진다.[^4] 이 사고의 재현은 [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다룬다.
 
 다음으로 자원 계약이다. 파드 명세에는 CPU와 메모리마다 **requests**와 **limits**라는 두 값을 적는다.
 
 - **requests**: 예약량이다. 스케줄러가 이 파드를 어느 노드에 둘 수 있는지 계산할 때 쓰는 값이고, 실제 사용량과는 무관하다.
-- **limits**: 상한이다. 실제 사용이 이 값을 넘으면 제재가 들어오는데, 결과가 자원마다 다르다. CPU는 느려지고(스로틀), 메모리는 죽는다(OOMKill).
+- **limits**: 상한이다. 실제 사용이 이 값을 넘으면 제재가 들어오는데, 결과가 자원마다 다르다. CPU는 느려지고(스로틀), 메모리는 죽는다(OOMKill).[^5]
 
-메모리 limit을 넘겨 죽은 파드에는 **OOMKilled**(Out Of Memory)가 기록된다. `kubectl describe pod`에서 종료 코드 **137**과 함께 보이는데, 137은 SIGKILL로 종료됐다는 관례적 코드다(128 + 신호 번호 9). 이렇게 죽으면 왜 죽었는지는 앱 로그에 남지 않는다. 커널이 프로세스 밖에서 즉시 종료시키기 때문에, JS 스택 트레이스를 뒤져도 나오지 않는다. 죽기 전까지 앱이 남긴 로그는 사라지지 않으므로, 무엇을 하던 중이었는지는 뒤에 나올 `kubectl logs --previous`로 확인한다. requests와 limits를 실측 기반으로 정하는 방법은 [사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 통째로 다루니, 여기서는 예약과 상한의 구분 정도만 알고 넘어가도 충분하다.
+메모리 limit을 넘겨 죽은 파드에는 **OOMKilled**(Out Of Memory)가 기록된다. `kubectl describe pod`에서 종료 코드 **137**과 함께 보이는데, 137은 SIGKILL로 종료됐다는 관례적 코드다(128 + 신호 번호 9).[^6] 이렇게 죽으면 왜 죽었는지는 앱 로그에 남지 않는다. 커널이 프로세스 밖에서 즉시 종료시키기 때문에, JS 스택 트레이스를 뒤져도 나오지 않는다. 죽기 전까지 앱이 남긴 로그는 사라지지 않으므로, 무엇을 하던 중이었는지는 뒤에 나올 `kubectl logs --previous`로 확인한다. requests와 limits를 실측 기반으로 정하는 방법은 [사이징 글](/2026/08/nodejs-k8s-pod-sizing)에서 통째로 다루니, 여기서는 예약과 상한의 구분 정도만 알고 넘어가도 충분하다.
 
 `kubectl get pods`의 STATUS 열에서 자주 만나는 이상 상태도 몇 가지 정리해 둔다.
 
 - **Pending**: 파드가 만들어졌지만 아직 어느 노드에도 배치되지 못한 상태. requests를 수용할 수 있는 노드가 없는 경우가 대표적 원인이다.
 - **ImagePullBackOff**: 이미지를 레지스트리에서 내려받지 못해 재시도 간격을 벌리고 있는 상태. 이미지 태그 오타, 레지스트리 인증 실패, 존재하지 않는 태그가 흔한 원인이다.
-- **CrashLoopBackOff**: 파드가 뜨자마자 죽기를 반복해, kubelet이 재시작 간격을 지수적으로 벌린 상태다(10초에서 시작해 최대 5분까지). 죽음의 원인이 해소되지 않은 채 재시작만 반복 중이라는 뜻이다.
+- **CrashLoopBackOff**: 파드가 뜨자마자 죽기를 반복해, kubelet이 재시작 간격을 지수적으로 벌린 상태다(10초에서 시작해 최대 5분까지)[^7]. 죽음의 원인이 해소되지 않은 채 재시작만 반복 중이라는 뜻이다.
 - **Evicted**: 노드의 자원 압박(주로 메모리, 디스크) 때문에 kubelet이 파드를 쫓아낸 상태. 파드 자신의 문제가 아니라 노드 사정일 수 있다는 점에서 위의 상태들과 성격이 다르다.
 
-마지막으로 파드가 종료되는 절차다. 쿠버네티스가 파드를 내릴 때는 먼저 **SIGTERM** 신호를 보내 정리할 시간을 주고, **terminationGracePeriodSeconds**(기본 30초)가 지나도 끝나지 않으면 SIGKILL로 강제 종료한다. 앱이 SIGTERM을 받아 처리 중이던 요청을 마저 끝내고 내려가는 것을 **그레이스풀 셧다운**(graceful shutdown)이라고 하는데, Node.js 앱에서는 이 신호가 의외로 잘 전달되지 않는 함정들(PID 1 문제)이 있다. 이 함정은 [삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다룬다.
+마지막으로 파드가 종료되는 절차다. 쿠버네티스가 파드를 내릴 때는 먼저 **SIGTERM** 신호를 보내 정리할 시간을 주고, **terminationGracePeriodSeconds**(기본 30초)가 지나도 끝나지 않으면 SIGKILL로 강제 종료한다.[^8] 앱이 SIGTERM을 받아 처리 중이던 요청을 마저 끝내고 내려가는 것을 **그레이스풀 셧다운**(graceful shutdown)이라고 하는데, Node.js 앱에서는 이 신호가 의외로 잘 전달되지 않는 함정들(PID 1 문제)이 있다. 이 함정은 [삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다룬다.
 
 ## 트래픽의 경로: Service, Ingress, DNS
 
@@ -209,13 +209,13 @@ spec:
 
 Service는 레이블 셀렉터로 파드 무리를 묶고, 그 앞에 **ClusterIP**라는 고정된 가상 IP를 세운다. 클라이언트는 ClusterIP(또는 그 DNS 이름)로 요청을 보내고, 요청은 뒤의 건강한 파드 중 하나로 분배된다. 여기서 "건강한"의 판정 기준이 앞 절의 readiness다. readiness를 통과한 파드만 Service의 대상 목록(**Endpoints**)에 오른다. 그래서 readiness, Service, Endpoints는 늘 함께 움직인다.
 
-ClusterIP는 이름 그대로 클러스터 안에서만 통하는 주소다. 어떤 기계나 프로세스에도 붙어 있지 않은, 네트워크 규칙으로만 존재하는 가상 주소라는 점이 흥미로운데(그래서 ping도 받지 않는다), 그 실체를 열어보는 것이 [트래픽 편](/2026/08/k8s-for-frontend-3)의 핵심 실측이다. Service 타입은 쓰임에 따라 몇 가지로 나뉜다. 클러스터 내부 전용인 ClusterIP가 기본값이고, 노드의 포트를 여는 NodePort, 클라우드 로드밸런서를 붙이는 LoadBalancer가 있다.
+ClusterIP는 이름 그대로 클러스터 안에서만 통하는 주소다. 어떤 기계나 프로세스에도 붙어 있지 않은, 네트워크 규칙으로만 존재하는 가상 주소라는 점이 흥미로운데[^9](그래서 ping도 받지 않는다), 그 실체를 열어보는 것이 [트래픽 편](/2026/08/k8s-for-frontend-3)의 핵심 실측이다. Service 타입은 쓰임에 따라 몇 가지로 나뉜다. 클러스터 내부 전용인 ClusterIP가 기본값이고, 노드의 포트를 여는 NodePort, 클라우드 로드밸런서를 붙이는 LoadBalancer가 있다.
 
 외부의 HTTP 트래픽이 들어오는 문은 따로 있다. **Ingress**(또는 최근의 Gateway API)다. Ingress는 "이 도메인의 이 경로로 온 요청은 이 Service로"라는 L7 라우팅 규칙이고, 그 규칙을 실제로 집행하는 프록시(nginx, ALB 등)를 Ingress 컨트롤러라고 부른다. 브라우저에서 출발한 요청의 전형적인 경로는 CDN → 로드밸런서 → Ingress → Service → 파드로 요약된다(엄밀히는 많은 Ingress 컨트롤러가 Service를 거치지 않고 Endpoints의 파드 IP로 직접 보내는데, 그 우회는 [트래픽 편](/2026/08/k8s-for-frontend-3)에서 확인한다).
 
 프론트엔드 서비스라면 이 경로를 타는 트래픽과 타지 않는 트래픽을 구분해 둘 필요가 있다. JS 번들, 이미지 같은 **정적 자산은 대개 CDN에서 끝난다.** 클러스터의 파드까지 오는 것은 HTML을 만들어야 하는 SSR 요청과 API 호출이다. 그래서 "트래픽이 늘었다"는 말도 두 갈래로 나뉜다. CDN 히트가 늘어난 것은 파드와 무관하고, 파드의 부하로 이어지는 것은 캐시를 통과해 들어오는 동적 요청뿐이다. 이 구분은 뒤의 오토스케일링에서 어떤 숫자를 봐야 하는지와 바로 이어진다.
 
-클러스터 안에서의 호출은 경로가 다르다. BFF가 내부 API 서버를 부를 때는 Ingress로 나갔다 돌아올 필요 없이, **클러스터 내부 DNS**(CoreDNS)가 만들어 주는 이름으로 Service에 직접 붙는다. `http://api-service`나 `http://api-service.namespace.svc.cluster.local` 같은 주소가 그것이다. 같은 클러스터 안에서는 이 길이 더 짧고 빨라서 "인그레스 타지 말고 내부 DNS로 붙으라"는 권고가 나온다.
+클러스터 안에서의 호출은 경로가 다르다. BFF가 내부 API 서버를 부를 때는 Ingress로 나갔다 돌아올 필요 없이, **클러스터 내부 DNS**(CoreDNS)가 만들어 주는 이름으로 Service에 직접 붙는다. `http://api-service`나 `http://api-service.namespace.svc.cluster.local` 같은 주소가 그것이다.[^10] 같은 클러스터 안에서는 이 길이 더 짧고 빨라서 "인그레스 타지 말고 내부 DNS로 붙으라"는 권고가 나온다.
 
 두 경로를 겹쳐 그리면 이렇다. 정적 자산은 CDN에서 끝나고, 파드까지 오는 것은 동적 요청뿐이며, 클러스터 안의 내부 호출은 문(Ingress)을 거치지 않는다.
 
@@ -229,13 +229,13 @@ ClusterIP는 이름 그대로 클러스터 안에서만 통하는 주소다. 어
 
 트래픽에 따라 파드 개수를 조절하는 자동화가 **HPA**(Horizontal Pod Autoscaler)다. 이름에 내용이 다 들어 있다. Horizontal(파드 하나를 키우는 대신 개수를 늘린다), Pod(노드가 아니라 파드 단위), Autoscaler(메트릭을 보고 자동으로).
 
-HPA는 메트릭(대표적으로 CPU 사용률)을 주기적으로 보고, 목표치를 유지하는 데 필요한 파드 수를 계산해 Deployment의 replicas를 조정한다. 여기서 앞 절의 개념들이 연결된다. "CPU 사용률 70%"라고 할 때 그 분모가 **requests**다. 예약량 대비 실사용 비율로 계산하므로, requests가 현실과 동떨어져 있으면 오토스케일링 판단도 함께 어긋난다. 그리고 파드 수가 늘어난다는 것은 새 파드가 스케줄러를 거쳐 노드에 배치되고, 이미지를 받고, readiness를 통과해야 트래픽을 받는다는 뜻이므로, 스케일 아웃은 자동이지만 즉시는 아니다. 그 지연이 실제로 어떤 구간들로 이루어져 있는지는 [오토스케일링 편](/2026/08/k8s-for-frontend-5)에서 측정했다.
+HPA는 메트릭(대표적으로 CPU 사용률)을 주기적으로 보고, 목표치를 유지하는 데 필요한 파드 수를 계산해 Deployment의 replicas를 조정한다. 여기서 앞 절의 개념들이 연결된다. "CPU 사용률 70%"라고 할 때 그 분모가 **requests**다.[^11] 예약량 대비 실사용 비율로 계산하므로, requests가 현실과 동떨어져 있으면 오토스케일링 판단도 함께 어긋난다. 그리고 파드 수가 늘어난다는 것은 새 파드가 스케줄러를 거쳐 노드에 배치되고, 이미지를 받고, readiness를 통과해야 트래픽을 받는다는 뜻이므로, 스케일 아웃은 자동이지만 즉시는 아니다. 그 지연이 실제로 어떤 구간들로 이루어져 있는지는 [오토스케일링 편](/2026/08/k8s-for-frontend-5)에서 측정했다.
 
 파드가 늘다 보면 노드가 모자라는 순간이 온다. 노드를 늘리고 줄이는 일은 HPA와 별개인 **노드 오토스케일러**(Cluster Autoscaler, 혹은 AWS 계열에서 주로 쓰는 Karpenter)가 맡는다. 파드 스케일링과 노드 스케일링을 서로 다른 도구가 맡는다는 구분은 비용을 따질 때 특히 쓸모가 있다. 클라우드 청구서는 파드가 아니라 노드(EC2) 단위로 나오고, 노드 수를 결정하는 것은 결국 파드들의 requests 합이기 때문이다. requests가 곧 청구서라는 이 연결은 [사이징 글](/2026/08/nodejs-k8s-pod-sizing)의 비용 절에서 자세히 다뤘다.
 
 설정과 비밀값을 넣는 방법도 여기서 함께 본다. 파드가 어느 노드에서 몇 개로 떠도 같은 설정을 받아야 하므로, 설정은 이미지에 굽지 않고 **ConfigMap**(일반 설정)과 **Secret**(비밀값)이라는 오브젝트로 분리해 환경변수나 파일로 주입하는 것이 관례다. 앱의 환경변수는 대개 이 두 오브젝트에서 온다.
 
-프론트엔드 개발자가 여기서 특히 자주 걸리는 것이 **빌드 타임 환경변수와 런타임 환경변수의 구분**이다. Next.js의 `NEXT_PUBLIC_*` 변수는 빌드 시점에 값이 번들 JavaScript 안에 문자열로 박힌다. 즉 이미지가 만들어질 때 이미 결정되는 값이라, 파드에 ConfigMap으로 다른 값을 주입해도 클라이언트 번들에는 반영되지 않는다. "dev 이미지를 prod에 올렸더니 API 주소가 dev를 가리킨다" 같은 사고가 여기서 생긴다. ConfigMap/Secret으로 바꿀 수 있는 것은 서버 코드가 `process.env`로 **실행 중에** 읽는 값뿐이고, 브라우저로 가는 값은 이미지를 빌드할 때 이미 정해진다.
+프론트엔드 개발자가 여기서 특히 자주 걸리는 것이 **빌드 타임 환경변수와 런타임 환경변수의 구분**이다. Next.js의 `NEXT_PUBLIC_*` 변수는 빌드 시점에 값이 번들 JavaScript 안에 문자열로 박힌다.[^12] 즉 이미지가 만들어질 때 이미 결정되는 값이라, 파드에 ConfigMap으로 다른 값을 주입해도 클라이언트 번들에는 반영되지 않는다. "dev 이미지를 prod에 올렸더니 API 주소가 dev를 가리킨다" 같은 사고가 여기서 생긴다. ConfigMap/Secret으로 바꿀 수 있는 것은 서버 코드가 `process.env`로 **실행 중에** 읽는 값뿐이고, 브라우저로 가는 값은 이미지를 빌드할 때 이미 정해진다.
 
 ## 로그와 메트릭은 어디로 가는가
 
@@ -243,7 +243,7 @@ HPA는 메트릭(대표적으로 CPU 사용률)을 주기적으로 보고, 목�
 
 쿠버네티스의 로그 모델은 단순하다. **앱은 로그를 파일 대신 stdout/stderr로 쓴다.** 컨테이너 런타임이 그 출력을 노드에 받아 두고, `kubectl logs`가 그것을 읽어온다. 파드가 여럿이면 노드마다 도는 수집 에이전트(Fluent Bit 등. 이런 노드당 하나짜리 배치가 다음 절에 나올 DaemonSet이다)가 모든 파드의 stdout을 모아 중앙 저장소(Elasticsearch, Loki, CloudWatch 등)로 보내는 것이 일반적인 구성이다. 그래서 앱은 로그 파일을 만들고 회전시킬 필요 없이 stdout에 쓰기만 하면 되고, 나머지는 바깥에서 처리한다.
 
-조사할 때 유용한 옵션이 `kubectl logs --previous`다. `kubectl logs`는 현재 실행 중인 컨테이너의 로그를 보여주므로, 파드가 재시작된 직후에 보면 새 컨테이너의 깨끗한 로그만 보인다. 죽기 직전 무슨 일이 있었는지는 `--previous`로 **직전 컨테이너**의 로그를 열어야 보인다. OOMKilled라면 죽은 이유는 이 로그에 없고 `kubectl describe pod`에서 확인해야 하지만, 죽기 직전까지 무엇을 하고 있었는지는 여기서 단서를 얻는다.
+조사할 때 유용한 옵션이 `kubectl logs --previous`다.[^13] `kubectl logs`는 현재 실행 중인 컨테이너의 로그를 보여주므로, 파드가 재시작된 직후에 보면 새 컨테이너의 깨끗한 로그만 보인다. 죽기 직전 무슨 일이 있었는지는 `--previous`로 **직전 컨테이너**의 로그를 열어야 보인다. OOMKilled라면 죽은 이유는 이 로그에 없고 `kubectl describe pod`에서 확인해야 하지만, 죽기 직전까지 무엇을 하고 있었는지는 여기서 단서를 얻는다.
 
 메트릭 쪽 이름도 두 개만 적어 둔다. **Prometheus**는 파드와 노드의 메트릭(CPU, 메모리, 요청 수 등)을 주기적으로 수집해 쌓는 시계열 저장소이고, **Grafana**는 그것을 그래프로 보여주는 대시보드다. 팀에서 "그라파나 보세요"라는 말을 들었다면 이 조합이 떠 있다는 뜻이다. 다만 HPA가 기본으로 참조하는 CPU와 메모리 메트릭은 이 계통과 별개인 **metrics-server**라는 경량 수집기에서 온다. Prometheus 계통이 HPA에 연결되는 것은 요청 수 같은 커스텀 메트릭으로 스케일할 때다.
 
@@ -257,7 +257,7 @@ HPA는 메트릭(대표적으로 CPU 사용률)을 주기적으로 보고, 목�
 - **StatefulSet**: 파드마다 고정된 이름과 저장소를 주는 형태. 데이터베이스처럼 파드가 소모품이어서는 곤란한 워크로드용이고, 무상태 웹 서비스와는 반대편에 있다.
 - **Job / CronJob**: 끝이 있는 작업을 한 번(Job) 또는 주기적으로(CronJob) 실행하는 형태. 배치성 작업이 여기에 실린다.
 
-**PDB**(PodDisruptionBudget)는 "동시에 내려가도 되는 파드 수의 한도"를 정하는 오브젝트다. 노드 교체나 클러스터 정리처럼 관리 작업으로 파드를 비우는 **자발적 중단에만 적용되는** 안전장치라서, OOMKill이나 크래시 같은 사고까지 막아주지는 않는다. [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다시 나온다.
+**PDB**(PodDisruptionBudget)는 "동시에 내려가도 되는 파드 수의 한도"를 정하는 오브젝트다. 노드 교체나 클러스터 정리처럼 관리 작업으로 파드를 비우는 **자발적 중단에만 적용되는** 안전장치라서, OOMKill이나 크래시 같은 사고까지 막아주지는 않는다.[^14] [파드의 삶과 죽음 편](/2026/08/k8s-for-frontend-4)에서 다시 나온다.
 
 **kubeconfig**와 **컨텍스트**(context)는 kubectl이 어느 클러스터의 어느 계정으로 요청을 보낼지 담는 설정이다. dev와 prod 클러스터를 오갈 때 `kubectl config use-context`로 전환하는데, 지금 어느 컨텍스트에 있는지 확인하지 않고 명령을 치는 것은 위험한 습관이 된다.
 
@@ -334,3 +334,31 @@ HPA는 메트릭(대표적으로 CPU 사용률)을 주기적으로 보고, 목�
 이 글에서 그린 지도를 짧게 되짚으면 이렇다. 컨트롤 플레인이 장부를 근거로 결정하고 kubelet이 그 결정을 실행한다. 파드는 소모품이고, 우리가 관리하는 것은 Deployment라는 선언이다. requests는 예약, limits는 상한이며, probe 결과에 따라 트래픽을 뺄지 컨테이너를 재시작할지가 갈린다. readiness를 통과한 파드만 Service의 Endpoints에 올라 트래픽을 받고, 파드 수는 HPA가, 노드 수는 노드 오토스케일러가 조정한다.
 
 다만 여기까지는 정의와 관계를 정리한 것이고, 각 개념이 실제로 그렇게 동작하는지는 아직 확인하지 않았다. 컨테이너가 정말로 프로세스 하나인지 PID로 확인하고, 이미지의 1.72GB가 어디서 왔는지 레이어를 뜯어보고, ClusterIP라는 가상 IP의 실체를 네트워크 규칙에서 찾아내는 일은 다음 편들에서 한다. [2편](/2026/08/k8s-for-frontend-2)은 컨테이너와 파드부터 직접 실행하고 측정한다.
+
+[^1]: [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/) (Kubernetes 문서). 컨트롤 플레인과 노드의 구성 요소를 정리한 문서다.
+
+[^2]: [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/) (Kubernetes 문서). 현재 상태를 원하는 상태에 가깝게 만드는 일을 온도 조절기에 빗대 설명한다.
+
+[^3]: [Deployments: Clean up Policy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy) (Kubernetes 문서). 기본값 10과, 0으로 두면 롤백할 수 없다는 주의가 적혀 있다.
+
+[^4]: [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/#liveness-probe) (Kubernetes 문서). liveness를 잘못 구현하면 장애가 연쇄로 번질 수 있다고 경고한다.
+
+[^5]: [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits) (Kubernetes 문서). CPU limit은 스로틀로, 메모리 limit은 OOM kill로 집행된다.
+
+[^6]: [Assign Memory Resources to Containers and Pods](https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/) (Kubernetes 문서). 메모리 limit을 넘긴 예제에서 `exitCode: 137`과 `reason: OOMKilled`를 확인할 수 있다.
+
+[^7]: [Pod Lifecycle: Container restarts](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy) (Kubernetes 문서). 10초, 20초, 40초로 늘어나 300초에서 멈춘다.
+
+[^8]: [Pod Lifecycle: Termination of Pods](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) (Kubernetes 문서). 파드가 종료되는 순서와 유예 시간을 설명한다.
+
+[^9]: [Virtual IPs and Service Proxies](https://kubernetes.io/docs/reference/networking/virtual-ips/) (Kubernetes 문서). kube-proxy가 가상 IP를 구현하는 방식을 모드별로 설명한다.
+
+[^10]: [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) (Kubernetes 문서). Service 이름이 어떤 DNS 이름으로 등록되는지 정리돼 있다.
+
+[^11]: [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details) (Kubernetes 문서). 사용률은 컨테이너의 resource request에 대한 비율로 계산된다.
+
+[^12]: [How to use environment variables in Next.js](https://nextjs.org/docs/app/guides/environment-variables) (Next.js 문서). 빌드한 뒤에는 이 환경 변수를 바꿔도 앱에 반영되지 않는다고 적혀 있다.
+
+[^13]: [kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/) (Kubernetes 문서). `-p, --previous`는 같은 파드에서 앞서 실행된 컨테이너의 로그를 보여 준다.
+
+[^14]: [Disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/) (Kubernetes 문서). 자발적 중단과 비자발적 중단을 구분하고, PDB가 비자발적 중단은 막지 못한다고 설명한다.
