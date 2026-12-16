@@ -1,0 +1,354 @@
+<!doctype html>
+<!-- scripts/build-figures.mjs 가 figures/k8s-for-frontend 에서 만든 파일이다. 직접 고치지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k8s-for-frontend-3</title>
+<style>
+:root { color-scheme: light dark; --bg:#fbfaf7;--ink:#252338;--muted:#6a6777;--axis:#b9b4c6;--box:#f1eff5;--pod:#2a6fd6;--pod-bg:#e3ecfa;--service:#0f7a57;--service-bg:#dff1ea;--control:#7a52c7;--control-bg:#ece6f8;--fail:#c44a18;--fail-bg:#fbe6dc }
+@media (prefers-color-scheme: dark) { :root { --bg:#181820;--ink:#f0eef8;--muted:#a9a4ba;--axis:#5d5975;--box:#25242f;--pod:#4f92f0;--pod-bg:#1f2f4a;--service:#25a577;--service-bg:#1a3a31;--control:#a07fee;--control-bg:#32284d;--fail:#e8733f;--fail-bg:#43281f } }
+body { margin: 0; padding: 3%; background: var(--bg); }
+figure { display: none; margin: 0 auto; max-width: 480px; }
+figure.on, figure svg { display: block; }
+/* 색은 scripts/build-figures.mjs 의 LIGHT, DARK 에서 주입한다 */
+svg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard,
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.muted {
+  fill: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.mid {
+  text-anchor: middle;
+}
+.end {
+  text-anchor: end;
+}
+
+/* 대상: 파드는 둥근 사각형(rx 8), 노드는 점선 테두리(rx 12), Service 는 알약(rx 높이의 절반), 컨트롤 플레인은 각진 사각형(rx 2) */
+.pod,
+.service,
+.control,
+.node,
+.box {
+  stroke-width: 1.5;
+}
+.pod {
+  fill: var(--pod-bg);
+  stroke: var(--pod);
+}
+.service {
+  fill: var(--service-bg);
+  stroke: var(--service);
+}
+.control {
+  fill: var(--control-bg);
+  stroke: var(--control);
+}
+.node {
+  fill: none;
+  stroke: var(--axis);
+  stroke-dasharray: 5 4;
+}
+.box {
+  fill: var(--box);
+  stroke: var(--axis);
+}
+.off {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+
+/* 선: 요청은 실선, 제어 신호는 점선, 실패는 주황 실선 */
+.request,
+.signal,
+.fail,
+.axis {
+  fill: none;
+  stroke-width: 2;
+}
+.request {
+  stroke: var(--ink);
+  marker-end: url('#arrow-request');
+}
+.signal {
+  stroke: var(--control);
+  stroke-dasharray: 5 4;
+  marker-end: url('#arrow-signal');
+}
+.fail {
+  stroke: var(--fail);
+  marker-end: url('#arrow-fail');
+}
+.axis {
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+.fail-area {
+  fill: var(--fail-bg);
+}
+.fail-solid {
+  fill: var(--fail);
+}
+.fail-light {
+  fill: var(--fail-bg);
+  stroke: var(--fail);
+  stroke-width: 1.5;
+}
+.tick {
+  fill: none;
+  stroke: var(--pod);
+  stroke-width: 1.5;
+}
+.dot {
+  fill: var(--pod);
+}
+
+/* 시간에 따른 파드 수. 관찰이 끝난 쪽은 닫지 않는다 */
+.stair {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+/* 구성도에서 그 편이 다루는 지점의 번호 */
+.badge {
+  fill: var(--ink);
+}
+text.badge-text {
+  fill: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+text.pod-text {
+  fill: var(--pod);
+}
+text.service-text {
+  fill: var(--service);
+}
+text.control-text {
+  fill: var(--control);
+}
+text.fail-text {
+  fill: var(--fail);
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="dnat">
+<svg viewBox="0 0 400 212">
+  <rect class="box" x="120" y="8" width="160" height="30" rx="4" />
+  <text class="mid" x="200" y="28" data-en="Client">클라이언트</text>
+  <path class="request" d="M200 38V74" />
+  <text class="mono" x="212" y="60" data-en="to 10.96.35.226:80">목적지 10.96.35.226:80</text>
+  <rect class="control" x="40" y="76" width="320" height="32" rx="2" />
+  <text class="title control-text mid" x="200" y="97" data-en="Node rules rewrite the destination">노드의 규칙이 목적지를 바꾼다</text>
+  <path class="request" d="M80 108V146" />
+  <text class="mono" x="88" y="131">1/3</text>
+  <path class="request" d="M200 108V146" />
+  <text class="mono" x="208" y="131">1/3</text>
+  <path class="request" d="M320 108V146" />
+  <text class="mono" x="328" y="131">1/3</text>
+  <rect class="pod" x="24" y="148" width="112" height="32" rx="8" />
+  <text class="mono mid" x="80" y="169">10.244.1.12</text>
+  <rect class="pod" x="144" y="148" width="112" height="32" rx="8" />
+  <text class="mono mid" x="200" y="169">10.244.1.13</text>
+  <rect class="pod" x="264" y="148" width="112" height="32" rx="8" />
+  <text class="mono mid" x="320" y="169">10.244.2.11</text>
+  <text class="muted mid" x="200" y="203" data-en="No machine has the address 10.96.35.226">10.96.35.226이라는 기계는 어디에도 없다</text>
+</svg>
+</figure>
+<figure id="map">
+<svg viewBox="0 0 400 198">
+  <rect class="box" x="12" y="10" width="76" height="34" rx="4" />
+  <text class="mid" x="50" y="32" data-en="Laptop">개발 장비</text>
+  <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
+  <text class="title control-text mid" x="250" y="32" data-en="Control plane">컨트롤 플레인</text>
+  <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
+  <text class="muted" x="204" y="104" data-en="Node">노드</text>
+  <rect class="box" x="272" y="94" width="68" height="28" rx="4" />
+  <text class="mid" x="306" y="113">DNS</text>
+  <rect class="box" x="12" y="144" width="76" height="32" rx="4" />
+  <text class="mid" x="50" y="165" data-en="Browser">브라우저</text>
+  <rect class="service" x="144" y="144" width="76" height="32" rx="16" />
+  <text class="title service-text mid" x="182" y="165">Service</text>
+  <rect class="pod" x="272" y="144" width="104" height="32" rx="8" />
+  <text class="title pod-text mid" x="324" y="165" data-en="Pod">파드</text>
+  <path class="request" d="M88 160H142" />
+  <path class="request" d="M220 160H270" />
+  <path class="signal" d="M182 44V142" />
+  <path class="request" d="M306 144V124" />
+  <path class="request" d="M88 27H130" />
+  <path class="request" d="M362 44V142" />
+  <circle class="badge" cx="246" cy="160" r="9" />
+  <text class="badge-text" x="246" y="164">1</text>
+  <circle class="badge" cx="182" cy="66" r="9" />
+  <text class="badge-text" x="182" y="70">2</text>
+  <circle class="badge" cx="326" cy="133" r="9" />
+  <text class="badge-text" x="326" y="137">3</text>
+  <circle class="badge" cx="114" cy="160" r="9" />
+  <text class="badge-text" x="114" y="164">4</text>
+  <circle class="badge" cx="362" cy="66" r="9" />
+  <text class="badge-text" x="362" y="70">5</text>
+</svg>
+</figure>
+<figure id="nesting">
+<svg viewBox="0 0 400 176">
+  <rect class="service" x="12" y="8" width="376" height="160" rx="12" />
+  <text class="title service-text" x="28" y="32">LoadBalancer</text>
+  <text class="mono end" x="372" y="32">172.18.0.7:80</text>
+  <rect class="service" x="32" y="46" width="336" height="110" rx="12" />
+  <text class="title service-text" x="48" y="70">NodePort</text>
+  <text class="end" x="352" y="70" data-en="30562 on every node">모든 노드의 30562</text>
+  <rect class="service" x="52" y="84" width="296" height="60" rx="12" />
+  <text class="title service-text" x="68" y="108">ClusterIP</text>
+  <text class="mono end" x="332" y="108">10.96.83.209:80</text>
+  <text class="mid" x="200" y="132" data-en="split across pods from here">여기서 파드로 나뉜다</text>
+</svg>
+</figure>
+<figure id="port-forward">
+<svg viewBox="0 0 400 186">
+  <rect class="box" x="12" y="24" width="92" height="34" rx="4" />
+  <text class="mid" x="58" y="46" data-en="Laptop">개발 장비</text>
+  <rect class="control" x="152" y="24" width="92" height="34" rx="2" />
+  <text class="title control-text mid" x="198" y="46" data-en="API server">API 서버</text>
+  <rect class="box" x="12" y="120" width="92" height="34" rx="4" />
+  <text class="mid" x="58" y="142" data-en="Client">클라이언트</text>
+  <rect class="service" x="152" y="120" width="92" height="34" rx="17" />
+  <text class="title service-text mid" x="198" y="142">Service</text>
+  <rect class="pod" x="304" y="24" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="46" data-en="Pod 1">파드 1</text>
+  <rect class="pod" x="304" y="84" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="106" data-en="Pod 2">파드 2</text>
+  <rect class="pod" x="304" y="144" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="166" data-en="Pod 3">파드 3</text>
+  <path class="request" d="M104 41H150" />
+  <path class="request" d="M244 41H302" />
+  <path class="request" d="M104 137H150" />
+  <path class="request" d="M244 134L303 50" />
+  <path class="request" d="M244 137L302 103" />
+  <path class="request" d="M244 140L302 159" />
+  <text class="mono" x="12" y="16">port-forward</text>
+  <text x="12" y="112" data-en="Real requests">실제 요청</text>
+</svg>
+</figure>
+<figure id="skew">
+<svg viewBox="0 0 400 182">
+  <text class="title" x="24" y="20" data-en="30 requests reusing one connection">연결 하나를 재사용한 요청 30번</text>
+  <text x="24" y="42" data-en="Pod 1">파드 1</text>
+  <circle class="dot" cx="76.0" cy="38" r="3.6" />
+  <circle class="dot" cx="85.6" cy="38" r="3.6" />
+  <circle class="dot" cx="95.2" cy="38" r="3.6" />
+  <circle class="dot" cx="104.8" cy="38" r="3.6" />
+  <circle class="dot" cx="114.4" cy="38" r="3.6" />
+  <circle class="dot" cx="124.0" cy="38" r="3.6" />
+  <circle class="dot" cx="133.6" cy="38" r="3.6" />
+  <circle class="dot" cx="143.2" cy="38" r="3.6" />
+  <circle class="dot" cx="152.8" cy="38" r="3.6" />
+  <circle class="dot" cx="162.4" cy="38" r="3.6" />
+  <circle class="dot" cx="172.0" cy="38" r="3.6" />
+  <circle class="dot" cx="181.6" cy="38" r="3.6" />
+  <circle class="dot" cx="191.2" cy="38" r="3.6" />
+  <circle class="dot" cx="200.8" cy="38" r="3.6" />
+  <circle class="dot" cx="210.4" cy="38" r="3.6" />
+  <circle class="dot" cx="220.0" cy="38" r="3.6" />
+  <circle class="dot" cx="229.6" cy="38" r="3.6" />
+  <circle class="dot" cx="239.2" cy="38" r="3.6" />
+  <circle class="dot" cx="248.8" cy="38" r="3.6" />
+  <circle class="dot" cx="258.4" cy="38" r="3.6" />
+  <circle class="dot" cx="268.0" cy="38" r="3.6" />
+  <circle class="dot" cx="277.6" cy="38" r="3.6" />
+  <circle class="dot" cx="287.2" cy="38" r="3.6" />
+  <circle class="dot" cx="296.8" cy="38" r="3.6" />
+  <circle class="dot" cx="306.4" cy="38" r="3.6" />
+  <circle class="dot" cx="316.0" cy="38" r="3.6" />
+  <circle class="dot" cx="325.6" cy="38" r="3.6" />
+  <circle class="dot" cx="335.2" cy="38" r="3.6" />
+  <circle class="dot" cx="344.8" cy="38" r="3.6" />
+  <circle class="dot" cx="354.4" cy="38" r="3.6" />
+  <text class="muted" x="366.0" y="42">30</text>
+  <text x="24" y="62" data-en="Pod 2">파드 2</text>
+  <text class="muted" x="72" y="62">0</text>
+  <text x="24" y="82" data-en="Pod 3">파드 3</text>
+  <text class="muted" x="72" y="82">0</text>
+  <text class="title" x="24" y="114" data-en="21 requests, each on a new connection">요청마다 새로 연결한 21번</text>
+  <text x="24" y="136" data-en="Pod 1">파드 1</text>
+  <circle class="dot" cx="76.0" cy="132" r="3.6" />
+  <circle class="dot" cx="85.6" cy="132" r="3.6" />
+  <circle class="dot" cx="95.2" cy="132" r="3.6" />
+  <circle class="dot" cx="104.8" cy="132" r="3.6" />
+  <circle class="dot" cx="114.4" cy="132" r="3.6" />
+  <circle class="dot" cx="124.0" cy="132" r="3.6" />
+  <circle class="dot" cx="133.6" cy="132" r="3.6" />
+  <circle class="dot" cx="143.2" cy="132" r="3.6" />
+  <circle class="dot" cx="152.8" cy="132" r="3.6" />
+  <text class="muted" x="164.39999999999998" y="136">9</text>
+  <text x="24" y="156" data-en="Pod 2">파드 2</text>
+  <circle class="dot" cx="76.0" cy="152" r="3.6" />
+  <circle class="dot" cx="85.6" cy="152" r="3.6" />
+  <circle class="dot" cx="95.2" cy="152" r="3.6" />
+  <circle class="dot" cx="104.8" cy="152" r="3.6" />
+  <circle class="dot" cx="114.4" cy="152" r="3.6" />
+  <circle class="dot" cx="124.0" cy="152" r="3.6" />
+  <text class="muted" x="135.6" y="156">6</text>
+  <text x="24" y="176" data-en="Pod 3">파드 3</text>
+  <circle class="dot" cx="76.0" cy="172" r="3.6" />
+  <circle class="dot" cx="85.6" cy="172" r="3.6" />
+  <circle class="dot" cx="95.2" cy="172" r="3.6" />
+  <circle class="dot" cx="104.8" cy="172" r="3.6" />
+  <circle class="dot" cx="114.4" cy="172" r="3.6" />
+  <circle class="dot" cx="124.0" cy="172" r="3.6" />
+  <text class="muted" x="135.6" y="176">6</text>
+</svg>
+</figure>
+<figure id="two-fetch">
+<svg viewBox="0 0 400 142">
+  <text class="title" x="12" y="20" data-en="fetch in the browser">브라우저의 fetch</text>
+  <rect class="box" x="12" y="32" width="80" height="32" rx="4" />
+  <text class="mid" x="52.0" y="53" data-en="Public DNS">퍼블릭 DNS</text>
+  <path class="request" d="M92 48H110" />
+  <rect class="box" x="112" y="32" width="76" height="32" rx="4" />
+  <text class="mid" x="150.0" y="53">CDN, LB</text>
+  <path class="request" d="M188 48H206" />
+  <rect class="box" x="208" y="32" width="76" height="32" rx="4" />
+  <text class="mid" x="246.0" y="53">Gateway</text>
+  <path class="request" d="M284 48H302" />
+  <rect class="pod" x="304" y="32" width="84" height="32" rx="8" />
+  <text class="mid" x="346.0" y="53" data-en="Pod">파드</text>
+  <text class="title" x="12" y="92" data-en="fetch inside SSR">SSR 안의 fetch</text>
+  <rect class="box" x="12" y="104" width="80" height="32" rx="4" />
+  <text class="mid" x="52.0" y="125">CoreDNS</text>
+  <path class="request" d="M92 120H110" />
+  <rect class="control" x="112" y="104" width="172" height="32" rx="2" />
+  <text class="mid" x="198.0" y="125" data-en="Node rules">노드의 규칙</text>
+  <path class="request" d="M284 120H302" />
+  <rect class="pod" x="304" y="104" width="84" height="32" rx="8" />
+  <text class="mid" x="346.0" y="125" data-en="Pod">파드</text>
+</svg>
+</figure>
+<script>
+const params = new URLSearchParams(location.search)
+document.getElementById(params.get('view'))?.classList.add('on')
+if (params.get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+}
+</script>
+</body>
+</html>

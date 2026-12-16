@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 186">
+  <rect class="box" x="12" y="24" width="92" height="34" rx="4" />
+  <text class="mid" x="58" y="46" data-en="Laptop">개발 장비</text>
+  <rect class="control" x="152" y="24" width="92" height="34" rx="2" />
+  <text class="title control-text mid" x="198" y="46" data-en="API server">API 서버</text>
+  <rect class="box" x="12" y="120" width="92" height="34" rx="4" />
+  <text class="mid" x="58" y="142" data-en="Client">클라이언트</text>
+  <rect class="service" x="152" y="120" width="92" height="34" rx="17" />
+  <text class="title service-text mid" x="198" y="142">Service</text>
+  <rect class="pod" x="304" y="24" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="46" data-en="Pod 1">파드 1</text>
+  <rect class="pod" x="304" y="84" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="106" data-en="Pod 2">파드 2</text>
+  <rect class="pod" x="304" y="144" width="84" height="34" rx="8" />
+  <text class="title pod-text mid" x="346" y="166" data-en="Pod 3">파드 3</text>
+  <path class="request" d="M104 41H150" />
+  <path class="request" d="M244 41H302" />
+  <path class="request" d="M104 137H150" />
+  <path class="request" d="M244 134L303 50" />
+  <path class="request" d="M244 137L302 103" />
+  <path class="request" d="M244 140L302 159" />
+  <text class="mono" x="12" y="16">port-forward</text>
+  <text x="12" y="112" data-en="Real requests">실제 요청</text>
+</svg>

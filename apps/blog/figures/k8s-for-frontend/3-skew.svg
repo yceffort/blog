@@ -1,0 +1,67 @@
+<svg viewBox="0 0 400 182">
+  <text class="title" x="24" y="20" data-en="30 requests reusing one connection">연결 하나를 재사용한 요청 30번</text>
+  <text x="24" y="42" data-en="Pod 1">파드 1</text>
+  <circle class="dot" cx="76.0" cy="38" r="3.6" />
+  <circle class="dot" cx="85.6" cy="38" r="3.6" />
+  <circle class="dot" cx="95.2" cy="38" r="3.6" />
+  <circle class="dot" cx="104.8" cy="38" r="3.6" />
+  <circle class="dot" cx="114.4" cy="38" r="3.6" />
+  <circle class="dot" cx="124.0" cy="38" r="3.6" />
+  <circle class="dot" cx="133.6" cy="38" r="3.6" />
+  <circle class="dot" cx="143.2" cy="38" r="3.6" />
+  <circle class="dot" cx="152.8" cy="38" r="3.6" />
+  <circle class="dot" cx="162.4" cy="38" r="3.6" />
+  <circle class="dot" cx="172.0" cy="38" r="3.6" />
+  <circle class="dot" cx="181.6" cy="38" r="3.6" />
+  <circle class="dot" cx="191.2" cy="38" r="3.6" />
+  <circle class="dot" cx="200.8" cy="38" r="3.6" />
+  <circle class="dot" cx="210.4" cy="38" r="3.6" />
+  <circle class="dot" cx="220.0" cy="38" r="3.6" />
+  <circle class="dot" cx="229.6" cy="38" r="3.6" />
+  <circle class="dot" cx="239.2" cy="38" r="3.6" />
+  <circle class="dot" cx="248.8" cy="38" r="3.6" />
+  <circle class="dot" cx="258.4" cy="38" r="3.6" />
+  <circle class="dot" cx="268.0" cy="38" r="3.6" />
+  <circle class="dot" cx="277.6" cy="38" r="3.6" />
+  <circle class="dot" cx="287.2" cy="38" r="3.6" />
+  <circle class="dot" cx="296.8" cy="38" r="3.6" />
+  <circle class="dot" cx="306.4" cy="38" r="3.6" />
+  <circle class="dot" cx="316.0" cy="38" r="3.6" />
+  <circle class="dot" cx="325.6" cy="38" r="3.6" />
+  <circle class="dot" cx="335.2" cy="38" r="3.6" />
+  <circle class="dot" cx="344.8" cy="38" r="3.6" />
+  <circle class="dot" cx="354.4" cy="38" r="3.6" />
+  <text class="muted" x="366.0" y="42">30</text>
+  <text x="24" y="62" data-en="Pod 2">파드 2</text>
+  <text class="muted" x="72" y="62">0</text>
+  <text x="24" y="82" data-en="Pod 3">파드 3</text>
+  <text class="muted" x="72" y="82">0</text>
+  <text class="title" x="24" y="114" data-en="21 requests, each on a new connection">요청마다 새로 연결한 21번</text>
+  <text x="24" y="136" data-en="Pod 1">파드 1</text>
+  <circle class="dot" cx="76.0" cy="132" r="3.6" />
+  <circle class="dot" cx="85.6" cy="132" r="3.6" />
+  <circle class="dot" cx="95.2" cy="132" r="3.6" />
+  <circle class="dot" cx="104.8" cy="132" r="3.6" />
+  <circle class="dot" cx="114.4" cy="132" r="3.6" />
+  <circle class="dot" cx="124.0" cy="132" r="3.6" />
+  <circle class="dot" cx="133.6" cy="132" r="3.6" />
+  <circle class="dot" cx="143.2" cy="132" r="3.6" />
+  <circle class="dot" cx="152.8" cy="132" r="3.6" />
+  <text class="muted" x="164.39999999999998" y="136">9</text>
+  <text x="24" y="156" data-en="Pod 2">파드 2</text>
+  <circle class="dot" cx="76.0" cy="152" r="3.6" />
+  <circle class="dot" cx="85.6" cy="152" r="3.6" />
+  <circle class="dot" cx="95.2" cy="152" r="3.6" />
+  <circle class="dot" cx="104.8" cy="152" r="3.6" />
+  <circle class="dot" cx="114.4" cy="152" r="3.6" />
+  <circle class="dot" cx="124.0" cy="152" r="3.6" />
+  <text class="muted" x="135.6" y="156">6</text>
+  <text x="24" y="176" data-en="Pod 3">파드 3</text>
+  <circle class="dot" cx="76.0" cy="172" r="3.6" />
+  <circle class="dot" cx="85.6" cy="172" r="3.6" />
+  <circle class="dot" cx="95.2" cy="172" r="3.6" />
+  <circle class="dot" cx="104.8" cy="172" r="3.6" />
+  <circle class="dot" cx="114.4" cy="172" r="3.6" />
+  <circle class="dot" cx="124.0" cy="172" r="3.6" />
+  <text class="muted" x="135.6" y="176">6</text>
+</svg>

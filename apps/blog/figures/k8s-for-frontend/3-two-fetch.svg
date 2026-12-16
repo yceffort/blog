@@ -1,0 +1,23 @@
+<svg viewBox="0 0 400 142">
+  <text class="title" x="12" y="20" data-en="fetch in the browser">브라우저의 fetch</text>
+  <rect class="box" x="12" y="32" width="80" height="32" rx="4" />
+  <text class="mid" x="52.0" y="53" data-en="Public DNS">퍼블릭 DNS</text>
+  <path class="request" d="M92 48H110" />
+  <rect class="box" x="112" y="32" width="76" height="32" rx="4" />
+  <text class="mid" x="150.0" y="53">CDN, LB</text>
+  <path class="request" d="M188 48H206" />
+  <rect class="box" x="208" y="32" width="76" height="32" rx="4" />
+  <text class="mid" x="246.0" y="53">Gateway</text>
+  <path class="request" d="M284 48H302" />
+  <rect class="pod" x="304" y="32" width="84" height="32" rx="8" />
+  <text class="mid" x="346.0" y="53" data-en="Pod">파드</text>
+  <text class="title" x="12" y="92" data-en="fetch inside SSR">SSR 안의 fetch</text>
+  <rect class="box" x="12" y="104" width="80" height="32" rx="4" />
+  <text class="mid" x="52.0" y="125">CoreDNS</text>
+  <path class="request" d="M92 120H110" />
+  <rect class="control" x="112" y="104" width="172" height="32" rx="2" />
+  <text class="mid" x="198.0" y="125" data-en="Node rules">노드의 규칙</text>
+  <path class="request" d="M284 120H302" />
+  <rect class="pod" x="304" y="104" width="84" height="32" rx="8" />
+  <text class="mid" x="346.0" y="125" data-en="Pod">파드</text>
+</svg>

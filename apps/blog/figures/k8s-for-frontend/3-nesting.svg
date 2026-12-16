@@ -1,0 +1,12 @@
+<svg viewBox="0 0 400 176">
+  <rect class="service" x="12" y="8" width="376" height="160" rx="12" />
+  <text class="title service-text" x="28" y="32">LoadBalancer</text>
+  <text class="mono end" x="372" y="32">172.18.0.7:80</text>
+  <rect class="service" x="32" y="46" width="336" height="110" rx="12" />
+  <text class="title service-text" x="48" y="70">NodePort</text>
+  <text class="end" x="352" y="70" data-en="30562 on every node">모든 노드의 30562</text>
+  <rect class="service" x="52" y="84" width="296" height="60" rx="12" />
+  <text class="title service-text" x="68" y="108">ClusterIP</text>
+  <text class="mono end" x="332" y="108">10.96.83.209:80</text>
+  <text class="mid" x="200" y="132" data-en="split across pods from here">여기서 파드로 나뉜다</text>
+</svg>

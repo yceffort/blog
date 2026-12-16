@@ -7,7 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
-updated: 2026-12-16 14:57:52
+updated: 2026-12-16 15:21:30
 description: "A Service's ClusterIP is an IP attached to no machine, so how does a curl request reach a pod? In a kind cluster, this post inspects iptables rules and conntrack, EndpointSlice, cluster DNS and ndots, Gateway, and port-forward in turn to follow the path a request takes."
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 3
@@ -23,7 +23,7 @@ art:
 
 ## The Mystery Opens, and the Lab Environment Lies
 
-At the end of [Part 2](/en/2026/08/k8s-for-frontend-2), I made a promise. The ClusterIP that `kubectl get svc` shows is a strange IP that does not even answer ping, and I said I would open things up and see how traffic actually flows into it. To keep that promise, I launched a debug pod inside the cluster and started with 10.96.35.226, the ClusterIP of our Service.
+At the end of [Part 2](/en/2026/08/k8s-for-frontend-2), I made a promise. The ClusterIP that `kubectl get svc` shows (the in-cluster address that stands for a group of pods) is a strange IP that does not even answer ping, and I said I would open things up and see how traffic actually flows into it. To keep that promise, I launched a debug pod inside the cluster and started with 10.96.35.226, the ClusterIP of our Service.
 
 ```bash
 $ kubectl exec debug -- curl -s http://10.96.35.226/api/health
@@ -52,9 +52,28 @@ Even this answers. All with the same ttl=62, all under 1ms. The truth behind thi
 
 But the commotion actually sharpened the question. Looking back at curl: the real ClusterIP returns 200, while the unassigned IP returns nothing even after 5 seconds of waiting. ping lies, but curl distinguishes them precisely. So the question of this post can be restated: **how does curl reach an IP that is attached to no machine?** This time I will prove it not by observation but by opening the original text of the rules, and that trail leads through the unit of load distribution (conntrack), the traffic roster (EndpointSlice), the resolution of names (cluster DNS), the door for outside traffic (Gateway), and the tunnel that bypasses all of it (port-forward). Stepping on a lab-environment trap in the very first scene is also a miniature of the last section's theme: "but it worked locally."
 
-This is the third post in the "Kubernetes for Frontend Developers" series. If the vocabulary feels unfamiliar, I recommend [Part 1's concept map](/en/2026/08/k8s-for-frontend-1) first, and [Part 2](/en/2026/08/k8s-for-frontend-2) for what containers and pods physically are.
+This is the third post in the "Kubernetes for Frontend Developers" series. You can follow it without the earlier parts: the table below explains the terms you need. For more detail, see [Part 1's concept map](/en/2026/08/k8s-for-frontend-1), and [Part 2](/en/2026/08/k8s-for-frontend-2) for what containers and pods physically are.
 
 > Measurement environment: colima VM (4 CPU/8GB) on Apple M5 macOS, kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy in kind's default iptables mode, node iptables v1.8.11 (nf_tables), app is Next.js 16.2.12 standalone (node:24-slim, Node v24.19.0, glibc). LoadBalancer and Gateway were built with cloud-provider-kind v0.11.1 and Gateway API CRD v1.5.1. Three things changed from [Part 2](/en/2026/08/k8s-for-frontend-2)'s setup. The Deployment went from 2 replicas to 3; the readiness probe checks `/api/health` every 5 seconds (periodSeconds 5, versus the default 10 in Part 2's manifest); and I added the Service that did not exist through Part 2: a ClusterIP type that selects pods labeled `app: k8s-fe-lab` and maps port 80 to targetPort 3000, with 10.96.35.226 being the address this Service received. Two caveats for reproduction: colima's user-mode network answers all ICMP as shown above, and the app container (node:24-slim) has no ping/curl/dig, so I ran a separate debug pod with diagnostic tools and a client pod for Node-based measurements (fetch, `dns.lookup`). Measurement scripts and raw logs are archived separately.
+
+### Terms Used in This Post
+
+| Term                  | Meaning                                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Pod                   | The unit that holds the app's container and gets started and stopped. In this post, one Next.js server is one pod      |
+| Service and ClusterIP | A Service is the object that groups several pods, and the ClusterIP is the fixed in-cluster address it receives        |
+| kube-proxy            | A program that runs once on every node (server). It writes the rules that send packets for a Service to pods           |
+| DNAT                  | Rewriting a packet's destination address                                                                               |
+| conntrack             | The table where the Linux kernel remembers which destination each connection was sent to                               |
+| EndpointSlice         | The roster of pod addresses behind a Service. Each address records whether it may take requests (ready)                |
+| readiness probe       | A periodic check, run by the node's kubelet (which starts and stops pods), of whether a pod is ready for requests      |
+| ndots                 | A setting that treats names with fewer dots than this number as possibly incomplete and tries a list of suffixes first |
+| Gateway               | The object that defines the entrance for requests from outside the cluster                                             |
+| port-forward          | The kubectl command that connects a port on your machine directly to one pod                                           |
+
+We check five places on the way to a pod. The numbers in the diagram follow the order of this post: 1 is the rules that turn a ClusterIP into a pod and spread the load, 2 is the pod roster, 3 is name resolution, 4 is the door for outside traffic, and 5 is the port-forward tunnel that bypasses all of them.
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=map&lang=en" title="Five places to check on the way to a pod: rules and distribution (1), the pod roster (2), name resolution (3), the door for outside traffic (4), and the port-forward tunnel (5)" aspectRatio="400 / 213" maxHeight={298} />
 
 ## Who Answered? An IP That Exists Only as Rules
 
@@ -68,14 +87,30 @@ $ docker exec k8s-fe-lab-worker iptables-save -t nat | grep 10.96.35.226
    -m tcp --dport 80 -j KUBE-SVC-ISVZ3COTGREXVRO2
 ```
 
-Read it out: any packet destined for 10.96.35.226, TCP port 80, is handed to a chain called `KUBE-SVC-ISVZ3COTGREXVRO2`. Open that chain, and you find what I personally consider the most striking rule I saw while preparing this series.
+Taken piece by piece, the rule reads like this.
+
+| Piece                          | Meaning                                                                |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `-A KUBE-SERVICES`             | This rule belongs to the KUBE-SERVICES chain, an ordered list of rules |
+| `-d 10.96.35.226/32`           | It applies to packets whose destination is this one address            |
+| `-p tcp`, `--dport 80`         | Of those, only packets going to TCP port 80                            |
+| `-m comment --comment "..."`   | A note left by kube-proxy. It has no effect on behavior                |
+| `-j KUBE-SVC-ISVZ3COTGREXVRO2` | Packets that match are handed to this chain                            |
+
+In short, any packet destined for 10.96.35.226, TCP port 80, is handed to a chain called `KUBE-SVC-ISVZ3COTGREXVRO2`. Open that chain, and you find what I personally consider the most striking rule I saw while preparing this series. The lines starting with `#` are my explanations.
 
 ```text
-... (one KUBE-MARK-MASQ masquerade-marking rule omitted)
+# One KUBE-MARK-MASQ rule, which marks packets whose source address will be rewritten, is omitted
+
+# Pick the first pod (10.244.1.12) with probability 1/3
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.1.12:3000"
    -m statistic --mode random --probability 0.33333333349 -j KUBE-SEP-FRMIQDBY5TTCZ5G3
+
+# Send half of the remaining packets to the second pod (10.244.1.13)
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.1.13:3000"
    -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-DIIQGOM6OBXKX6MD
+
+# Send the rest to the third pod (10.244.2.11) unconditionally
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.2.11:3000"
    -j KUBE-SEP-5SCZPP47RXDJDPM7
 ```
@@ -83,11 +118,14 @@ Read it out: any packet destined for 10.96.35.226, TCP port 80, is handed to a c
 Load balancing across 3 replicas is these three lines. The first rule picks the first pod with probability 1/3; of the remaining 2/3, half (0.5) goes to the second pod, and the rest unconditionally to the third. The result is a waterfall of probabilities where each pod receives 1/3. The rule comments even embed the target pod IPs, so this dump alone shows everywhere traffic can go. What each KUBE-SEP chain does is DNAT, swapping out the destination address.
 
 ```text
+# Rewrite the destination to the first pod's address and port
 -A KUBE-SEP-FRMIQDBY5TTCZ5G3 -p tcp -m comment --comment "default/k8s-fe-lab"
    -m tcp -j DNAT --to-destination 10.244.1.12:3000
 ```
 
 At this point the intro's question can be answered. The reason curl seemed to reach 10.96.35.226 is that the moment a packet bound for that address passes through a node, the kernel rewrites its destination to a pod IP. **The machine called ClusterIP exists nowhere. It exists only as strings inside each node's NAT rules.** The process that keeps rewriting those rules to match changes in Services and pod lists is kube-proxy.
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=dnat&lang=en" title="A packet sent to a ClusterIP has its destination rewritten to a pod address as it passes through a node" aspectRatio="400 / 226" maxHeight={314} />
 
 Why ping fails (in a proper environment) is confirmed by the same dump. Counting protocol matches across the entire NAT table: 18 rules match TCP/UDP ports, 0 rules match ICMP. The ICMP packets ping sends match none of the rules above, and the un-rewritten destination 10.96.35.226 has no entity to answer. An IP that does not exist answering curl but staying silent to ping becomes obvious once you get down to the rule that says, explicitly, "TCP port 80."
 
@@ -106,16 +144,7 @@ So "kube-proxy's iptables mode" and "the kernel's nftables" are stories on diffe
 
 ## Interlude: A Main Number with No Phone
 
-Let me pause and organize the picture so far with an analogy. When you call a company's main number, you actually get connected to one of the agents, but there is no phone sitting at the main number itself. ClusterIP is that main number. The switchboard holds a routing table deciding which extension each call gets plugged into; that is the probability rule in iptables we just saw. Two parts of this analogy are worth flagging in advance: once connected, a call never passes through the switchboard again until it ends (conntrack, next section), and the phone book only tells you the number, playing no part in the call itself (the DNS section).
-
-| Phone analogy                                      | Kubernetes                            |
-| -------------------------------------------------- | ------------------------------------- |
-| A main number with no phone attached               | ClusterIP                             |
-| The switchboard's routing table                    | iptables' KUBE-SVC probability rules  |
-| The clerk who keeps the table updated              | kube-proxy                            |
-| Today's roster of agents on duty                   | EndpointSlice (two sections from now) |
-| A call that skips the switchboard once connected   | conntrack (next section)              |
-| The phone book you consult to find the main number | Cluster DNS (three sections from now) |
+Let me pause and organize the picture so far with an analogy. When you call a company's main number, you actually get connected to one of the agents, but there is no phone sitting at the main number itself. ClusterIP is that main number. The switchboard holds a routing table deciding which extension each call gets plugged into; that is the probability rule in iptables we just saw. A clerk (kube-proxy) rewrites the table whenever the roster of agents on duty (EndpointSlice) changes. Two parts of this analogy are worth flagging in advance: once connected, a call never passes through the switchboard again until it ends (conntrack, next section), and the phone book only tells you the number, playing no part in the call itself (cluster DNS, three sections from now).
 
 ## Why Load Balancing Isn't Per-Request: keep-alive and conntrack
 
@@ -126,6 +155,8 @@ The probability rules in the previous section suggest requests should scatter ev
 | 30 consecutive fetches in one Node process          | **30 / 0 / 0**                 |
 | 21 requests, each from a new process (new TCP conn) | 9 / 6 / 6                      |
 | One process, 8 requests spaced 4.5s apart           | 4 / 3 / 1 (shuffles each time) |
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=skew&lang=en" title="When one connection is reused, all 30 requests go to the same pod. Each dot is one request" aspectRatio="400 / 198" maxHeight={278} />
 
 The first row is the reproduction. All 30 requests went to one pod. The probability rule is not broken; the unit the rule applies to is **not the request but the connection**. iptables NAT applies only to a connection's first packet; the kernel records that decision in conntrack (the connection-tracking table) and sends every remaining packet of the same connection to the same pod. Open that table on the node and the recorded decision is right there:
 
@@ -248,6 +279,8 @@ When a browser calls the same domain, none of this happens. The name is resolved
 | Balancing agent | The proxy at the door (next sec.) | Origin node's iptables + conntrack    |
 | Cause of skew   | Proxy configuration's domain      | The client's keep-alive               |
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=two-fetch&lang=en" title="The fetch in a browser and the fetch inside SSR share no step on the way to a pod" aspectRatio="400 / 160" maxHeight={230} />
+
 A good share of "but it worked locally" comes from the right column: a URL fine in the browser is slow in SSR (ndots), or an internal name fine in SSR simply does not exist in the browser (names that resolve nowhere outside the cluster).
 
 > **Clue note**: The same fetch differs between browser and SSR in name resolution, path, and balancing agent; no layer overlaps. SSR's internal calls pass straight through this post's world: ndots, DNAT, conntrack pinning.
@@ -266,6 +299,8 @@ k8s-fe-lab-lb   LoadBalancer   10.96.83.209   172.18.0.7    80:30562/TCP
 
 One Service holding three addresses at once. Part 1 merely listed the three types, but the real thing is not a set of exclusive options; it is **nested layers**. LoadBalancer contains NodePort (port 30562 open on every node), and NodePort contains ClusterIP (by default; `allocateLoadBalancerNodePorts: false` can produce a NodePort-less LoadBalancer). iptables shows the same story: packets arriving via NodePort merge into the very same KUBE-SVC chain as ClusterIP. Once the outside load balancer throws at a node's port, from there on it is the same road we have been walking.
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=nesting&lang=en" title="LoadBalancer contains NodePort, and NodePort contains ClusterIP" aspectRatio="400 / 192" maxHeight={271} />
+
 Next I raised a Gateway and HTTPRoute and measured which road this door takes to the pods, using the same packet-counter method as before: zero the KUBE-SVC chain counters for our Service on all three nodes, then send 10 fresh connections per path.
 
 | Ingress path (10 conns each)  | Where counters rose                       |
@@ -274,7 +309,7 @@ Next I raised a Gateway and HTTPRoute and measured which road this door takes to
 | Via LoadBalancer (172.18.0.7) | worker 3 + worker2 7 (the LB's own chain) |
 | ClusterIP directly from a pod | 10 on the origin pod's node's KUBE-SVC    |
 
-All three passed through kube-proxy's rules. Two numbers need footnotes. The LB row not being the original Service's chain is because the LB is a separate Service (k8s-fe-lab-lb): the original chain stayed at 0, while the LB's proxy spraying across nodes' NodePorts landed 3+7 on its own KUBE-SVC chain. The Gateway row reading 8 instead of 10 is because the proxy at the door manages upstream connections independently, so they can diverge from downstream connection counts; what is being proven is that the counter is nonzero, not its magnitude. But before generalizing, honesty requires a disclosure: this measurement came out the opposite of my prediction. Many L7 controllers, ingress-nginx included, default to [bypassing the Service and proxying straight to pod IPs by subscribing to EndpointSlice](https://kubernetes.github.io/ingress-nginx/user-guide/miscellaneous/) (to run session affinity or their own balancing algorithms). My plan was to show that bypass via motionless counters. Instead, dumping this environment's gateway data plane (envoy) config through its admin API showed the upstream was not a pod IP list but a single ClusterIP. (The cx_total and rq_total in the excerpt are from the moment of the dump, unrelated to the 10-connection runs above.)
+All three passed through kube-proxy's rules. Two numbers need footnotes. The LB row not being the original Service's chain is because the LB is a separate Service (k8s-fe-lab-lb): the original chain stayed at 0, while the LB's proxy spraying across nodes' NodePorts landed 3+7 on its own KUBE-SVC chain. The Gateway row reading 8 instead of 10 is because the proxy at the door manages upstream connections independently, so they can diverge from downstream connection counts; what is being proven is that the counter is nonzero, not its magnitude. But before generalizing, honesty requires a disclosure: this measurement came out the opposite of my prediction. Many L7 controllers, ingress-nginx included, default to [bypassing the Service and proxying straight to pod IPs by subscribing to EndpointSlice](https://kubernetes.github.io/ingress-nginx/user-guide/miscellaneous/) (to run session affinity, which keeps one user on the same pod, or their own balancing algorithms). My plan was to show that bypass via motionless counters. Instead, dumping this environment's gateway data plane (envoy) config through its admin API showed the upstream was not a pod IP list but a single ClusterIP. (The cx_total and rq_total in the excerpt are from the moment of the dump, unrelated to the 10-connection runs above.)
 
 ```text
 $ kubectl exec debug -- curl -s http://172.18.0.6:10000/clusters   # excerpt
@@ -308,6 +343,8 @@ $ kubectl port-forward svc/k8s-fe-lab 18081:80   # then 10 requests
 
 All 10 requests, same pod. **port-forward accepts svc but does not load balance; it picks one pod and pins to it.** This is why no amount of local hammering will ever surface a distribution problem.
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=port-forward&lang=en" title="port-forward skips the Service and connects to a single pod through the API server" aspectRatio="400 / 201" maxHeight={283} />
+
 What this tunnel bypasses shows most dramatically when crossed with the readiness experiment. With one pod's readiness toggled off and its EndpointSlice ready=false confirmed, I approached it three ways:
 
 | Access path (same NotReady pod) | Result                                  |
@@ -316,7 +353,7 @@ What this tunnel bypasses shows most dramatically when crossed with the readines
 | curl straight to the pod IP     | 200 OK (the process is perfectly alive) |
 | port-forward to that same pod   | **200 OK**                              |
 
-In the Service's world this pod does not exist, but port-forward passes through neither the roster (EndpointSlice) nor the rules (iptables); it plugs straight into the pod and answers happily. The textbook case of "works over port-forward, fails in production." For the same reason, NetworkPolicy and a service mesh's mTLS do not apply to this tunnel either.
+In the Service's world this pod does not exist, but port-forward passes through neither the roster (EndpointSlice) nor the rules (iptables); it plugs straight into the pod and answers happily. The textbook case of "works over port-forward, fails in production." For the same reason, NetworkPolicy (rules that restrict traffic between pods) and a service mesh's mTLS (TLS where both sides check certificates) do not apply to this tunnel either.
 
 The trap runs in the opposite direction too. At the far end of this tunnel, the node's containerd enters the pod's network namespace (the isolation device from Part 2) and connects to the target port at 127.0.0.1. The tunnel's terminus, in other words, is 127.0.0.1 inside the pod, and when that meets [Part 2's HOSTNAME trap](/en/2026/08/k8s-for-frontend-2) (Next.js standalone binding only to the pod IP), the symptom inverts. I deliberately deployed an image without the HOSTNAME fix and approached three ways:
 

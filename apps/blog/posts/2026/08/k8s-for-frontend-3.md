@@ -7,7 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
-updated: 2026-12-16 14:57:52
+updated: 2026-12-16 15:21:30
 description: 'Service의 ClusterIP는 어느 기계에도 붙어 있지 않은 IP인데 curl 요청은 어떻게 파드에 도착할까. kind 클러스터에서 iptables 규칙과 conntrack, EndpointSlice, 클러스터 DNS의 ndots, Gateway, port-forward를 차례로 확인하며 요청 경로 따라가기'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 3
@@ -23,7 +23,7 @@ art:
 
 ## 첫 명령부터 어긋난 ping 실험
 
-[2편](/2026/08/k8s-for-frontend-2)의 마지막 문장에서 약속을 하나 했다. `kubectl get svc`가 보여주는 ClusterIP는 ping도 받지 않는 이상한 IP인데, 어떻게 트래픽이 그리로 흘러 들어가는지 직접 열어서 확인하겠다는 것이었다. 그 약속을 지키러 클러스터 안에 디버그 파드를 하나 띄우고, 우리 Service의 ClusterIP인 10.96.35.226부터 확인했다.
+[2편](/2026/08/k8s-for-frontend-2)의 마지막 문장에서 약속을 하나 했다. `kubectl get svc`가 보여주는 ClusterIP(여러 파드를 대표하는 클러스터 내부 주소)는 ping도 받지 않는 이상한 IP인데, 어떻게 트래픽이 그리로 흘러 들어가는지 직접 열어서 확인하겠다는 것이었다. 그 약속을 지키러 클러스터 안에 디버그 파드를 하나 띄우고, 우리 Service의 ClusterIP인 10.96.35.226부터 확인했다.
 
 ```bash
 $ kubectl exec debug -- curl -s http://10.96.35.226/api/health
@@ -52,11 +52,30 @@ $ kubectl exec debug -- ping -c 3 198.51.100.7
 
 그런데 이 소동 덕에 질문이 오히려 선명해졌다. curl 결과를 다시 보면, 진짜 ClusterIP에는 200이 오지만 미할당 IP에는 5초를 기다려도 아무것도 오지 않는다. ping은 거짓말을 해도 curl은 정확히 구분하고 있는 것이다. 그래서 이 글의 질문을 이렇게 고쳐 잡았다. 어느 기계에도 붙어 있지 않은 IP에 curl은 어떻게 닿는가. 이번에는 겉으로 보이는 동작 대신 규칙의 원문을 열어 확인해 보려 한다. 그 추적은 분배의 단위(conntrack), 트래픽 대상 명단(EndpointSlice), 이름의 해석(클러스터 DNS), 바깥에서 들어오는 문(Gateway), 그리고 그 전부를 우회하는 터널(port-forward)까지 이어진다. 시작하자마자 실험 환경의 함정을 밟은 이 장면은 마지막 절에서 다룰 "로컬에선 됐는데"와도 닮아 있다.
 
-이 글은 "프론트엔드 개발자가 알아야 할 쿠버네티스" 시리즈의 세 번째 편이다. 용어가 낯설면 [1편의 개념 지도](/2026/08/k8s-for-frontend-1)를, 파드와 컨테이너의 실체는 [2편](/2026/08/k8s-for-frontend-2)을 먼저 읽는 것을 권한다.
+이 글은 "프론트엔드 개발자가 알아야 할 쿠버네티스" 시리즈의 세 번째 편이다. 앞 편을 읽지 않았어도 따라올 수 있도록 필요한 용어는 아래 표에 먼저 풀어 두었다. 더 자세한 설명은 [1편의 개념 지도](/2026/08/k8s-for-frontend-1)에, 파드와 컨테이너의 실체는 [2편](/2026/08/k8s-for-frontend-2)에 있다.
 
 > 측정 환경: Apple M5 macOS 위의 colima VM(4 CPU/8GB), kind v0.32.0(kindest/node v1.36.1, Kubernetes v1.36.1), kube-proxy는 kind 기본값인 iptables 모드, 노드의 iptables는 v1.8.11(nf_tables), 앱은 Next.js 16.2.12 standalone(node:24-slim, Node v24.19.0, glibc)이다. LoadBalancer와 Gateway는 cloud-provider-kind v0.11.1과 Gateway API CRD v1.5.1로 구성했다. 배포 구성은 [2편](/2026/08/k8s-for-frontend-2)에서 세 가지가 달라졌다. Deployment는 2레플리카에서 3레플리카로 늘렸고, readiness probe는 `/api/health`를 5초 간격으로 본다(periodSeconds 5. 2편 매니페스트는 기본값인 10초였다). 그리고 2편까지는 만들지 않았던 Service를 이번에 추가했다. `app: k8s-fe-lab` 레이블의 파드들을 셀렉터로 묶어 port 80을 targetPort 3000에 연결하는 ClusterIP 타입이고, 본문의 10.96.35.226이 이 Service가 할당받은 주소다.
 >
 > 재현할 때 유의할 점이 두 가지 있다. colima의 유저모드 네트워크는 위에서 본 것처럼 모든 ICMP에 대신 응답하고, 앱 컨테이너(node:24-slim)에는 ping/curl/dig가 없어서 진단 도구를 담은 debug 파드와 Node 기준 실측(fetch, `dns.lookup`)용 client 파드를 따로 띄웠다. 측정 스크립트와 raw 로그는 별도 보관했다.
+
+### 이 글에 나오는 용어
+
+| 용어                | 뜻                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 파드                | 앱 컨테이너를 담아 띄우고 내리는 단위. 이 글에서는 Next.js 서버 하나가 파드 하나다                          |
+| Service와 ClusterIP | Service는 여러 파드를 하나로 묶는 객체이고, ClusterIP는 Service가 받는 클러스터 내부용 고정 주소다          |
+| kube-proxy          | 노드(서버)마다 하나씩 있는 프로그램. Service로 온 패킷을 파드로 보내는 규칙을 그 노드에 적어 둔다           |
+| DNAT                | 패킷의 목적지 주소를 다른 주소로 바꾸는 것                                                                  |
+| conntrack           | 리눅스 커널이 연결마다 어느 목적지로 보냈는지 기억해 두는 표                                                |
+| EndpointSlice       | Service 뒤에 있는 파드 주소 명단. 주소마다 요청을 받아도 되는지(ready)가 함께 적힌다                        |
+| readiness probe     | 노드의 kubelet(파드를 띄우고 내리는 프로그램)이 파드가 요청을 받을 준비가 됐는지 주기적으로 확인하는 검사   |
+| ndots               | 점이 이 개수보다 적은 이름은 완전한 도메인이 아닐 수 있다고 보고, 정해진 접미사부터 붙여 조회하게 하는 설정 |
+| Gateway             | 클러스터 바깥의 요청이 들어오는 입구를 정의하는 객체                                                        |
+| port-forward        | 개발 장비의 포트를 파드 하나에 직접 연결해 주는 kubectl 명령                                                |
+
+요청이 파드에 닿는 길을 다섯 군데에서 확인한다. 구성도의 번호는 본문 순서와 같다. 1번은 ClusterIP가 파드로 바뀌는 규칙과 분배, 2번은 파드 명단, 3번은 이름 해석, 4번은 바깥에서 들어오는 문, 5번은 이 모두를 우회하는 port-forward 터널이다.
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=map" title="요청이 파드에 닿는 길에서 확인할 다섯 곳: 규칙과 분배(1), 파드 명단(2), 이름 해석(3), 바깥에서 들어오는 문(4), port-forward 터널(5)" aspectRatio="400 / 213" maxHeight={298} />
 
 ## 규칙으로만 존재하는 IP
 
@@ -70,14 +89,30 @@ $ docker exec k8s-fe-lab-worker iptables-save -t nat | grep 10.96.35.226
    -m tcp --dport 80 -j KUBE-SVC-ISVZ3COTGREXVRO2
 ```
 
-읽어 보면, 목적지가 10.96.35.226이고 TCP 80 포트인 패킷을 `KUBE-SVC-ISVZ3COTGREXVRO2`라는 체인으로 넘기라는 규칙이다. 그 체인을 열면 이 시리즈를 준비하며 가장 인상 깊게 본 규칙이 나온다.
+규칙 한 줄을 나눠 읽으면 이렇다.
+
+| 조각                           | 뜻                                                                    |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `-A KUBE-SERVICES`             | KUBE-SERVICES 체인(규칙을 순서대로 모아 둔 목록)에 들어 있는 규칙이다 |
+| `-d 10.96.35.226/32`           | 목적지가 이 주소 하나인 패킷에 적용한다                               |
+| `-p tcp`, `--dport 80`         | 그중 TCP 80 포트로 가는 패킷에만 적용한다                             |
+| `-m comment --comment "..."`   | kube-proxy가 적어 둔 메모다. 동작에는 영향을 주지 않는다              |
+| `-j KUBE-SVC-ISVZ3COTGREXVRO2` | 조건에 맞으면 이 체인으로 넘긴다                                      |
+
+즉 목적지가 10.96.35.226이고 TCP 80 포트인 패킷을 `KUBE-SVC-ISVZ3COTGREXVRO2`라는 체인으로 넘기라는 규칙이다. 그 체인을 열면 이 시리즈를 준비하며 가장 인상 깊게 본 규칙이 나온다. `#`으로 시작하는 줄은 설명을 위해 붙인 것이다.
 
 ```text
-... (마스커레이드 마킹 규칙 KUBE-MARK-MASQ 한 줄 생략)
+# 출발지 주소를 바꿀 패킷에 표시를 남기는 KUBE-MARK-MASQ 규칙 한 줄은 생략했다
+
+# 1/3 확률로 첫째 파드(10.244.1.12)를 고른다
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.1.12:3000"
    -m statistic --mode random --probability 0.33333333349 -j KUBE-SEP-FRMIQDBY5TTCZ5G3
+
+# 남은 패킷 중 절반은 둘째 파드(10.244.1.13)로 보낸다
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.1.13:3000"
    -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-DIIQGOM6OBXKX6MD
+
+# 나머지는 조건 없이 셋째 파드(10.244.2.11)로 보낸다
 -A KUBE-SVC-ISVZ3COTGREXVRO2 -m comment --comment "default/k8s-fe-lab -> 10.244.2.11:3000"
    -j KUBE-SEP-5SCZPP47RXDJDPM7
 ```
@@ -85,11 +120,14 @@ $ docker exec k8s-fe-lab-worker iptables-save -t nat | grep 10.96.35.226
 3레플리카에 대한 로드밸런싱이 이 세 줄이다. 첫 규칙이 1/3 확률로 첫 파드를 고르고, 남은 2/3 중 절반(0.5)이 둘째 파드, 나머지는 무조건 셋째 파드로 간다. 확률을 단계적으로 나눠서 결과적으로 각 파드가 1/3씩 받는 구조다. 규칙 주석에 대상 파드 IP까지 박혀 있어서, 이 덤프만으로 어느 파드로 갈 수 있는지가 다 보인다. 각 KUBE-SEP 체인의 내용은 DNAT, 즉 목적지 주소를 바꿔치기하는 것이다.
 
 ```text
+# 목적지를 첫째 파드의 주소와 포트로 바꾼다
 -A KUBE-SEP-FRMIQDBY5TTCZ5G3 -p tcp -m comment --comment "default/k8s-fe-lab"
    -m tcp -j DNAT --to-destination 10.244.1.12:3000
 ```
 
 여기까지 오면 인트로의 질문에 답할 수 있다. curl이 10.96.35.226에 닿는 것처럼 보였던 이유는, 그 주소로 가는 패킷이 노드를 지나는 순간 커널이 목적지를 파드 IP로 바꿔 써 버리기 때문이다. ClusterIP라는 기계는 어디에도 없고, 각 노드의 NAT 규칙 안에 문자열로만 존재한다. 그 규칙을 Service와 파드 목록의 변화에 맞춰 계속 다시 쓰는 프로세스가 kube-proxy다.
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=dnat" title="ClusterIP로 보낸 패킷은 노드를 지날 때 목적지가 파드 주소로 바뀐다" aspectRatio="400 / 226" maxHeight={314} />
 
 ping이 (제대로 된 환경에서) 실패하는 이유도 같은 덤프에서 확인된다. NAT 테이블 전체에서 프로토콜 매칭을 세어 보면 TCP/UDP 포트 매칭 규칙이 18개, ICMP를 매칭하는 규칙은 0개다. ping이 쓰는 ICMP 패킷은 위의 어떤 규칙에도 걸리지 않고, 바꿔치기되지 못한 목적지 10.96.35.226에는 응답할 실체가 없다. 규칙에 "TCP 80 포트"라고 적혀 있는 것까지 보고 나면, 존재하지 않는 IP가 curl에는 응답하고 ping에는 응답하지 않는 것도 자연스럽게 이해된다.
 
@@ -108,16 +146,7 @@ $ docker exec k8s-fe-lab-worker nft list chain ip nat KUBE-SERVICES
 
 ## 쉬어가기: 전화기 없는 대표번호
 
-여기서 잠깐 비유 하나로 지금까지의 그림을 정리해 둔다. 회사 대표번호로 전화를 걸면 실제로는 상담원 중 한 명에게 연결되는데, 대표번호 자리에 전화기가 놓여 있는 것은 아니다. ClusterIP가 그 대표번호다. 교환대에는 걸려온 전화를 어느 내선으로 꽂을지 정하는 규칙표가 있고, 그것이 방금 본 iptables의 확률 규칙이다. 그리고 이 비유에서 미리 챙겨둘 부분이 두 가지 있다. 일단 연결된 통화는 끊길 때까지 교환대를 다시 거치지 않는다는 것(다음 절의 conntrack), 그리고 전화번호부는 번호를 알려줄 뿐 통화 자체에는 관여하지 않는다는 것(DNS 절)이다.
-
-| 전화 비유                             | 쿠버네티스                    |
-| ------------------------------------- | ----------------------------- |
-| 전화기가 놓여 있지 않은 대표번호      | ClusterIP                     |
-| 교환대의 연결 규칙표                  | iptables의 KUBE-SVC 확률 규칙 |
-| 규칙표를 계속 갱신하는 담당자         | kube-proxy                    |
-| 오늘 근무 중인 상담원 명단            | EndpointSlice (두 절 뒤)      |
-| 일단 연결되면 교환대를 안 거치는 통화 | conntrack (바로 다음 절)      |
-| 대표번호를 찾는 전화번호부            | 클러스터 DNS (세 절 뒤)       |
+여기서 잠깐 비유 하나로 지금까지의 그림을 정리해 둔다. 회사 대표번호로 전화를 걸면 실제로는 상담원 중 한 명에게 연결되는데, 대표번호 자리에 전화기가 놓여 있는 것은 아니다. ClusterIP가 그 대표번호다. 교환대에는 걸려온 전화를 어느 내선으로 꽂을지 정하는 규칙표가 있고, 그것이 방금 본 iptables의 확률 규칙이다. 규칙표는 그날 근무 중인 상담원 명단(EndpointSlice)이 바뀔 때마다 담당자(kube-proxy)가 고쳐 쓴다. 그리고 이 비유에서 미리 챙겨둘 부분이 두 가지 있다. 일단 연결된 통화는 끊길 때까지 교환대를 다시 거치지 않는다는 것(다음 절의 conntrack), 그리고 전화번호부는 번호를 알려줄 뿐 통화 자체에는 관여하지 않는다는 것(세 절 뒤의 클러스터 DNS)이다.
 
 ## 분배는 커넥션 단위로 일어난다: keep-alive와 conntrack
 
@@ -128,6 +157,8 @@ $ docker exec k8s-fe-lab-worker nft list chain ip nat KUBE-SERVICES
 | 단일 Node 프로세스에서 fetch 30회 연속     | **30 / 0 / 0**        |
 | 요청마다 새 프로세스(새 TCP 커넥션)로 21회 | 9 / 6 / 6             |
 | 단일 프로세스, 요청 간격 4.5초로 8회       | 4 / 3 / 1 (매번 섞임) |
+
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=skew" title="연결 하나를 재사용하면 요청 30번이 모두 한 파드로 간다. 점 하나가 요청 하나다" aspectRatio="400 / 198" maxHeight={278} />
 
 첫 행이 문제를 재현한 결과다. 30번의 요청이 전부 한 파드로 갔다. 확률 규칙은 멀쩡하다. 다만 그 규칙은 **커넥션 단위로** 적용된다. iptables의 NAT는 커넥션의 첫 패킷에만 적용되고, 커널은 그 결정을 conntrack(연결 추적 테이블)에 기록해 뒀다가 같은 커넥션의 나머지 패킷을 전부 같은 파드로 보낸다. 노드에서 그 테이블을 열어 보면 결정의 기록이 그대로 있다.
 
@@ -252,6 +283,8 @@ external-api.default.svc.cluster.local. 5 IN CNAME example.com.
 | 분배 주체   | 문 앞의 프록시(다음 절)      | 발신 노드의 iptables + conntrack       |
 | 쏠림의 원인 | 프록시 설정의 영역           | 클라이언트의 keep-alive                |
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=two-fetch" title="브라우저의 fetch와 SSR 안의 fetch는 파드에 닿기까지 겹치는 단계가 없다" aspectRatio="400 / 160" maxHeight={230} />
+
 "로컬에선 됐는데"의 상당수가 이 표의 오른쪽 열에서 나온다. 브라우저에서 잘 되는 URL이 SSR에서 느리거나(ndots), SSR에서 잘 되는 내부 이름이 브라우저에서는 아예 존재하지 않는(클러스터 밖에서는 풀리지 않는 이름) 식이다.
 
 > **단서 노트**: 같은 fetch라도 브라우저와 SSR은 이름 해석, 경로, 분배 주체가 전부 다르다. SSR의 내부 호출은 이 글 앞 절들의 세계(ndots, DNAT, conntrack)를 그대로 지난다.
@@ -270,6 +303,8 @@ k8s-fe-lab-lb   LoadBalancer   10.96.83.209   172.18.0.7    80:30562/TCP
 
 한 Service가 주소 세 개를 동시에 갖고 있다. 1편에서 타입 세 가지를 나열만 했는데, 실제로는 하나를 고르는 선택지라기보다 **서로를 포함하는 레이어**에 가깝다. LoadBalancer는 NodePort(모든 노드에 열리는 30562 포트)를 포함하고, NodePort는 ClusterIP를 포함한다(기본값 기준이며, `allocateLoadBalancerNodePorts: false`로 NodePort 없는 LoadBalancer를 만들 수도 있다). iptables에서도 NodePort로 들어온 패킷이 결국 ClusterIP와 같은 KUBE-SVC 체인으로 합류하는 규칙이 그대로 보인다. 바깥의 로드밸런서가 노드의 포트로 던지면, 거기서부터는 앞 절들에서 본 것과 같은 길이라는 뜻이다.
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=nesting" title="LoadBalancer는 NodePort를, NodePort는 ClusterIP를 포함한다" aspectRatio="400 / 192" maxHeight={271} />
+
 다음으로 Gateway와 HTTPRoute를 만들어 문을 세우고, 이 문이 어느 길로 파드에 닿는지를 쟀다. 방법은 앞 절과 같은 패킷 카운터 대조다. 우리 Service의 KUBE-SVC 체인 카운터를 세 노드에서 전부 0으로 지운 뒤, 경로별로 새 커넥션 10개씩을 보냈다.
 
 | 유입 경로 (각 10회, 새 커넥션) | 카운터가 오른 위치                    |
@@ -280,7 +315,7 @@ k8s-fe-lab-lb   LoadBalancer   10.96.83.209   172.18.0.7    80:30562/TCP
 
 셋 다 kube-proxy의 규칙을 통과했다. 표의 숫자 두 개에는 부연이 필요하다. LB 행의 카운터가 원래 Service의 체인에 잡히지 않은 것은 LB가 별도 Service(k8s-fe-lab-lb)라서다. 원래 체인은 0에 머물고, LB의 프록시가 여러 노드의 NodePort로 뿌린 결과가 자기 몫의 KUBE-SVC 체인에 3+7로 잡혔다. Gateway 행이 10이 아니라 8인 것은 문 앞의 프록시가 업스트림 커넥션을 자체 관리해서 다운스트림 커넥션 수와 어긋날 수 있기 때문인데, 여기서 확인하려던 것은 숫자의 크기보다 카운터가 올랐다는 사실 자체다.
 
-다만 이 결과를 일반화하기는 이르다. 이 실측은 원래 예상과 반대로 나왔다. ingress-nginx를 비롯한 많은 L7 컨트롤러는 [Service를 거치지 않고 EndpointSlice를 직접 구독해서 파드 IP로 바로 프록시하는 것](https://kubernetes.github.io/ingress-nginx/user-guide/miscellaneous/)을 기본으로 삼는다(세션 어피니티나 자체 로드밸런싱 알고리즘을 쓰기 위해서다). 그 우회를 카운터가 멈춰 있는 것으로 보여줄 계획이었는데, 이 환경의 게이트웨이 데이터 플레인(envoy)의 설정을 관리 API로 덤프해 보니 업스트림에 파드 IP 목록 대신 ClusterIP 하나가 들어 있었다(발췌의 cx_total, rq_total 값은 덤프를 뜬 시점의 것이라, 위 10회 실험의 숫자와는 별개다).
+다만 이 결과를 일반화하기는 이르다. 이 실측은 원래 예상과 반대로 나왔다. ingress-nginx를 비롯한 많은 L7 컨트롤러는 [Service를 거치지 않고 EndpointSlice를 직접 구독해서 파드 IP로 바로 프록시하는 것](https://kubernetes.github.io/ingress-nginx/user-guide/miscellaneous/)을 기본으로 삼는다(세션 어피니티, 즉 같은 사용자를 같은 파드로 보내는 기능이나 자체 로드밸런싱 알고리즘을 쓰기 위해서다). 그 우회를 카운터가 멈춰 있는 것으로 보여줄 계획이었는데, 이 환경의 게이트웨이 데이터 플레인(envoy)의 설정을 관리 API로 덤프해 보니 업스트림에 파드 IP 목록 대신 ClusterIP 하나가 들어 있었다(발췌의 cx_total, rq_total 값은 덤프를 뜬 시점의 것이라, 위 10회 실험의 숫자와는 별개다).
 
 ```text
 $ kubectl exec debug -- curl -s http://172.18.0.6:10000/clusters   # 발췌
@@ -314,6 +349,8 @@ $ kubectl port-forward svc/k8s-fe-lab 18081:80   # 이후 10회 요청
 
 10번의 요청이 전부 같은 파드다. **port-forward는 svc를 받아도 로드밸런싱하지 않고 파드 하나를 골라 고정한다.** 그래서 port-forward로 로컬에서 아무리 요청을 보내도 분배 문제는 보이지 않는다.
 
+<LiveDemo src="/demos/k8s-for-frontend-3/index.html?view=port-forward" title="port-forward는 Service를 거치지 않고 API 서버를 통해 파드 하나에 연결된다" aspectRatio="400 / 201" maxHeight={283} />
+
 이 터널이 무엇을 우회하는지는 readiness 실험과 겹쳐 보면 잘 드러난다. 앞 절의 토글로 파드 하나의 readiness를 끄고 EndpointSlice에서 ready=false가 된 것을 확인한 상태에서, 세 경로로 접근해 봤다.
 
 | 접근 경로 (같은 NotReady 파드) | 결과                                       |
@@ -322,7 +359,7 @@ $ kubectl port-forward svc/k8s-fe-lab 18081:80   # 이후 10회 요청
 | 파드 IP로 직접 curl            | 200 OK (프로세스는 멀쩡히 살아 있다)       |
 | 같은 파드로 port-forward       | **200 OK**                                 |
 
-Service의 세계에서 이 파드는 존재하지 않지만, port-forward는 명단(EndpointSlice)도 규칙(iptables)도 거치지 않고 파드에 직결되므로 멀쩡히 응답한다. "port-forward로는 되는데 실서비스에서 안 된다"는 상황의 전형적인 예다. 같은 이유로 NetworkPolicy나 서비스 메시의 mTLS도 이 터널에는 적용되지 않는다.
+Service의 세계에서 이 파드는 존재하지 않지만, port-forward는 명단(EndpointSlice)도 규칙(iptables)도 거치지 않고 파드에 직결되므로 멀쩡히 응답한다. "port-forward로는 되는데 실서비스에서 안 된다"는 상황의 전형적인 예다. 같은 이유로 NetworkPolicy(파드 사이의 통신을 제한하는 규칙)나 서비스 메시의 mTLS(양쪽이 서로 인증서를 확인하는 TLS)도 이 터널에는 적용되지 않는다.
 
 반대 방향의 함정도 있다. 이 터널의 반대쪽 끝에서는 노드의 containerd가 파드의 네트워크 네임스페이스(2편에서 본 격리 장치) 안으로 들어가 127.0.0.1의 대상 포트로 접속한다. 즉 터널의 종착점이 파드 안의 127.0.0.1인데, [2편에서 확인한 HOSTNAME 함정](/2026/08/k8s-for-frontend-2)(Next.js standalone이 파드 IP에만 바인드되는 문제)과 만나면 증상이 뒤집힌다. HOSTNAME을 고치지 않은 이미지를 일부러 배포하고 세 경로로 접근해 봤다.
 
