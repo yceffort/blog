@@ -1,0 +1,300 @@
+<!doctype html>
+<!-- scripts/build-figures.mjs 가 figures/k8s-for-frontend 에서 만든 파일이다. 직접 고치지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k8s-for-frontend-1</title>
+<style>
+:root { color-scheme: light dark; --bg:#fbfaf7;--ink:#252338;--muted:#6a6777;--axis:#b9b4c6;--box:#f1eff5;--pod:#2a6fd6;--pod-bg:#e3ecfa;--service:#0f7a57;--service-bg:#dff1ea;--control:#7a52c7;--control-bg:#ece6f8;--fail:#c44a18;--fail-bg:#fbe6dc }
+@media (prefers-color-scheme: dark) { :root { --bg:#181820;--ink:#f0eef8;--muted:#a9a4ba;--axis:#5d5975;--box:#25242f;--pod:#4f92f0;--pod-bg:#1f2f4a;--service:#25a577;--service-bg:#1a3a31;--control:#a07fee;--control-bg:#32284d;--fail:#e8733f;--fail-bg:#43281f } }
+body { margin: 0; padding: 3%; background: var(--bg); }
+figure { display: none; margin: 0 auto; max-width: 480px; }
+figure.on, figure svg { display: block; }
+/* 색은 scripts/build-figures.mjs 의 LIGHT, DARK 에서 주입한다 */
+svg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard,
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.muted {
+  fill: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.mid {
+  text-anchor: middle;
+}
+.end {
+  text-anchor: end;
+}
+
+/* 대상: 파드는 둥근 사각형(rx 8), 노드는 점선 테두리(rx 12), Service 는 알약(rx 높이의 절반), 컨트롤 플레인은 각진 사각형(rx 2) */
+.pod,
+.service,
+.control,
+.node,
+.box {
+  stroke-width: 1.5;
+}
+.pod {
+  fill: var(--pod-bg);
+  stroke: var(--pod);
+}
+.service {
+  fill: var(--service-bg);
+  stroke: var(--service);
+}
+.control {
+  fill: var(--control-bg);
+  stroke: var(--control);
+}
+.node {
+  fill: none;
+  stroke: var(--axis);
+  stroke-dasharray: 5 4;
+}
+.box {
+  fill: var(--box);
+  stroke: var(--axis);
+}
+.off {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+
+/* 선: 요청은 실선, 제어 신호는 점선, 실패는 주황 실선 */
+.request,
+.signal,
+.fail,
+.axis {
+  fill: none;
+  stroke-width: 2;
+}
+.request {
+  stroke: var(--ink);
+  marker-end: url('#arrow-request');
+}
+.signal {
+  stroke: var(--control);
+  stroke-dasharray: 5 4;
+  marker-end: url('#arrow-signal');
+}
+.fail {
+  stroke: var(--fail);
+  marker-end: url('#arrow-fail');
+}
+.axis {
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+.fail-area {
+  fill: var(--fail-bg);
+}
+.fail-solid {
+  fill: var(--fail);
+}
+.fail-light {
+  fill: var(--fail-bg);
+  stroke: var(--fail);
+  stroke-width: 1.5;
+}
+.tick {
+  fill: none;
+  stroke: var(--pod);
+  stroke-width: 1.5;
+}
+.dot,
+.pod-solid {
+  fill: var(--pod);
+}
+
+/* 시간에 따른 파드 수. 관찰이 끝난 쪽은 닫지 않는다 */
+.stair {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+/* 구성도에서 그 편이 다루는 지점의 번호 */
+.badge {
+  fill: var(--ink);
+}
+text.badge-text {
+  fill: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+text.pod-text {
+  fill: var(--pod);
+}
+text.service-text {
+  fill: var(--service);
+}
+text.control-text {
+  fill: var(--control);
+}
+text.fail-text {
+  fill: var(--fail);
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="cluster">
+<svg viewBox="0 0 400 226">
+  <rect class="control" x="100" y="10" width="288" height="78" rx="2" />
+  <text class="title control-text" x="112" y="30" data-en="Control plane">컨트롤 플레인</text>
+  <rect class="box" x="112" y="42" width="84" height="32" rx="4" />
+  <text class="mid" x="154.0" y="63" data-en="API server">API 서버</text>
+  <rect class="box" x="212" y="42" width="68" height="32" rx="4" />
+  <text class="mid" x="246.0" y="63">etcd</text>
+  <rect class="box" x="296" y="42" width="80" height="32" rx="4" />
+  <text class="mid" x="336.0" y="63" data-en="Scheduler">스케줄러</text>
+  <rect class="box" x="12" y="42" width="64" height="32" rx="4" />
+  <text class="mid" x="44" y="63">kubectl</text>
+  <path class="request" d="M76 58H110" />
+  <rect class="node" x="100" y="122" width="288" height="96" rx="12" />
+  <text class="muted end" x="376" y="208" data-en="Node">노드</text>
+  <rect class="box" x="112" y="136" width="84" height="30" rx="4" />
+  <text class="mid" x="154" y="156">kubelet</text>
+  <rect class="box" x="112" y="178" width="84" height="30" rx="4" />
+  <text class="mid" x="154" y="198">kube-proxy</text>
+  <rect class="pod" x="236" y="136" width="60" height="30" rx="8" />
+  <text class="title pod-text mid" x="266" y="156" data-en="Pod">파드</text>
+  <rect class="pod" x="316" y="136" width="60" height="30" rx="8" />
+  <text class="title pod-text mid" x="346" y="156" data-en="Pod">파드</text>
+  <path class="signal" d="M154 74V134" />
+  <path class="signal" d="M196 151H234" />
+  <path class="signal" d="M216 151V184H346V168" />
+</svg>
+</figure>
+<figure id="deploy">
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="24" y="8" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="26" data-en="Merge">머지</text>
+  <text x="146" y="26" data-en="Code lands on main">코드가 main에 들어간다</text>
+  <path class="request" d="M78 34v10" />
+  <rect class="box" x="24" y="46" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="64">CI</text>
+  <text x="146" y="64" data-en="Builds the image">이미지를 만든다</text>
+  <path class="request" d="M78 72v10" />
+  <rect class="box" x="24" y="84" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="102" data-en="Registry">레지스트리</text>
+  <text x="146" y="102" data-en="Stores the image">이미지를 보관한다</text>
+  <path class="request" d="M78 110v10" />
+  <rect class="control" x="24" y="122" width="108" height="26" rx="2" />
+  <text class="mid" x="78" y="140">Deployment</text>
+  <text x="146" y="140" data-en="Declares the switch to the new image">새 이미지로 바꾸겠다고 선언한다</text>
+  <path class="request" d="M78 148v10" />
+  <rect class="box" x="24" y="160" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="178" data-en="Node">노드</text>
+  <text x="146" y="178" data-en="Pulls the image and starts a pod">이미지를 받아 파드를 띄운다</text>
+  <path class="request" d="M78 186v10" />
+  <rect class="pod" x="24" y="198" width="108" height="26" rx="8" />
+  <text class="mid" x="78" y="216" data-en="Pod">파드</text>
+  <text x="146" y="216" data-en="Takes requests once ready">준비가 끝나면 요청을 받는다</text>
+</svg>
+</figure>
+<figure id="five">
+<svg viewBox="0 0 400 200">
+  <rect class="box" x="12" y="10" width="88" height="32" rx="4" />
+  <text class="title mid" x="56" y="31" data-en="Image">이미지</text>
+  <rect class="control" x="148" y="10" width="120" height="32" rx="2" />
+  <text class="title control-text mid" x="208" y="31">Deployment</text>
+  <rect class="control" x="316" y="10" width="72" height="32" rx="2" />
+  <text class="title control-text mid" x="352" y="31">HPA</text>
+  <path class="signal" d="M316 26H270" />
+  <path class="signal" style="marker-end:none" d="M208 42V62M184 62H352" />
+  <path class="signal" d="M184 62V84" />
+  <rect class="pod" x="148" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="184" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M184 158V120" />
+  <path class="signal" d="M268 62V84" />
+  <rect class="pod" x="232" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="268" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M268 158V120" />
+  <path class="signal" d="M352 62V84" />
+  <rect class="pod" x="316" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="352" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M352 158V120" />
+  <path class="request" d="M56 42V102H146" />
+  <rect class="service" x="148" y="158" width="240" height="32" rx="16" />
+  <text class="title service-text mid" x="268" y="179">Service</text>
+  <text class="end" x="94" y="179" data-en="Requests">요청</text>
+  <path class="request" d="M100 174H146" />
+</svg>
+</figure>
+<figure id="request">
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="24" y="8" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="26" data-en="Browser">브라우저</text>
+  <path class="request" d="M78 34v10" />
+  <rect class="box" x="24" y="46" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="64">CDN</text>
+  <text x="146" y="64" data-en="JS bundles and images are served here">JS 번들과 이미지는 여기서 응답한다</text>
+  <path class="request" d="M78 72v10" />
+  <rect class="box" x="24" y="84" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="102" data-en="Load balancer">로드밸런서</text>
+  <path class="request" d="M78 110v10" />
+  <rect class="box" x="24" y="122" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="140">Ingress</text>
+  <text x="146" y="140" data-en="Routes by domain and path">도메인과 경로를 보고 나눈다</text>
+  <path class="request" d="M78 148v10" />
+  <rect class="service" x="24" y="160" width="108" height="26" rx="13" />
+  <text class="mid" x="78" y="178">Service</text>
+  <path class="request" d="M78 186v10" />
+  <rect class="pod" x="24" y="198" width="108" height="26" rx="8" />
+  <text class="mid" x="78" y="216" data-en="Pod">파드</text>
+  <text x="146" y="216" data-en="Renders the HTML">HTML을 만들어 응답한다</text>
+  <rect class="pod" x="256" y="160" width="132" height="26" rx="8" />
+  <text class="mid" x="322" y="178" data-en="BFF in the cluster">클러스터 안의 BFF</text>
+  <path class="request" d="M256 173H134" />
+  <text class="muted mid" x="196" y="166" data-en="internal DNS">내부 DNS</text>
+</svg>
+</figure>
+<figure id="rollout">
+<svg viewBox="0 0 400 180">
+  <rect class="box" x="92" y="8" width="12" height="12" rx="2" />
+  <text x="110" y="18" data-en="Old version">옛 버전</text>
+  <rect class="pod" x="204" y="8" width="12" height="12" rx="2" />
+  <text x="222" y="18" data-en="New version">새 버전</text>
+  <text x="24" y="52" data-en="Start">시작</text>
+  <rect class="box" x="108" y="34" width="80" height="26" rx="8" />
+  <rect class="box" x="200" y="34" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="34" width="80" height="26" rx="8" />
+  <text x="24" y="88" data-en="1 replaced">1개 교체</text>
+  <rect class="pod" x="108" y="70" width="80" height="26" rx="8" />
+  <rect class="box" x="200" y="70" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="70" width="80" height="26" rx="8" />
+  <text x="24" y="124" data-en="2 replaced">2개 교체</text>
+  <rect class="pod" x="108" y="106" width="80" height="26" rx="8" />
+  <rect class="pod" x="200" y="106" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="106" width="80" height="26" rx="8" />
+  <text x="24" y="160" data-en="Done">끝</text>
+  <rect class="pod" x="108" y="142" width="80" height="26" rx="8" />
+  <rect class="pod" x="200" y="142" width="80" height="26" rx="8" />
+  <rect class="pod" x="292" y="142" width="80" height="26" rx="8" />
+</svg>
+</figure>
+<script>
+const params = new URLSearchParams(location.search)
+document.getElementById(params.get('view'))?.classList.add('on')
+if (params.get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+}
+</script>
+</body>
+</html>

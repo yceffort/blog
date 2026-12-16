@@ -1,0 +1,26 @@
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="24" y="8" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="26" data-en="Browser">브라우저</text>
+  <path class="request" d="M78 34v10" />
+  <rect class="box" x="24" y="46" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="64">CDN</text>
+  <text x="146" y="64" data-en="JS bundles and images are served here">JS 번들과 이미지는 여기서 응답한다</text>
+  <path class="request" d="M78 72v10" />
+  <rect class="box" x="24" y="84" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="102" data-en="Load balancer">로드밸런서</text>
+  <path class="request" d="M78 110v10" />
+  <rect class="box" x="24" y="122" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="140">Ingress</text>
+  <text x="146" y="140" data-en="Routes by domain and path">도메인과 경로를 보고 나눈다</text>
+  <path class="request" d="M78 148v10" />
+  <rect class="service" x="24" y="160" width="108" height="26" rx="13" />
+  <text class="mid" x="78" y="178">Service</text>
+  <path class="request" d="M78 186v10" />
+  <rect class="pod" x="24" y="198" width="108" height="26" rx="8" />
+  <text class="mid" x="78" y="216" data-en="Pod">파드</text>
+  <text x="146" y="216" data-en="Renders the HTML">HTML을 만들어 응답한다</text>
+  <rect class="pod" x="256" y="160" width="132" height="26" rx="8" />
+  <text class="mid" x="322" y="178" data-en="BFF in the cluster">클러스터 안의 BFF</text>
+  <path class="request" d="M256 173H134" />
+  <text class="muted mid" x="196" y="166" data-en="internal DNS">내부 DNS</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="24" y="8" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="26" data-en="Merge">머지</text>
+  <text x="146" y="26" data-en="Code lands on main">코드가 main에 들어간다</text>
+  <path class="request" d="M78 34v10" />
+  <rect class="box" x="24" y="46" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="64">CI</text>
+  <text x="146" y="64" data-en="Builds the image">이미지를 만든다</text>
+  <path class="request" d="M78 72v10" />
+  <rect class="box" x="24" y="84" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="102" data-en="Registry">레지스트리</text>
+  <text x="146" y="102" data-en="Stores the image">이미지를 보관한다</text>
+  <path class="request" d="M78 110v10" />
+  <rect class="control" x="24" y="122" width="108" height="26" rx="2" />
+  <text class="mid" x="78" y="140">Deployment</text>
+  <text x="146" y="140" data-en="Declares the switch to the new image">새 이미지로 바꾸겠다고 선언한다</text>
+  <path class="request" d="M78 148v10" />
+  <rect class="box" x="24" y="160" width="108" height="26" rx="4" />
+  <text class="mid" x="78" y="178" data-en="Node">노드</text>
+  <text x="146" y="178" data-en="Pulls the image and starts a pod">이미지를 받아 파드를 띄운다</text>
+  <path class="request" d="M78 186v10" />
+  <rect class="pod" x="24" y="198" width="108" height="26" rx="8" />
+  <text class="mid" x="78" y="216" data-en="Pod">파드</text>
+  <text x="146" y="216" data-en="Takes requests once ready">준비가 끝나면 요청을 받는다</text>
+</svg>

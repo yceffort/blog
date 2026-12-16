@@ -1,0 +1,22 @@
+<svg viewBox="0 0 400 180">
+  <rect class="box" x="92" y="8" width="12" height="12" rx="2" />
+  <text x="110" y="18" data-en="Old version">옛 버전</text>
+  <rect class="pod" x="204" y="8" width="12" height="12" rx="2" />
+  <text x="222" y="18" data-en="New version">새 버전</text>
+  <text x="24" y="52" data-en="Start">시작</text>
+  <rect class="box" x="108" y="34" width="80" height="26" rx="8" />
+  <rect class="box" x="200" y="34" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="34" width="80" height="26" rx="8" />
+  <text x="24" y="88" data-en="1 replaced">1개 교체</text>
+  <rect class="pod" x="108" y="70" width="80" height="26" rx="8" />
+  <rect class="box" x="200" y="70" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="70" width="80" height="26" rx="8" />
+  <text x="24" y="124" data-en="2 replaced">2개 교체</text>
+  <rect class="pod" x="108" y="106" width="80" height="26" rx="8" />
+  <rect class="pod" x="200" y="106" width="80" height="26" rx="8" />
+  <rect class="box" x="292" y="106" width="80" height="26" rx="8" />
+  <text x="24" y="160" data-en="Done">끝</text>
+  <rect class="pod" x="108" y="142" width="80" height="26" rx="8" />
+  <rect class="pod" x="200" y="142" width="80" height="26" rx="8" />
+  <rect class="pod" x="292" y="142" width="80" height="26" rx="8" />
+</svg>

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 400 200">
+  <rect class="box" x="12" y="10" width="88" height="32" rx="4" />
+  <text class="title mid" x="56" y="31" data-en="Image">이미지</text>
+  <rect class="control" x="148" y="10" width="120" height="32" rx="2" />
+  <text class="title control-text mid" x="208" y="31">Deployment</text>
+  <rect class="control" x="316" y="10" width="72" height="32" rx="2" />
+  <text class="title control-text mid" x="352" y="31">HPA</text>
+  <path class="signal" d="M316 26H270" />
+  <path class="signal" style="marker-end:none" d="M208 42V62M184 62H352" />
+  <path class="signal" d="M184 62V84" />
+  <rect class="pod" x="148" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="184" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M184 158V120" />
+  <path class="signal" d="M268 62V84" />
+  <rect class="pod" x="232" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="268" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M268 158V120" />
+  <path class="signal" d="M352 62V84" />
+  <rect class="pod" x="316" y="86" width="72" height="32" rx="8" />
+  <text class="title pod-text mid" x="352" y="107" data-en="Pod">파드</text>
+  <path class="request" d="M352 158V120" />
+  <path class="request" d="M56 42V102H146" />
+  <rect class="service" x="148" y="158" width="240" height="32" rx="16" />
+  <text class="title service-text mid" x="268" y="179">Service</text>
+  <text class="end" x="94" y="179" data-en="Requests">요청</text>
+  <path class="request" d="M100 174H146" />
+</svg>
