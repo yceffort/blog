@@ -8,7 +8,7 @@ tags:
   - v8
 published: true
 date: 2026-08-03 21:00:00
-updated: 2026-08-09 18:15:27
+updated: 2026-12-16 16:23:30
 description: 'I added one GC tuning flag to the same workload and peak RSS rose from 201MB to 593MB while the live data stayed the same. This post measures V8 New Space directly to trace why, and proposes three criteria frontend developers can use to size a Node.js pod.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 6
@@ -491,7 +491,7 @@ If this value (MiB) exceeds the container memory limit, V8 believes it has more 
 kubectl get pods -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[0].restartCount}{"\t"}{.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}{end}'
 ```
 
-Exit code 137 means OOMKill. If the restart count is 0 but pm2 runs inside the pod, it is worth suspecting worker OOMKills hiding behind pm2.
+Exit code 137 with `OOMKilled` as the Reason means the container died for exceeding its memory limit. 137 also appears when a pod is force-killed after its grace period, so the number alone does not tell you which. If the restart count is 0 but pm2 runs inside the pod, it is worth suspecting worker OOMKills hiding behind pm2.
 
 **4. See what PID 1 is.**
 

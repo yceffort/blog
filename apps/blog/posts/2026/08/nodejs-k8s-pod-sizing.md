@@ -8,7 +8,7 @@ tags:
   - v8
 published: true
 date: 2026-08-03 21:00:00
-updated: 2026-11-21 22:16:04
+updated: 2026-12-16 16:23:30
 description: '같은 워크로드에 GC 튜닝 플래그 한 줄을 붙였더니 살아 있는 데이터는 그대로인데 201MB에서 593MB로 늘어난 peak RSS. V8 New Space를 직접 측정해 그 이유를 따라가며 정리한, 프론트엔드 개발자를 위한 Node.js 파드 사이징의 세 가지 기준'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 6
@@ -495,7 +495,7 @@ kubectl exec deploy/my-app -- node -p "require('v8').getHeapStatistics().heap_si
 kubectl get pods -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[0].restartCount}{"\t"}{.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}{end}'
 ```
 
-exit code 137이 보이면 OOMKill이다. 재시작 카운트는 0인데 파드 안에서 pm2를 쓰고 있다면, 워커 OOMKill이 pm2 뒤에 숨어 있지 않은지 의심해 볼 만하다.
+exit code 137과 함께 Reason에 `OOMKilled`가 찍혀 있으면 메모리 한도를 넘어 죽은 것이다. 137은 종료 유예 시간을 넘겨 강제 종료됐을 때도 나오므로 숫자만으로는 구분할 수 없다. 재시작 카운트는 0인데 파드 안에서 pm2를 쓰고 있다면, 워커 OOMKill이 pm2 뒤에 숨어 있지 않은지 의심해 볼 만하다.
 
 **4. PID 1이 무엇인지 본다.**
 
