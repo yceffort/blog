@@ -3,7 +3,7 @@
   <text class="mid" x="200" y="28" data-en="Load goes past what the pods can handle">부하가 처리 한계를 넘는다</text>
   <path class="request" d="M200 38v13" />
   <rect class="pod" x="40" y="53" width="320" height="30" rx="8" />
-  <text class="mid" x="200" y="73" data-en="Readiness checks get no answer within 1 second">readiness 검사가 1초 안에 응답받지 못한다</text>
+  <text class="mid" x="200" y="73" data-en="Readiness checks time out 3 times in a row">readiness 검사가 3번 연속 시간을 넘긴다</text>
   <path class="request" d="M200 83v13" />
   <rect class="pod" x="40" y="98" width="320" height="30" rx="8" />
   <text class="mid" x="200" y="118" data-en="Every pod turns NotReady">파드가 모두 NotReady가 된다</text>

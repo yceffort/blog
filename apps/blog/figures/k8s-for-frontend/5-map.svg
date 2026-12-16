@@ -1,6 +1,6 @@
 <svg viewBox="0 0 400 216">
   <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
-  <text class="title control-text mid" x="260" y="32" data-en="HPA (control plane)">HPA (컨트롤 플레인)</text>
+  <text class="title control-text mid" x="260" y="32" data-en="Control plane: HPA, scheduler">컨트롤 플레인: HPA, 스케줄러</text>
 
   <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
   <text class="muted" x="204" y="104" data-en="Node">노드</text>

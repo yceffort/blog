@@ -158,7 +158,7 @@ text.fail-text {
   <text class="mid" x="200" y="28" data-en="Load goes past what the pods can handle">부하가 처리 한계를 넘는다</text>
   <path class="request" d="M200 38v13" />
   <rect class="pod" x="40" y="53" width="320" height="30" rx="8" />
-  <text class="mid" x="200" y="73" data-en="Readiness checks get no answer within 1 second">readiness 검사가 1초 안에 응답받지 못한다</text>
+  <text class="mid" x="200" y="73" data-en="Readiness checks time out 3 times in a row">readiness 검사가 3번 연속 시간을 넘긴다</text>
   <path class="request" d="M200 83v13" />
   <rect class="pod" x="40" y="98" width="320" height="30" rx="8" />
   <text class="mid" x="200" y="118" data-en="Every pod turns NotReady">파드가 모두 NotReady가 된다</text>
@@ -223,7 +223,7 @@ text.fail-text {
 <figure id="map">
 <svg viewBox="0 0 400 216">
   <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
-  <text class="title control-text mid" x="260" y="32" data-en="HPA (control plane)">HPA (컨트롤 플레인)</text>
+  <text class="title control-text mid" x="260" y="32" data-en="Control plane: HPA, scheduler">컨트롤 플레인: HPA, 스케줄러</text>
 
   <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
   <text class="muted" x="204" y="104" data-en="Node">노드</text>
@@ -279,7 +279,7 @@ text.fail-text {
   <path class="stair" d="M24.0 74H48.5V50H81.3V44H342.5" />
   <text class="title mid" x="36" y="68">3</text>
   <text class="title mid" x="65" y="44">7</text>
-  <text class="title mid" x="209" y="38" data-en="8 pods at 51s">51초에 8개</text>
+  <text class="title mid" x="209" y="38" data-en="8 pods at 52.5s">52.5초에 8개</text>
   <path class="axis" d="M16 92H392" />
 
   <text class="title" x="24" y="122" data-en="After the load is removed">부하가 사라진 뒤</text>

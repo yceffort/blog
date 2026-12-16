@@ -4,7 +4,7 @@
   <path class="stair" d="M24.0 74H48.5V50H81.3V44H342.5" />
   <text class="title mid" x="36" y="68">3</text>
   <text class="title mid" x="65" y="44">7</text>
-  <text class="title mid" x="209" y="38" data-en="8 pods at 51s">51초에 8개</text>
+  <text class="title mid" x="209" y="38" data-en="8 pods at 52.5s">52.5초에 8개</text>
   <path class="axis" d="M16 92H392" />
 
   <text class="title" x="24" y="122" data-en="After the load is removed">부하가 사라진 뒤</text>
