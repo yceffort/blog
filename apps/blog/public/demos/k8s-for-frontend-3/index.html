@@ -251,7 +251,7 @@ text.fail-text {
 </figure>
 <figure id="skew">
 <svg viewBox="0 0 400 182">
-  <text class="title" x="24" y="20" data-en="30 requests reusing one connection">연결 하나를 재사용한 요청 30번</text>
+  <text class="title" x="24" y="20" data-en="30 requests over reused connections">연결을 재사용한 요청 30번</text>
   <text x="24" y="42" data-en="Pod 1">파드 1</text>
   <circle class="dot" cx="76.0" cy="38" r="3.6" />
   <circle class="dot" cx="85.6" cy="38" r="3.6" />
@@ -296,10 +296,7 @@ text.fail-text {
   <circle class="dot" cx="104.8" cy="132" r="3.6" />
   <circle class="dot" cx="114.4" cy="132" r="3.6" />
   <circle class="dot" cx="124.0" cy="132" r="3.6" />
-  <circle class="dot" cx="133.6" cy="132" r="3.6" />
-  <circle class="dot" cx="143.2" cy="132" r="3.6" />
-  <circle class="dot" cx="152.8" cy="132" r="3.6" />
-  <text class="muted" x="164.39999999999998" y="136">9</text>
+  <text class="muted" x="135.6" y="136">6</text>
   <text x="24" y="156" data-en="Pod 2">파드 2</text>
   <circle class="dot" cx="76.0" cy="152" r="3.6" />
   <circle class="dot" cx="85.6" cy="152" r="3.6" />
@@ -307,7 +304,10 @@ text.fail-text {
   <circle class="dot" cx="104.8" cy="152" r="3.6" />
   <circle class="dot" cx="114.4" cy="152" r="3.6" />
   <circle class="dot" cx="124.0" cy="152" r="3.6" />
-  <text class="muted" x="135.6" y="156">6</text>
+  <circle class="dot" cx="133.6" cy="152" r="3.6" />
+  <circle class="dot" cx="143.2" cy="152" r="3.6" />
+  <circle class="dot" cx="152.8" cy="152" r="3.6" />
+  <text class="muted" x="164.4" y="156">9</text>
   <text x="24" y="176" data-en="Pod 3">파드 3</text>
   <circle class="dot" cx="76.0" cy="172" r="3.6" />
   <circle class="dot" cx="85.6" cy="172" r="3.6" />
@@ -319,28 +319,33 @@ text.fail-text {
 </svg>
 </figure>
 <figure id="two-fetch">
-<svg viewBox="0 0 400 142">
+<svg viewBox="0 0 400 154">
   <text class="title" x="12" y="20" data-en="fetch in the browser">브라우저의 fetch</text>
-  <rect class="box" x="12" y="32" width="80" height="32" rx="4" />
-  <text class="mid" x="52.0" y="53" data-en="Public DNS">퍼블릭 DNS</text>
-  <path class="request" d="M92 48H110" />
-  <rect class="box" x="112" y="32" width="76" height="32" rx="4" />
-  <text class="mid" x="150.0" y="53">CDN, LB</text>
-  <path class="request" d="M188 48H206" />
-  <rect class="box" x="208" y="32" width="76" height="32" rx="4" />
-  <text class="mid" x="246.0" y="53">Gateway</text>
-  <path class="request" d="M284 48H302" />
-  <rect class="pod" x="304" y="32" width="84" height="32" rx="8" />
-  <text class="mid" x="346.0" y="53" data-en="Pod">파드</text>
-  <text class="title" x="12" y="92" data-en="fetch inside SSR">SSR 안의 fetch</text>
-  <rect class="box" x="12" y="104" width="80" height="32" rx="4" />
-  <text class="mid" x="52.0" y="125">CoreDNS</text>
-  <path class="request" d="M92 120H110" />
-  <rect class="control" x="112" y="104" width="172" height="32" rx="2" />
-  <text class="mid" x="198.0" y="125" data-en="Node rules">노드의 규칙</text>
-  <path class="request" d="M284 120H302" />
-  <rect class="pod" x="304" y="104" width="84" height="32" rx="8" />
-  <text class="mid" x="346.0" y="125" data-en="Pod">파드</text>
+  <text class="muted end" x="388" y="20" data-en="name resolved by public DNS">이름은 퍼블릭 DNS가 해석한다</text>
+  <rect class="box" x="12" y="32" width="64" height="32" rx="4" />
+  <text class="mid" x="44" y="53" data-en="Browser">브라우저</text>
+  <path class="request" d="M76 48H90" />
+  <rect class="box" x="92" y="32" width="62" height="32" rx="4" />
+  <text class="mid" x="123" y="53">CDN, LB</text>
+  <path class="request" d="M154 48H168" />
+  <rect class="box" x="170" y="32" width="62" height="32" rx="4" />
+  <text class="mid" x="201" y="53">Gateway</text>
+  <path class="request" d="M232 48H246" />
+  <rect class="control" x="248" y="32" width="72" height="32" rx="2" />
+  <text class="mid" x="284" y="53" data-en="Node rules">노드의 규칙</text>
+  <path class="request" d="M320 48H334" />
+  <rect class="pod" x="336" y="32" width="52" height="32" rx="8" />
+  <text class="mid" x="362" y="53" data-en="Pod">파드</text>
+  <text class="title" x="12" y="104" data-en="fetch inside SSR">SSR 안의 fetch</text>
+  <text class="muted end" x="388" y="104" data-en="name resolved by CoreDNS">이름은 CoreDNS가 해석한다</text>
+  <rect class="pod" x="12" y="116" width="64" height="32" rx="8" />
+  <text class="mid" x="44" y="137" data-en="SSR pod">SSR 파드</text>
+  <path class="request" d="M76 132H246" />
+  <rect class="control" x="248" y="116" width="72" height="32" rx="2" />
+  <text class="mid" x="284" y="137" data-en="Node rules">노드의 규칙</text>
+  <path class="request" d="M320 132H334" />
+  <rect class="pod" x="336" y="116" width="52" height="32" rx="8" />
+  <text class="mid" x="362" y="137" data-en="Pod">파드</text>
 </svg>
 </figure>
 <script>
