@@ -7,6 +7,7 @@ tags:
   - backend
 published: true
 date: 2026-08-10 12:00:00
+updated: 2026-12-16 14:58:05
 description: 'Raise traffic 12x and it takes 31.5 seconds for a new pod to receive its first request, 22.5 of them spent before the HPA notices the load. The post also covers the conditions under which the autoscaler stops responding in the five minutes right after a deploy, why scale-down comes down in steps, why memory-based HPA does not fit Node apps, and scaling ahead of time with KEDA.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 5
@@ -137,7 +138,7 @@ Now the autopsy promised in the opening. This phenomenon was not in the plan. I 
 | First traffic to new pods                               | +157 to 180s    |
 | p95 recovered to 889ms                                  | +225s           |
 
-desired did not budge from 3 for 146.7 seconds. Meanwhile p95 soared to 18.7 seconds, and **27% of 20,138 requests failed** (mostly TIMEOUT, 5,255 of them). The load did not wake the autoscaler; it put it to sleep. The HPA event originals from that stretch state the cause of death plainly.
+desired did not budge from 3 for 146.7 seconds. Meanwhile p95 soared to 18.7 seconds, and **27% of requests failed**: 5,452 of 20,138 (5,255 TIMEOUT, 149 ECONNREFUSED, 48 ECONNRESET). The load did not wake the autoscaler; it put it to sleep. The HPA event originals from that stretch state the cause of death plainly.
 
 ```text
 $ kubectl describe hpa autoscale-lab   # events excerpt from the blind stretch
