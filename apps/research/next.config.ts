@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       {source: '/llms-full.txt', destination: '/api/llms-full'},
       // public/lab 아래 정적 데모를 디렉터리 경로로도 연다
       {source: '/lab/:dir', destination: '/lab/:dir/index.html'},
+      // public/decks 아래 HTML 덱. 목록과 marp 뷰어를 거치지 않고 주소로만 연다
+      {source: '/decks/:slug', destination: '/decks/:slug/index.html'},
     ]
   },
 }
