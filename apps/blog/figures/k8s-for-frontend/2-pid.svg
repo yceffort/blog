@@ -3,12 +3,12 @@
   <text class="title" x="28" y="30" data-en="Host (Linux)">호스트(리눅스)</text>
   <rect class="box" x="28" y="64" width="124" height="56" rx="4" />
   <text class="mid" x="90" y="88">containerd-shim</text>
-  <text class="mono mid muted" x="90" y="108">PID 7632</text>
+  <text class="mono mid muted" x="90" y="108">PID 6656</text>
   <path class="request" d="M152 92H204" />
   <rect class="pod off" x="190" y="40" width="184" height="104" rx="8" />
   <text class="title pod-text" x="204" y="58" data-en="Container">컨테이너</text>
   <rect class="box" x="206" y="66" width="152" height="66" rx="4" />
   <text class="title mid" x="282" y="84">next-server</text>
   <text class="mid" x="282" y="103" data-en="Inside: PID 1">안에서 보면 PID 1</text>
-  <text class="mid" x="282" y="122" data-en="Outside: PID 7656">밖에서 보면 PID 7656</text>
+  <text class="mid" x="282" y="122" data-en="Outside: PID 6680">밖에서 보면 PID 6680</text>
 </svg>

@@ -19,8 +19,8 @@
   <text class="title" x="85" y="167">304MB</text>
   <text class="muted" x="48" y="180">91MB</text>
   <text x="24" y="200" data-en="runner on node:24-alpine">러너만 node:24-alpine</text>
-  <rect class="pod" x="24" y="207" width="36.4" height="11" rx="2" />
+  <rect class="pod" x="24" y="207" width="36.6" height="11" rx="2" />
   <rect class="pod-solid" x="24" y="220" width="12.1" height="11" rx="2" />
-  <text class="title" x="68" y="217">208MB</text>
+  <text class="title" x="68" y="217">209MB</text>
   <text class="muted" x="44" y="230">69MB</text>
 </svg>

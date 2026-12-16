@@ -25,6 +25,6 @@
   <path class="signal" d="M68 186v10" />
   <rect class="pod" x="12" y="198" width="112" height="26" rx="8" />
   <text class="mid" x="68" y="216" data-en="Pod">파드</text>
-  <text x="136" y="216" data-en="takes requests after 0.97s">0.97초 뒤 요청을 받는다</text>
+  <text x="136" y="216" data-en="both ready in 0.97s">0.97초 만에 둘 다 준비된다</text>
   <text class="mono end muted" x="388" y="216">Ready</text>
 </svg>
