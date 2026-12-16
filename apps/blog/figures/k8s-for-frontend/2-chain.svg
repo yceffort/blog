@@ -1,0 +1,30 @@
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="12" y="8" width="112" height="26" rx="4" />
+  <text class="mid" x="68" y="26">kubectl apply</text>
+  <text x="136" y="26" data-en="submits a Deployment">Deployment를 제출한다</text>
+  <path class="signal" d="M68 34v10" />
+  <rect class="control" x="12" y="46" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="64">Deployment</text>
+  <text x="136" y="64" data-en="creates a ReplicaSet">ReplicaSet을 만든다</text>
+  <text class="mono end muted" x="388" y="64">ScalingReplicaSet</text>
+  <path class="signal" d="M68 72v10" />
+  <rect class="control" x="12" y="84" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="102">ReplicaSet</text>
+  <text x="136" y="102" data-en="creates 2 pods">파드 2개를 만든다</text>
+  <text class="mono end muted" x="388" y="102">SuccessfulCreate</text>
+  <path class="signal" d="M68 110v10" />
+  <rect class="control" x="12" y="122" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="140" data-en="Scheduler">스케줄러</text>
+  <text x="136" y="140" data-en="picks a node">노드를 고른다</text>
+  <text class="mono end muted" x="388" y="140">Scheduled</text>
+  <path class="signal" d="M68 148v10" />
+  <rect class="box" x="12" y="160" width="112" height="26" rx="4" />
+  <text class="mid" x="68" y="178">kubelet</text>
+  <text x="136" y="178" data-en="runs the container">컨테이너를 실행한다</text>
+  <text class="mono end muted" x="388" y="178">Created, Started</text>
+  <path class="signal" d="M68 186v10" />
+  <rect class="pod" x="12" y="198" width="112" height="26" rx="8" />
+  <text class="mid" x="68" y="216" data-en="Pod">파드</text>
+  <text x="136" y="216" data-en="takes requests after 0.97s">0.97초 뒤 요청을 받는다</text>
+  <text class="mono end muted" x="388" y="216">Ready</text>
+</svg>

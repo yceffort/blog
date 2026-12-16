@@ -1,0 +1,283 @@
+<!doctype html>
+<!-- scripts/build-figures.mjs 가 figures/k8s-for-frontend 에서 만든 파일이다. 직접 고치지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k8s-for-frontend-2</title>
+<style>
+:root { color-scheme: light dark; --bg:#fbfaf7;--ink:#252338;--muted:#6a6777;--axis:#b9b4c6;--box:#f1eff5;--pod:#2a6fd6;--pod-bg:#e3ecfa;--service:#0f7a57;--service-bg:#dff1ea;--control:#7a52c7;--control-bg:#ece6f8;--fail:#c44a18;--fail-bg:#fbe6dc }
+@media (prefers-color-scheme: dark) { :root { --bg:#181820;--ink:#f0eef8;--muted:#a9a4ba;--axis:#5d5975;--box:#25242f;--pod:#4f92f0;--pod-bg:#1f2f4a;--service:#25a577;--service-bg:#1a3a31;--control:#a07fee;--control-bg:#32284d;--fail:#e8733f;--fail-bg:#43281f } }
+body { margin: 0; padding: 3%; background: var(--bg); }
+figure { display: none; margin: 0 auto; max-width: 480px; }
+figure.on, figure svg { display: block; }
+/* 색은 scripts/build-figures.mjs 의 LIGHT, DARK 에서 주입한다 */
+svg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard,
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.muted {
+  fill: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.mid {
+  text-anchor: middle;
+}
+.end {
+  text-anchor: end;
+}
+
+/* 대상: 파드는 둥근 사각형(rx 8), 노드는 점선 테두리(rx 12), Service 는 알약(rx 높이의 절반), 컨트롤 플레인은 각진 사각형(rx 2) */
+.pod,
+.service,
+.control,
+.node,
+.box {
+  stroke-width: 1.5;
+}
+.pod {
+  fill: var(--pod-bg);
+  stroke: var(--pod);
+}
+.service {
+  fill: var(--service-bg);
+  stroke: var(--service);
+}
+.control {
+  fill: var(--control-bg);
+  stroke: var(--control);
+}
+.node {
+  fill: none;
+  stroke: var(--axis);
+  stroke-dasharray: 5 4;
+}
+.box {
+  fill: var(--box);
+  stroke: var(--axis);
+}
+.off {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+
+/* 선: 요청은 실선, 제어 신호는 점선, 실패는 주황 실선 */
+.request,
+.signal,
+.fail,
+.axis {
+  fill: none;
+  stroke-width: 2;
+}
+.request {
+  stroke: var(--ink);
+  marker-end: url('#arrow-request');
+}
+.signal {
+  stroke: var(--control);
+  stroke-dasharray: 5 4;
+  marker-end: url('#arrow-signal');
+}
+.fail {
+  stroke: var(--fail);
+  marker-end: url('#arrow-fail');
+}
+.axis {
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+.fail-area {
+  fill: var(--fail-bg);
+}
+.fail-solid {
+  fill: var(--fail);
+}
+.fail-light {
+  fill: var(--fail-bg);
+  stroke: var(--fail);
+  stroke-width: 1.5;
+}
+.tick {
+  fill: none;
+  stroke: var(--pod);
+  stroke-width: 1.5;
+}
+.dot,
+.pod-solid {
+  fill: var(--pod);
+}
+
+/* 시간에 따른 파드 수. 관찰이 끝난 쪽은 닫지 않는다 */
+.stair {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+/* 구성도에서 그 편이 다루는 지점의 번호 */
+.badge {
+  fill: var(--ink);
+}
+text.badge-text {
+  fill: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+text.pod-text {
+  fill: var(--pod);
+}
+text.service-text {
+  fill: var(--service);
+}
+text.control-text {
+  fill: var(--control);
+}
+text.fail-text {
+  fill: var(--fail);
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="chain">
+<svg viewBox="0 0 400 232">
+  <rect class="box" x="12" y="8" width="112" height="26" rx="4" />
+  <text class="mid" x="68" y="26">kubectl apply</text>
+  <text x="136" y="26" data-en="submits a Deployment">Deployment를 제출한다</text>
+  <path class="signal" d="M68 34v10" />
+  <rect class="control" x="12" y="46" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="64">Deployment</text>
+  <text x="136" y="64" data-en="creates a ReplicaSet">ReplicaSet을 만든다</text>
+  <text class="mono end muted" x="388" y="64">ScalingReplicaSet</text>
+  <path class="signal" d="M68 72v10" />
+  <rect class="control" x="12" y="84" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="102">ReplicaSet</text>
+  <text x="136" y="102" data-en="creates 2 pods">파드 2개를 만든다</text>
+  <text class="mono end muted" x="388" y="102">SuccessfulCreate</text>
+  <path class="signal" d="M68 110v10" />
+  <rect class="control" x="12" y="122" width="112" height="26" rx="2" />
+  <text class="mid" x="68" y="140" data-en="Scheduler">스케줄러</text>
+  <text x="136" y="140" data-en="picks a node">노드를 고른다</text>
+  <text class="mono end muted" x="388" y="140">Scheduled</text>
+  <path class="signal" d="M68 148v10" />
+  <rect class="box" x="12" y="160" width="112" height="26" rx="4" />
+  <text class="mid" x="68" y="178">kubelet</text>
+  <text x="136" y="178" data-en="runs the container">컨테이너를 실행한다</text>
+  <text class="mono end muted" x="388" y="178">Created, Started</text>
+  <path class="signal" d="M68 186v10" />
+  <rect class="pod" x="12" y="198" width="112" height="26" rx="8" />
+  <text class="mid" x="68" y="216" data-en="Pod">파드</text>
+  <text x="136" y="216" data-en="takes requests after 0.97s">0.97초 뒤 요청을 받는다</text>
+  <text class="mono end muted" x="388" y="216">Ready</text>
+</svg>
+</figure>
+<figure id="image-size">
+<svg viewBox="0 0 400 238">
+  <rect class="pod" x="24" y="10" width="12" height="12" rx="2" />
+  <text x="42" y="20" data-en="On disk">디스크에 놓인 크기</text>
+  <rect class="pod-solid" x="184" y="10" width="12" height="12" rx="2" />
+  <text x="202" y="20" data-en="Transferred">전송 크기</text>
+  <text x="24" y="50" data-en="node:24, full node_modules">node:24, 전체 node_modules</text>
+  <rect class="pod" x="24" y="57" width="300.0" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="70" width="103.2" height="11" rx="2" />
+  <text class="title" x="332" y="67">1,715MB</text>
+  <text class="muted" x="135" y="80">590MB</text>
+  <text x="24" y="100">node:24-slim</text>
+  <rect class="pod" x="24" y="107" width="134.2" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="120" width="47.2" height="11" rx="2" />
+  <text class="title" x="166" y="117">767MB</text>
+  <text class="muted" x="79" y="130">270MB</text>
+  <text x="24" y="150" data-en="multi-stage and standalone">멀티스테이지와 standalone</text>
+  <rect class="pod" x="24" y="157" width="53.2" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="170" width="15.9" height="11" rx="2" />
+  <text class="title" x="85" y="167">304MB</text>
+  <text class="muted" x="48" y="180">91MB</text>
+  <text x="24" y="200" data-en="runner on node:24-alpine">러너만 node:24-alpine</text>
+  <rect class="pod" x="24" y="207" width="36.4" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="220" width="12.1" height="11" rx="2" />
+  <text class="title" x="68" y="217">208MB</text>
+  <text class="muted" x="44" y="230">69MB</text>
+</svg>
+</figure>
+<figure id="layers">
+<svg viewBox="0 0 400 216">
+  <rect class="fail-solid" x="24" y="14" width="100" height="4.7" />
+  <text class="title" x="146" y="18" data-en="App build output (.next) 42.5MB">앱 빌드 산출물(.next) 42.5MB</text>
+  <rect class="pod" x="24" y="20.7" width="100" height="50.7" />
+  <text x="146" y="51">node_modules 458MB</text>
+  <rect class="box" x="24" y="71.4" width="100" height="23.8" />
+  <text x="146" y="88" data-en="Node.js and yarn 215MB">Node.js와 yarn 215MB</text>
+  <rect class="box" x="24" y="95.2" width="100" height="65.6" />
+  <text x="146" y="133" data-en="Build tools such as gcc 592MB">gcc 같은 빌드 도구 592MB</text>
+  <rect class="box" x="24" y="160.8" width="100" height="22.2" />
+  <text x="146" y="177" data-en="Version control tools such as git 200MB">git 같은 버전 관리 도구 200MB</text>
+  <rect class="box" x="24" y="183.0" width="100" height="22.9" />
+  <text x="146" y="199" data-en="Debian and base utilities 207MB">Debian과 기본 유틸 207MB</text>
+</svg>
+</figure>
+<figure id="map">
+<svg viewBox="0 0 400 212">
+  <rect class="box" x="12" y="10" width="84" height="34" rx="4" />
+  <text class="mid" x="54" y="32" data-en="Registry">레지스트리</text>
+  <rect class="control" x="140" y="10" width="248" height="34" rx="2" />
+  <text class="title control-text mid" x="264" y="32" data-en="Control plane">컨트롤 플레인</text>
+  <rect class="node" x="140" y="80" width="248" height="122" rx="12" />
+  <text class="muted" x="156" y="190" data-en="Node">노드</text>
+  <rect class="box" x="228" y="90" width="148" height="28" rx="4" />
+  <text class="mid" x="302" y="109">kubelet</text>
+  <rect class="pod" x="228" y="138" width="148" height="54" rx="8" />
+  <text class="title pod-text" x="240" y="155" data-en="Pod">파드</text>
+  <rect class="box" x="240" y="162" width="124" height="24" rx="4" />
+  <text class="mid" x="302" y="179" data-en="Container">컨테이너</text>
+  <path class="signal" d="M302 44V88" />
+  <path class="signal" d="M302 118V136" />
+  <path class="request" d="M54 44V104H226" />
+  <circle class="badge" cx="110" cy="104" r="9" />
+  <text class="badge-text" x="110" y="108">1</text>
+  <circle class="badge" cx="364" cy="174" r="9" />
+  <text class="badge-text" x="364" y="178">2</text>
+  <circle class="badge" cx="376" cy="138" r="9" />
+  <text class="badge-text" x="376" y="142">3</text>
+  <circle class="badge" cx="302" cy="64" r="9" />
+  <text class="badge-text" x="302" y="68">4</text>
+</svg>
+</figure>
+<figure id="pid">
+<svg viewBox="0 0 400 166">
+  <rect class="node" x="12" y="8" width="376" height="148" rx="12" />
+  <text class="title" x="28" y="30" data-en="Host (Linux)">호스트(리눅스)</text>
+  <rect class="box" x="28" y="64" width="124" height="56" rx="4" />
+  <text class="mid" x="90" y="88">containerd-shim</text>
+  <text class="mono mid muted" x="90" y="108">PID 7632</text>
+  <path class="request" d="M152 92H204" />
+  <rect class="pod off" x="190" y="40" width="184" height="104" rx="8" />
+  <text class="title pod-text" x="204" y="58" data-en="Container">컨테이너</text>
+  <rect class="box" x="206" y="66" width="152" height="66" rx="4" />
+  <text class="title mid" x="282" y="84">next-server</text>
+  <text class="mid" x="282" y="103" data-en="Inside: PID 1">안에서 보면 PID 1</text>
+  <text class="mid" x="282" y="122" data-en="Outside: PID 7656">밖에서 보면 PID 7656</text>
+</svg>
+</figure>
+<script>
+const params = new URLSearchParams(location.search)
+document.getElementById(params.get('view'))?.classList.add('on')
+if (params.get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+}
+</script>
+</body>
+</html>

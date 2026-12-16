@@ -6,7 +6,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 21:00:00
-updated: 2026-12-16 14:58:05
+updated: 2026-12-16 15:26:51
 description: 'The same Next.js app produced one 1.72GB image and one 208MB image. This post traces the missing 1.5GB back through the layers, and verifies with PIDs and cgroup files that a container is an isolated process.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 2
@@ -22,13 +22,31 @@ art:
 
 ## The 1.72GB a Five-Line Dockerfile Made
 
-Thinking back to the first time I put an SSR service in a container, the Dockerfile was copied from somewhere. `FROM node`, `COPY . .`, `RUN npm ci`, `RUN npm run build`, `CMD npm start`. Five lines built, the pipeline shipped it, and there was never a reason to look at how big the image was. Rebuild that era's Dockerfile with this post's sample app and it comes out at 1.72GB. The sample app's code and build output total 42.5MB, and the whole image is more than 40 times that. Something other than the app occupies all the rest.
+Thinking back to the first time I put an SSR service in a container, the Dockerfile was copied from somewhere. `FROM node`, `COPY . .`, `RUN npm ci`, `RUN npm run build`, `CMD npm start`. Five lines built, the pipeline shipped it, and there was never a reason to look at how big the image was. Rebuild that era's Dockerfile with this post's sample app and it comes out at 1.72GB. The sample app's build output (`.next`) is 42.5MB and its source code is under 0.1MB, yet the whole image is more than 40 times that. Something other than the app occupies all the rest.
 
-Change how the same app is packaged and the number drops to 208MB. Not a single feature differs. This post starts by opening up the roughly 1.5GB in between, layer by layer with `docker history`, and follows with direct measurements through what a container actually is (not a small VM), what the Node.js inside that container sees, and what happens as Kubernetes wraps that container into a pod and lands it on a node.
+Change how the same app is packaged and the number drops to 208MB. The pages and the API keep working the same way. (The last step has one trap, where image optimization silently turns off; the image section covers it.) This post starts by opening up the roughly 1.5GB in between, layer by layer with `docker history`, and follows with direct measurements through what a container actually is (not a small VM), what the Node.js inside that container sees, and what happens as Kubernetes wraps that container into a pod and lands it on a node.
 
 This is the second post in the "Kubernetes for Frontend Developers" series. [Part 1](/en/2026/08/k8s-for-frontend-1) organized the vocabulary and concepts; from this part on, we run and measure them. First up: containers and pods. It continues with the traffic path in [Part 3](/en/2026/08/k8s-for-frontend-3), the life and death of pods in [Part 4](/en/2026/08/k8s-for-frontend-4), and autoscaling, with the already-published [Node.js pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) as the deep-dive terminus the series arrives at.
 
 > Measurement environment: a colima VM (4 CPU/8GB, Docker 29.5.2) on Apple M5 (10 cores, 24GB RAM) macOS. Kubernetes is kind v0.32.0 (kindest/node v1.36.1, Kubernetes v1.36.1), the sample app is **Next.js 16.2.12** built standalone, and the container's Node is **v24.19.0** per the node:24 image. Image sizes are arm64, uncompressed (as laid out on disk). Absolute values vary by environment; what this post is after is not the absolutes but the structure.
+
+### Terms Used in This Post
+
+| Term             | Meaning                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Image            | A bundle holding the app and every file it needs to run                                                                |
+| Layer            | One level of an image. Roughly, each Dockerfile instruction produces one                                               |
+| Container        | An image being executed: a process that runs isolated from other processes                                             |
+| namespace        | A Linux kernel feature that limits what a process can see, such as other processes and networks                        |
+| cgroup           | A Linux kernel feature that limits how much CPU and memory a process can use                                           |
+| Pod              | One or more containers bundled with an IP and resource limits. Kubernetes starts and stops pods rather than containers |
+| Node and kubelet | A node is a server that runs pods, and kubelet is the program on each node that starts and stops them                  |
+| Deployment       | The object that declares which pod to keep and how many                                                                |
+| Control plane    | The central Kubernetes programs that read declarations and decide how many pods run on which nodes                     |
+
+The numbers in the diagram are the order of this post: 1 is the image pulled from the registry (where images are stored), 2 is the container, 3 is the pod, and 4 is the deploy, in which the control plane has the pod started.
+
+<LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=map&lang=en" title="The four stages covered in this post: image (1), container (2), pod (3), and deploy (4)" aspectRatio="400 / 226" maxHeight={314} />
 
 ## The Order of This Post
 
@@ -36,7 +54,7 @@ The code we write becomes a served process through four stages: image, container
 
 Code first becomes an **image**. What we verify here is that most of the image is not our app (in the measurement, the app was 2.5%). An image is executed into a **container**, whose reality is not a small VM but a single process wearing isolation devices. We directly confirm the same process appearing as PID 1 inside and PID 7656 outside. Kubernetes then wraps that container into a **pod**, attaching an IP and a resource contract, and we verify here whether the containers in a pod really do share a network. Finally we follow one `kubectl apply` through all these stages into a **deploy**, second by second through the event log, and at the end of it meet one compatibility problem between Next.js standalone and Kubernetes (the HOSTNAME trap).
 
-If terms like pod, kubelet, and readiness still feel unfamiliar, I recommend [Part 1's vocabulary and concept survey](/en/2026/08/k8s-for-frontend-1) first. That said, every first-appearing concept gets a short in-place gloss here too, so reading straight on works fine.
+Even without Part 1, the term table above is enough to follow along. For more detail, see [Part 1's vocabulary and concept survey](/en/2026/08/k8s-for-frontend-1).
 
 ## The Image: A Snapshot of the Whole App
 
@@ -65,6 +83,8 @@ Built this way, the image is 1,715MB. An image is a stack of layers (a layer bei
 | `npm ci` (node_modules)                        |  458MB | our Dockerfile   |
 | `npm run build` (.next)                        | 42.5MB | our Dockerfile   |
 
+<LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=layers&lang=en" title="The layers of the 1,715MB image. The app build output is the one thin layer on top" aspectRatio="400 / 230" maxHeight={319} />
+
 Two things show in this table. First, what we made is the bottom two rows, and what deserves to be called app output is just 42.5MB. Second, the `node:24` base image alone takes 1.2GB, half of it **build tooling**: gcc and g++, imagemagick, dozens of `-dev` header packages. Not because `node:24` is lazy. It is a deliberately complete image, equipped to build native addons (npm packages written in C++ that compile at install time) in any environment. The problem is that those provisions are unnecessary at **runtime**, after the build is done. We had been shipping a compiler along with the service.
 
 So the diet proceeds from two directions: changing the base image, and shrinking what gets packed. Measured stage by stage:
@@ -76,7 +96,9 @@ So the diet proceeds from two directions: changing the base image, and shrinking
 | Multi-stage + standalone output             |        304MB |                       91MB |
 | Runner on `node:24-alpine`                  |        208MB |                       69MB |
 
-The first cut is the base swap. `node:24-slim` is the same Debian minus build tools and VCS, and that alone removes 948MB. The second cut is this section's main event: standalone.
+<LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=image-size&lang=en" title="The image holding the same app shrinks from 1,715MB to 208MB" aspectRatio="400 / 250" maxHeight={346} />
+
+The first cut is the base swap. `node:24-slim` is the same Debian minus build tools and version control tools, and that alone removes 948MB. The second cut is this section's main event: standalone.
 
 ### standalone: How 458MB of node_modules Becomes 37MB
 
@@ -115,6 +137,8 @@ CMD ["node", "server.js"]
 
 The final `runner` stage has no `npm ci` and no `COPY . .`. Only the standalone copy and static files go in. That yields 304MB, and swapping the runner base to alpine gives 208MB. Against the intro's 1,715MB, one eighth.
 
+The alpine step needs one check. Alpine uses musl instead of glibc as its C library. The 208MB image in the table installs dependencies on slim (glibc) and switches only the runner to alpine, so the native binary of sharp, which `next/image` relies on, fails to load. When I requested the same 149KB PNG through `/_next/image`, the slim runner returned a 9KB WebP and the alpine runner returned the original PNG untouched. Both respond with 200 and nothing appears in the server log, so it is easy to miss. With all three stages on `node:24-alpine`, the musl build of sharp is installed and the 9KB WebP came back, with no change in image size. If you depend on other packages with native addons, check them the same way.
+
 The Dockerfile above is exactly the one I measured. For a real service, I recommend replacing the two `COPY` lines in the runner stage with these four.
 
 ```dockerfile
@@ -128,7 +152,7 @@ First, copying `public/`. The sample app has no such folder, so I left it out, b
 
 > One display quirk discovered while measuring. Recent Docker (the containerd image store) has `docker image ls` show disk usage that **combines** the compressed and uncompressed copies, so the 1,715MB image above appears in the listing as 2.31GB. Numbers in this post are unified on the `docker history` sum, that is, the uncompressed filesystem.
 
-Why size matters deserves honest framing. If the image is already cached on a node, a big image costs nothing at runtime. The moment you pay is **when a pod first starts on a node that lacks the image**: a new node joins, scale-out lands a pod on an unfamiliar node, every node pulls the new image right after a deploy. The gap between transfer sizes of 590MB and 69MB becomes, at each of those moments, the gap in registry download time and bandwidth. In situations where a new pod must be up within seconds of a traffic spike (the topic of [the autoscaling part](/en/2026/08/k8s-for-frontend-5)), that gap turns directly into response latency. Image dieting is less an optimization technique than the act of removing files that execution never needed.
+Why size matters deserves honest framing. If the image is already cached on a node, a big image costs nothing at runtime. The moment you pay is **when a pod first starts on a node that lacks the image**: a new node joins, scale-out (adding pods) lands a pod on an unfamiliar node, every node pulls the new image right after a deploy. The gap between transfer sizes of 590MB and 69MB becomes, at each of those moments, the gap in registry download time and bandwidth. In situations where a new pod must be up within seconds of a traffic spike (the topic of [the autoscaling part](/en/2026/08/k8s-for-frontend-5)), that gap turns directly into response latency. Image dieting is less an optimization technique than the act of removing files that execution never needed.
 
 ## The Container: A Process Wearing Isolation Devices
 
@@ -156,6 +180,8 @@ $ ps -o pid,comm -p 7632
 
 The same `next-server` process is PID 1 inside and PID 7656 outside. On the truncated name, since we are here: Next.js sets `process.title = 'next-server (v16.2.12)'` in `start-server.js`, and on Linux a process title is written over the argv memory the original command line occupied, so only as much fits as the original command's length, the 14 characters of `node server.js`. comm also has its own 15-character kernel cap, but the culprit here is the argv space, not that cap (run it with a long command line and the title survives intact while comm truncates at exactly 15, which is how you tell them apart). The parent is containerd-shim, the container runtime's supervisor process. In other words, from the host's viewpoint a container is just one branch of the process tree, no different from the neighboring processes `ps` shows. What is different is the two wrappers the kernel has fitted onto this process.
 
+<LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=pid&lang=en" title="One process, seen as PID 1 inside the container and PID 7656 on the host" aspectRatio="400 / 183" maxHeight={259} />
+
 The first wrapper is the **namespace**. It partitions the world shown to the process. Thanks to the PID namespace, inside the container the process is PID 1 and sees no other processes; thanks to the network namespace it has its own network interfaces; thanks to the mount namespace the image's filesystem appears as its root (`/`). Namespaces handle the "what is visible" side of isolation.
 
 The second wrapper is the **cgroup**. It caps not what is visible but what is consumed. Follow this process's cgroup from the host, and the caps given to `docker run` are written there as files, verbatim.
@@ -170,7 +196,7 @@ $ cat /sys/fs/cgroup/docker/f00ea3e52f44.../cpu.max
 100000 100000    # 100ms worth every 100ms = 1 core
 ```
 
-The reality of the Docker option `--memory=256m` is one number in this `memory.max` file. Kubernetes' memory limit, and the pod resource contract we will see shortly, all arrive at this same file if you follow them to the end. The [pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) covered OOMKills and CFS throttling; this is where that enforcement happens.
+The reality of the Docker option `--memory=256m` is one number in this `memory.max` file. Kubernetes' memory limit, and the pod resource contract we will see shortly, all arrive at this same file if you follow them to the end. The [pod sizing post](/en/2026/08/nodejs-k8s-pod-sizing) covered OOMKills (force-killing a process that exceeds its memory limit) and CFS throttling (the kernel holding a process to its CPU quota); this is where that enforcement happens.
 
 Picture the host as a building and the structure fits in one frame. The host kernel is the building's frame and utilities, shared by every unit. A container is one unit. Namespaces are the unit's walls, keeping the neighbors out of sight; the cgroup is the lease, stating how much power and water may be used. A VM is a detached house that builds even the utilities (the kernel) separately. Sturdy but heavy, which is why containers have no "boot": why startup is as fast as launching a process, why kernel-level isolation is weaker than a VM's, and why the container dies wholesale when its PID 1 process dies (we meet this again in [the life and death part](/en/2026/08/k8s-for-frontend-4) with the termination-signal story). All of it follows from this structure.
 
@@ -210,7 +236,7 @@ $ kubectl exec sidecar-demo -c sidecar -- node -e "console.log(os.networkInterfa
 
 Both containers see the same eth0, the same IP. Not one interface each: hard evidence that they are **sharing a single network namespace**. The container section said namespaces partition each container's visible world; a pod, then, is a bundle that deliberately tears down one of those walls, the network, between its containers. The experiment of calling the app from the sidecar over localhost continues shortly in the HOSTNAME trap.
 
-If the pod is the unit of contract, the organization enforcing the contract is the cluster. The org chart was drawn in [Part 1](/en/2026/08/k8s-for-frontend-1), so here is just what this post needs. The control plane's scheduler decides which node a pod lands on, and that node's kubelet relays the decision to containerd, producing the isolation-wrapped process of the previous section. And what we author in manifests is not pods but a Deployment (the declaration "keep N of this app"); the Deployment makes a ReplicaSet, the ReplicaSet makes pods. Pods are consumable, and all we manage is the declaration. That is Kubernetes' baseline posture.
+If the pod is the unit of contract, the organization enforcing the contract is the cluster. The org chart was drawn in [Part 1](/en/2026/08/k8s-for-frontend-1), so here is just what this post needs. The control plane's scheduler decides which node a pod lands on, and that node's kubelet relays the decision to containerd (the program that actually runs containers), producing the isolation-wrapped process of the previous section. And what we author in manifests (the YAML specs we submit to Kubernetes) is not pods but a Deployment (the declaration "keep N of this app"); the Deployment makes a ReplicaSet, the ReplicaSet makes pods. Pods are consumable, and all we manage is the declaration. That is Kubernetes' baseline posture.
 
 ### Even Nodes Can Be Containers: kind
 
@@ -271,6 +297,8 @@ That `kubectl apply -f app.yaml` is a declaration, not a command, is Kubernetes'
 
 From apply to both pods Ready took 0.97 seconds. The Ready transition time lands not in events but in the pod's conditions field; both pods flipped at 02:09:49, the second after Started. A few things are worth pinning.
 
+<LiveDemo src="/demos/k8s-for-frontend-2/index.html?view=chain&lang=en" title="From one kubectl apply to a running pod. The right side shows the event or condition each step leaves" aspectRatio="400 / 245" maxHeight={338} />
+
 First, the `Pulled` line's "already present on machine." This measurement pre-loaded the image onto the nodes, so the pull (downloading the image from the registry) was skipped, hence the 1 second. On a real first deploy or a fresh node, this line becomes a download tens of seconds long, proportional to the transfer sizes measured in the image section (590MB or 69MB). This is where "the biggest variable in the deploy timeline is image size" connects.
 
 Next, the final `Unhealthy` warning. It looks like a failure but is normal behavior. At the moment the container hit Started, the Node process had not yet begun listening, and the first readiness probe arrived in that brief gap to receive connection refused. What matters is that during this failure the pod **receives no traffic**. Until readiness succeeds, the pod never makes the Service's target list. This device separating "up" from "ready to receive" is the core part that makes zero-downtime deploys work, a story told properly in [the traffic part](/en/2026/08/k8s-for-frontend-3) and [the life and death part](/en/2026/08/k8s-for-frontend-4).
@@ -326,9 +354,25 @@ The fix is binding explicitly. One line in the Dockerfile's runner stage:
 ENV HOSTNAME=0.0.0.0
 ```
 
-I verified this line actually takes effect: repeat the same sidecar experiment with the ENV added and the localhost call is restored. At least in this experiment's containerd environment, the image-defined `HOSTNAME` won over the pod name. One side effect follows, though. The app's `process.env.HOSTNAME` now reads `0.0.0.0` instead of the pod name, so any code using it as the pod identifier in logs breaks with it. If you need identity, read `os.hostname()` instead of the environment variable. The UTS hostname is still the pod name; I confirmed that in the same pod, `process.env.HOSTNAME` is `0.0.0.0` while `os.hostname()` returns the pod name.
+I verified this line actually takes effect: repeat the same sidecar experiment with the ENV added and the localhost call is restored. At least in this experiment's containerd environment, the image-defined `HOSTNAME` won over the pod name. One side effect follows, though. The app's `process.env.HOSTNAME` now reads `0.0.0.0` instead of the pod name, so any code using it as the pod identifier in logs breaks with it. If you need identity, read `os.hostname()` instead of the environment variable. The UTS hostname (the host name the kernel manages) is still the pod name; I confirmed that in the same pod, `process.env.HOSTNAME` is `0.0.0.0` while `os.hostname()` returns the pod name.
 
 What makes this trap interesting is that it barely surfaces in Docker-only environments. Docker's `HOSTNAME` is the container ID, so the server binds to the container IP the same way, but in Docker you rarely enter a container via localhost (port mapping goes to the container IP). Only after moving to Kubernetes, the moment you debug with `kubectl exec`, does it break the surface. When something fine locally and in Docker misbehaves only in a pod, the fact that environment variables are injected differently per runtime environment is quite often the culprit.
+
+### Try It: Running the Sample App on kind
+
+With Docker, kind, and kubectl, you can repeat everything so far on your own machine. Add `ENV HOSTNAME=0.0.0.0` to the multi-stage Dockerfile from the image section, save the Deployment from earlier in this section as `app.yaml`, and run these in order.
+
+```bash
+kind create cluster --name k8s-fe-lab
+docker build -t k8s-fe-lab:standalone .
+kind load docker-image k8s-fe-lab:standalone --name k8s-fe-lab
+
+kubectl apply -f app.yaml
+kubectl rollout status deploy/k8s-fe-lab
+kubectl port-forward deploy/k8s-fe-lab 3000:3000
+```
+
+`kind load` puts a locally built image onto the nodes without a registry. Leave the last command running, open `http://localhost:3000`, and the pod answers. If you leave out the `HOSTNAME` setting, only `port-forward` is refused, for the same reason as the trap just above ([the traffic part](/en/2026/08/k8s-for-frontend-3) returns to it). If you try this with your own app, change the `readinessProbe` path to one that returns 200 there. When you are done, remove the cluster with `kind delete cluster --name k8s-fe-lab`.
 
 ## Five Questions to Ask Your Own Service
 

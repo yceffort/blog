@@ -1,0 +1,26 @@
+<svg viewBox="0 0 400 238">
+  <rect class="pod" x="24" y="10" width="12" height="12" rx="2" />
+  <text x="42" y="20" data-en="On disk">디스크에 놓인 크기</text>
+  <rect class="pod-solid" x="184" y="10" width="12" height="12" rx="2" />
+  <text x="202" y="20" data-en="Transferred">전송 크기</text>
+  <text x="24" y="50" data-en="node:24, full node_modules">node:24, 전체 node_modules</text>
+  <rect class="pod" x="24" y="57" width="300.0" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="70" width="103.2" height="11" rx="2" />
+  <text class="title" x="332" y="67">1,715MB</text>
+  <text class="muted" x="135" y="80">590MB</text>
+  <text x="24" y="100">node:24-slim</text>
+  <rect class="pod" x="24" y="107" width="134.2" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="120" width="47.2" height="11" rx="2" />
+  <text class="title" x="166" y="117">767MB</text>
+  <text class="muted" x="79" y="130">270MB</text>
+  <text x="24" y="150" data-en="multi-stage and standalone">멀티스테이지와 standalone</text>
+  <rect class="pod" x="24" y="157" width="53.2" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="170" width="15.9" height="11" rx="2" />
+  <text class="title" x="85" y="167">304MB</text>
+  <text class="muted" x="48" y="180">91MB</text>
+  <text x="24" y="200" data-en="runner on node:24-alpine">러너만 node:24-alpine</text>
+  <rect class="pod" x="24" y="207" width="36.4" height="11" rx="2" />
+  <rect class="pod-solid" x="24" y="220" width="12.1" height="11" rx="2" />
+  <text class="title" x="68" y="217">208MB</text>
+  <text class="muted" x="44" y="230">69MB</text>
+</svg>
