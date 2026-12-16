@@ -10,32 +10,32 @@ import * as tweaksStyles from './TweaksPanel.styles'
 const ACCENTS: {
   name: string
   label: string
-  gradient: [string, string, string, string]
+  color: string
 }[] = [
   {
     name: 'default',
     label: 'violet',
-    gradient: ['#818cf8', '#a78bfa', '#f472b6', '#fbbf24'],
+    color: '#818cf8',
   },
   {
     name: 'rose',
     label: 'rose',
-    gradient: ['#f472b6', '#fb923c', '#fbbf24', '#a78bfa'],
+    color: '#f472b6',
   },
   {
     name: 'emerald',
     label: 'emerald',
-    gradient: ['#34d399', '#38bdf8', '#fbbf24', '#a78bfa'],
+    color: '#34d399',
   },
   {
     name: 'amber',
     label: 'amber',
-    gradient: ['#fbbf24', '#fb923c', '#f472b6', '#38bdf8'],
+    color: '#fbbf24',
   },
   {
     name: 'cyan',
     label: 'cyan',
-    gradient: ['#38bdf8', '#a78bfa', '#34d399', '#f472b6'],
+    color: '#38bdf8',
   },
 ]
 const THEMES = [
@@ -66,8 +66,6 @@ export function TweaksPanel({open, onClose, children}: Props) {
   const {theme, setTheme} = useTheme()
   const [mounted, setMounted] = useState(false)
   const [accent, setAccent] = useState<string>('default')
-  const [grain, setGrain] = useState<boolean>(true)
-  const [minimal, setMinimal] = useState<boolean>(false)
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -77,8 +75,6 @@ export function TweaksPanel({open, onClose, children}: Props) {
         return
       }
       setAccent(getCookie('tw-accent') || 'default')
-      setGrain(getCookie('tw-grain') !== 'false')
-      setMinimal(getCookie('tw-minimal') === 'true')
       const cookieTheme = getCookie('tw-theme')
       if (cookieTheme) {
         setTheme(cookieTheme)
@@ -100,12 +96,8 @@ export function TweaksPanel({open, onClose, children}: Props) {
       return
     }
     document.body.dataset.accent = accent
-    document.body.dataset.grain = String(grain)
-    document.body.dataset.minimal = String(minimal)
     setCookie('tw-accent', accent)
-    setCookie('tw-grain', String(grain))
-    setCookie('tw-minimal', String(minimal))
-  }, [mounted, accent, grain, minimal])
+  }, [mounted, accent])
   const handleThemeChange = (next: string, event: React.MouseEvent) => {
     setCookie('tw-theme', next)
     const reduced = window.matchMedia(
@@ -217,25 +209,13 @@ export function TweaksPanel({open, onClose, children}: Props) {
               className={tweaksStyles.tweaks_sw}
               aria-label={a.label}
               data-on={accent === a.name}
-              style={{
-                background: `conic-gradient(${a.gradient.join(',')},${a.gradient[0]})`,
-              }}
+              style={{background: a.color}}
               onClick={() => setAccent(a.name)}
             />
           ))}
         </div>
       </div>
 
-      <TweaksSwitchRow
-        label="film grain"
-        on={grain}
-        onToggle={() => setGrain((v) => !v)}
-      />
-      <TweaksSwitchRow
-        label="minimal mode"
-        on={minimal}
-        onToggle={() => setMinimal((v) => !v)}
-      />
       {children}
     </dialog>
   )

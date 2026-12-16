@@ -11,11 +11,6 @@ const blogRoot = dirname(fileURLToPath(import.meta.url))
 const postsDir = resolve(blogRoot, 'posts')
 const postsModule = resolve(blogRoot, 'src/utils/Post.ts')
 
-// 태그 정리(scripts/retag-posts.mjs)로 병합된 태그는 새 태그로, 없어진 태그는 목록으로 보낸다
-const tagRedirects: Record<string, string | null> = JSON.parse(
-  readFileSync(resolve(blogRoot, 'data/tag-vocabulary.json'), 'utf8'),
-).redirects
-
 const globalWithPostWatcher = globalThis as typeof globalThis & {
   __blogPostWatcher?: ReturnType<typeof watch>
 }
@@ -155,54 +150,17 @@ const config: NextConfig = {
         destination: '/pages/:no',
         permanent: true,
       },
+      // 태그 화면은 2026-12에 없앴다. 옛 주소는 글 목록으로 보낸다
+      ...['/tags/:path*', '/tag/:path*', '/category/:path*', '/categories'].map(
+        (source) => ({
+          source,
+          destination: '/pages/1',
+          permanent: true,
+        }),
+      ),
       {
-        source: '/tag/:tag',
-        destination: '/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/tag/:tag/page/:no',
-        destination: '/tags/:tag/pages/:no',
-        permanent: true,
-      },
-      ...Object.entries(tagRedirects).map(([from, to]) => ({
-        source: `/tags/${from}/:path*`,
-        destination: to ? `/tags/${to}/pages/1` : '/tags',
-        permanent: true,
-      })),
-      {
-        source: '/tags/:tag/pages/((?!\\d).*)',
-        destination: '/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/tags/:tag',
-        destination: '/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/en/tags/:tag/pages/((?!\\d).*)',
-        destination: '/en/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/en/tags/:tag',
-        destination: '/en/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/category/:tag',
-        destination: '/tags/:tag/pages/1',
-        permanent: true,
-      },
-      {
-        source: '/category/:tag/page/:no',
-        destination: '/tags/:tag/pages/:no',
-        permanent: true,
-      },
-      {
-        source: '/categories',
-        destination: '/tags',
+        source: '/en/tags/:path*',
+        destination: '/en/pages/1',
         permanent: true,
       },
     ]

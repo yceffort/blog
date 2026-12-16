@@ -8,11 +8,11 @@ import type {Locale} from '@/utils/postPaths'
 
 const header = {
   ko: {
-    eyebrow: 'FRONTEND ENGINEER / WRITER',
+    eyebrow: 'Frontend engineer, writer',
     note: '만들고 운영하며 쌓아 온 경험을 기록합니다.',
   },
   en: {
-    eyebrow: 'FRONTEND ENGINEER AND WRITER',
+    eyebrow: 'Frontend engineer and writer',
     note: 'A record of the experience I gained by building and running things.',
   },
 }

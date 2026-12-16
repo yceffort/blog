@@ -7,7 +7,7 @@ tags:
   - career
 published: true
 date: 2026-06-12
-updated: 2026-10-19 13:52:52
+updated: 2026-12-03 11:34:36
 description: 'With AI tools, people can now produce the deliverables of other roles, and so we hear that the boundaries between job titles are collapsing. Separate the ability to make something from the ability to know whether it is right, and where do the boundaries get redrawn?'
 series: 'Judgment in the AI Era'
 seriesOrder: 2
@@ -63,7 +63,7 @@ The real core of each discipline was never the manual skill of producing a deliv
 
 The first pro-side argument ("the boundary was a partition built by tools") is correct for the boundary of manual skill, but wrong for the boundary of judgment. Actual usage data supports this distinction too. Anthropic's [Economic Index](https://www.anthropic.com/news/the-anthropic-economic-index), which anonymized and analyzed millions of Claude conversations by occupation, found that 57% of AI usage was augmentation (assisting a person's work) while 43% was automation, delegating the task entirely. And occupations that delegated more than 75% of their work to AI made up only about 4%. This isn't a picture of entire disciplines being replaced wholesale, but one where production work within a discipline gets eaten away first, while judgment work remains.
 
-What's interesting is the labor market's response. If production is being automated, you'd expect demand for designers to fall. But in Figma's [2026 report](https://www.figma.com/reports/design-hiring-study-2026/) surveying hiring managers, 47% said demand for designers had increased (82% said it had increased or stayed the same). According to an estimate from Designer Fund, a design-focused VC cited in the report, design job postings at portfolio companies rose roughly 60% year over year in 2025. We should account for the fact that this is a survey run by a company that sells design tools. Still, what's worth noting is the _content_ of that demand. More than 45% of hiring managers said they're looking for collaboration, systems thinking, and product strategy (all judgment-side capabilities) rather than visual polish. As production got cheaper, the market started pricing judgment higher.
+What's interesting is the labor market's response. If production is being automated, you'd expect demand for designers to fall. But in Figma's [2026 report](https://www.figma.com/blog/why-demand-for-designers-is-on-the-rise/) surveying hiring managers, 47% said demand for designers had increased (82% said it had increased or stayed the same). According to an estimate from Designer Fund, a design-focused VC cited in the report, design job postings at portfolio companies rose roughly 60% year over year in 2025. We should account for the fact that this is a survey run by a company that sells design tools. Still, what's worth noting is the _content_ of that demand. Among hiring managers, 58% named visual polish as one of the five most important skills for designers, and more than 45% also pointed to collaboration, systems thinking, and product strategy (all judgment-side capabilities). As production got cheaper, the market started pricing judgment higher.
 
 ### 2. The handoff was both a cost and a verification
 
@@ -178,7 +178,7 @@ You're allowed to cross shallowly into neighboring columns. Just make sure your 
 - [How Linear builds product](https://www.lennysnewsletter.com/p/how-linear-builds-product) - Lenny's Newsletter
 - [Design Engineering at Vercel](https://vercel.com/blog/design-engineering-at-vercel) - Vercel
 - [Are Roles and Responsibilities a Thing of the Past?](https://www.figma.com/blog/2025-shifting-roles-report/) - Figma (2025)
-- [Why Demand for Designers Is on the Rise](https://www.figma.com/reports/design-hiring-study-2026/) - Figma (2026)
+- [Why Demand for Designers Is on the Rise](https://www.figma.com/blog/why-demand-for-designers-is-on-the-rise/) - Figma (2026)
 - [Designer and Developer Trends Report](https://www.figma.com/reports/designer-developer-trends/) - Figma (2025)
 - [The Anthropic Economic Index](https://www.anthropic.com/news/the-anthropic-economic-index) - Anthropic
 - ['Guys, I'm under attack': AI vibe coding in the wild](https://pivot-to-ai.com/2025/03/18/guys-im-under-attack-ai-vibe-coding-in-the-wild/) - Pivot to AI

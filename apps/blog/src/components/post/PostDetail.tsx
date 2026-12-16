@@ -16,7 +16,6 @@ import RelatedPosts from '@/components/post/RelatedPosts'
 import SubscribeCta from '@/components/post/SubscribeCta'
 import TableOfContents from '@/components/post/TableOfContents'
 import Tag from '@/components/post/Tag'
-import {POST_TITLE_SHARE} from '@/components/post/titleShare'
 import SeriesNavigation from '@/components/series/SeriesNavigation'
 import SeriesPrevNext from '@/components/series/SeriesPrevNext'
 import {SiteConfig} from '@/config'
@@ -39,26 +38,22 @@ const LABELS = {
     inLanguage: 'ko-KR',
     updated: '수정',
     readingTime: (minutes: number) => `${minutes}분`,
-    statsMin: 'min',
-    langCode: 'KO',
-    langNote: 'original',
+    translatedNote: null,
     related: '관련 글',
     authorNote: ' — 프론트엔드 엔지니어입니다.',
     slideNote: '이 글은 발표 슬라이드로도 정리되어 있습니다.',
-    slideLink: '슬라이드로 보기 →',
+    slideLink: '슬라이드로 보기',
   },
   en: {
     pathPrefix: '/en',
     inLanguage: 'en',
     updated: 'Updated',
     readingTime: (minutes: number) => `${minutes} min read`,
-    statsMin: 'min read',
-    langCode: 'EN',
-    langNote: 'translated',
+    translatedNote: 'Translated from Korean',
     related: 'Related posts',
     authorNote: ' — frontend engineer.',
     slideNote: 'This post is also available as presentation slides (Korean).',
-    slideLink: 'View slides →',
+    slideLink: 'View slides',
   },
 } as const
 
@@ -80,7 +75,6 @@ const sx = stylex.create({
       lineHeight: 'var(--blog-leading, var(--text-xs--line-height))',
       fontWeight: 'var(--font-weight-bold)',
       color: 'var(--color-white)',
-      textTransform: 'uppercase',
       '--blog-shadow':
         '0 1px 3px 0 var(--blog-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--blog-shadow-color, rgb(0 0 0 / 0.1))',
       boxShadow:
@@ -299,7 +293,7 @@ async function PostBody({year, slug, locale}: PostParams & {locale: Locale}) {
               <path d="M15 18 9 12l6-6" />
             </svg>
           </span>
-          BACK TO INDEX
+          Back to index
         </Link>
 
         <section
@@ -308,18 +302,17 @@ async function PostBody({year, slug, locale}: PostParams & {locale: Locale}) {
           {!published && (
             <div className={stylex.props(sx.draft).className}>Draft</div>
           )}
-          <div className={`post-eyebrow ${readingProgressStyles.post_eyebrow}`}>
-            ◆{' '}
-            {seriesInfo ? (
+          {seriesInfo && (
+            <div
+              className={`post-eyebrow ${readingProgressStyles.post_eyebrow}`}
+            >
               <Link href={`${pathPrefix}/series/${seriesInfo.slug}`}>
-                SERIES{'\u2003'}
+                Series{'\u2003'}
                 {seriesInfo.name}
               </Link>
-            ) : (
-              'ESSAY'
-            )}
-          </div>
-          <ViewTransition name={transitionName} share={POST_TITLE_SHARE}>
+            </div>
+          )}
+          <ViewTransition name={transitionName} share="morph">
             <h1 className={`post-title ${readingProgressStyles.post_title}`}>
               {titleParts.map((part, i) =>
                 part.emphasis ? (
@@ -352,36 +345,24 @@ async function PostBody({year, slug, locale}: PostParams & {locale: Locale}) {
                   )}{' '}
                   {'\u2003'}
                   {labels.readingTime(readingTime)}
+                  {labels.translatedNote && (
+                    <>
+                      {' '}
+                      {'\u2003'}
+                      {labels.translatedNote}
+                    </>
+                  )}
                 </div>
-              </div>
-            </div>
-            <div className={`post-stats ${readingProgressStyles.post_stats}`}>
-              <div>
-                <b className={readingProgressStyles.element_b}>{readingTime}</b>
-                {labels.statsMin}
-              </div>
-              <div>
-                <b className={readingProgressStyles.element_b}>{postYear}</b>
-                year
-              </div>
-              <div>
-                <b className={readingProgressStyles.element_b}>
-                  {labels.langCode}
-                </b>
-                {labels.langNote}
               </div>
             </div>
           </div>
           {tags && (
-            <ViewTransition
-              name={`${transitionName}-tags`}
-              share={POST_TITLE_SHARE}
-            >
+            <ViewTransition name={`${transitionName}-tags`} share="morph">
               <div
                 className={`post-tags-row ${readingProgressStyles.post_tags_row}`}
               >
                 {tags.slice(0, 5).map((tag) => (
-                  <Tag key={tag} text={tag} pathPrefix={pathPrefix} />
+                  <Tag key={tag} text={tag} />
                 ))}
               </div>
             </ViewTransition>
@@ -438,18 +419,18 @@ async function PostBody({year, slug, locale}: PostParams & {locale: Locale}) {
             {labels.authorNote}
           </p>
           <Link href={pathPrefix || '/'} data-vt-back>
-            &larr; Back to the blog
+            Back to the blog
           </Link>
           {locale === 'ko' ? (
             <Link
               href={`https://github.com/yceffort/yceffort-blog-v2/issues/new?labels=%F0%9F%92%AC%20Discussion&title=[Discussion] issue on ${plainTitle}&assignees=yceffort&body=${SiteConfig.url}/${postSlug}`}
               className="issue"
             >
-              Issue on GitHub →
+              Issue on GitHub
             </Link>
           ) : (
             <Link href={`/${postSlug}`} className="issue">
-              한국어로 읽기 →
+              한국어로 읽기
             </Link>
           )}
         </footer>

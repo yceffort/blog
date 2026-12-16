@@ -10,7 +10,7 @@ x-logging: &logging
     max-file: '3'
 services:
   caddy:
-    image: caddy:2.11.7
+    image: caddy:2.11.9
     restart: unless-stopped
     logging: *logging
     environment:
@@ -25,7 +25,7 @@ services:
       - collector
 
   collector:
-    image: otel/opentelemetry-collector-contrib:0.164.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     restart: unless-stopped
     logging: *logging
     command: ['--config=/etc/otelcol/config.yaml']
@@ -56,7 +56,7 @@ services:
       - tempo-data:/var/tempo
 
   mimir:
-    image: grafana/mimir:3.2.4
+    image: grafana/mimir:3.2.7
     restart: unless-stopped
     logging: *logging
     # collector 가 OTLP 로 보내는 delta 를 그대로 저장하고, 이름에 단위 접미사(_milliseconds)를 붙인다.
@@ -72,7 +72,7 @@ services:
       - mimir-data:/data
 
   grafana:
-    image: grafana/grafana:13.3.0
+    image: grafana/grafana:13.4.0
     restart: unless-stopped
     logging: *logging
     environment:

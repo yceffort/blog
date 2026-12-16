@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>목록을 그리는 동안 멈추는 탭 인디케이터</title>
+<style>
+  :root { color-scheme: light dark; --bg:#efeee9; --ink:#1f1d2b; --muted:#6f6c7b; --line:#d9d7e0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111116; --ink:#f0eef8; --muted:#a9a5b8; --line:#2b2a36; } }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; }
+  /* 폭이 달라도 높이가 같도록 한 줄에 하나씩 쌓고 최대 폭을 고정한다 */
+  .view { box-sizing: border-box; max-width: 430px; margin: 0 auto; padding: 12px; }
+  .controls { display: grid; gap: 6px; margin-bottom: 8px; }
+  .controls label { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 30px; }
+  .controls label[hidden] { display: none; }
+  .controls span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  select { max-width: 60%; font: inherit; }
+  input[type='checkbox'] { width: 18px; height: 18px; margin: 0; }
+  .hint { height: 38px; margin: 0 0 8px; overflow: hidden; color: var(--muted); font-size: 13px; }
+  /* 예제 페이지는 밝은 화면 하나로 만들어져 있어서 다크 모드에서도 흰 바탕으로 둔다 */
+  .phone { height: 420px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div class="view">
+  <div class="controls">
+    <label id="variantRow" hidden><span data-t="variant">탭 바 코드</span><select id="variant"></select></label>
+    <label id="fontRow" hidden><span data-t="font">라벨 글꼴을 24px로 키우기</span><input type="checkbox" id="font"></label>
+    <label id="syncRow" hidden><span data-t="sync">목록을 클릭과 같은 작업에서 그리기</span><input type="checkbox" id="sync"></label>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="phone"><iframe id="frame" title="example"></iframe></div>
+</div>
+<script>
+  // v: 처음 보여 줄 변형, set: 고를 수 있는 변형(쉼표), font=1: 글꼴 스위치, sync=1: 목록을 바로 그리는 스위치,
+  // hint: 안내 문구, lang=en: 영문
+  const q = new URLSearchParams(location.search)
+  const lang = q.get('lang') === 'en' ? 'en' : 'ko'
+  const TEXT = {
+    ko: {
+      title: '목록을 그리는 동안 멈추는 탭 인디케이터',
+      variant: '탭 바 코드',
+      font: '라벨 글꼴을 24px로 키우기',
+      sync: '목록을 클릭과 같은 작업에서 그리기',
+      'left-width': 'left, width 전환',
+      'left-width-will-change': '+ will-change: left, width',
+      'left-width-translate3d': '+ translate3d(0, 0, 0)',
+      transform: 'transform 전환',
+      'transform-cached': '위치를 기억해 두는 구현',
+      'transform-observer': '+ ResizeObserver',
+      stall: '탭을 누르면 인디케이터가 조금 가다 멈추고, 목록이 바뀔 때 건너뛴다.',
+      compare: '코드를 바꿔 가며 같은 탭을 눌러 본다. 오른쪽 끝의 탭을 누르면 차이가 더 크다.',
+      hints_hint: '힌트를 더한 코드에서도 인디케이터는 같은 곳에서 멈춘다.',
+      font_hint: '탭을 하나 고르고 글꼴을 키운 다음, 다른 탭을 눌러 본다.',
+      sync_hint: '스위치를 켜면 어느 코드에서나 인디케이터가 0.3초 뒤에 출발한다.',
+    },
+    en: {
+      title: 'A tab indicator that stalls while the list renders',
+      variant: 'Tab bar code',
+      font: 'Grow the label font to 24px',
+      sync: 'Render the list in the click task',
+      'left-width': 'left, width transition',
+      'left-width-will-change': '+ will-change: left, width',
+      'left-width-translate3d': '+ translate3d(0, 0, 0)',
+      transform: 'transform transition',
+      'transform-cached': 'Cached positions',
+      'transform-observer': '+ ResizeObserver',
+      stall: 'Tap a tab. The indicator moves a little, stops, then jumps when the list changes.',
+      compare: 'Switch the code and tap the same tab. Tabs at the far right show a bigger difference.',
+      hints_hint: 'With the hints added, the indicator still stalls at the same spot.',
+      font_hint: 'Pick a tab, grow the font, then tap another tab.',
+      sync_hint: 'With the switch on, the indicator starts 0.3s late in every version.',
+    },
+  }[lang]
+  document.documentElement.lang = lang
+  document.title = TEXT.title
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = TEXT[el.dataset.t]
+  document.getElementById('hint').textContent = TEXT[q.get('hint') || 'stall'] || ''
+
+  const set = (q.get('set') || '').split(',').filter(Boolean)
+  let variant = q.get('v') || set[0] || 'left-width'
+  const frame = document.getElementById('frame')
+  const variantSelect = document.getElementById('variant')
+  const font = document.getElementById('font')
+  const sync = document.getElementById('sync')
+
+  const load = () => {
+    const p = new URLSearchParams({v: variant})
+    if (sync.checked) p.set('dataDelay', 'sync')
+    if (lang === 'en') p.set('lang', 'en')
+    // 코드를 바꾸면 예제 페이지를 새로 열기 때문에 글꼴도 처음 크기로 돌아간다
+    font.checked = false
+    frame.src = `page.html?${p}`
+  }
+
+  if (set.length) {
+    document.getElementById('variantRow').hidden = false
+    for (const name of set) variantSelect.add(new Option(TEXT[name], name, false, name === variant))
+    variantSelect.addEventListener('change', () => {
+      variant = variantSelect.value
+      load()
+    })
+  }
+  if (q.get('font') === '1') {
+    document.getElementById('fontRow').hidden = false
+    font.addEventListener('change', () => {
+      const doc = frame.contentDocument
+      const style = doc.getElementById('demo-font')
+      if (font.checked && !style) {
+        doc.head.insertAdjacentHTML('beforeend', '<style id="demo-font">.label { font-size: 24px !important; }</style>')
+      } else if (!font.checked && style) {
+        style.remove()
+      }
+    })
+  }
+  if (q.get('sync') === '1') {
+    document.getElementById('syncRow').hidden = false
+    sync.addEventListener('change', load)
+  }
+  load()
+</script>
+</body>
+</html>

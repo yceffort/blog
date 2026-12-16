@@ -1,9 +1,8 @@
 import {buildOgImageUrl} from '@yceffort/shared/utils'
 import type {Metadata} from 'next'
 
-import * as tagsStyles from '@/app/tags/tags.styles'
-import * as heroStyles from '@/components/home/hero.styles'
 import * as recentStyles from '@/components/home/recent.styles'
+import * as pageStyles from '@/components/layout/page.styles'
 import SeriesRow from '@/components/series/SeriesRow'
 import {SiteConfig} from '@/config'
 import {openGraphBase} from '@/utils/metadata'
@@ -60,29 +59,16 @@ export default async function SeriesIndexView({locale}: {locale: Locale}) {
   const totalPosts = series.reduce((sum, s) => sum + s.posts.length, 0)
   return (
     <div className="page-view">
-      <section className={`page-hero ${tagsStyles.page_hero}`}>
-        <div className={`hero-eyebrow ${tagsStyles.hero_eyebrow}`}>
-          <span className={`dot ${heroStyles.dot}`} />
-          {series.length} SERIES{'\u2003'}
-          {totalPosts} POSTS
-        </div>
-        <h1 className={`page-title ${tagsStyles.page_title}`}>
-          {'SERIES'}
-          <span className={`accent ${tagsStyles.accent}`}>,</span>
-          <br />
-          <span className={`stroke ${tagsStyles.stroke}`}>one</span>
-          {' thread.'}
-        </h1>
-        <p className={`page-sub ${tagsStyles.page_sub}`}>{sub}</p>
+      <section className={`page-hero ${pageStyles.page_hero}`}>
+        <h1 className={`page-title ${pageStyles.page_title}`}>Series</h1>
+        <p className={pageStyles.page_meta}>
+          {series.length} series, {totalPosts} posts
+        </p>
+        <p className={`page-sub ${pageStyles.page_sub}`}>{sub}</p>
       </section>
       <section className={`rec-list ${recentStyles.rec_list}`}>
-        {series.map((s, i) => (
-          <SeriesRow
-            key={s.slug}
-            series={s}
-            index={i}
-            pathPrefix={pathPrefix}
-          />
+        {series.map((s) => (
+          <SeriesRow key={s.slug} series={s} pathPrefix={pathPrefix} />
         ))}
       </section>
     </div>

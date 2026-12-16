@@ -63,7 +63,7 @@ export default async function PostsPageView({
       posts={await getAllPosts(locale)}
       pageNo={pageNo}
       basePath={`${pathPrefix}/pages`}
-      title={`Page ${pageNo}`}
+      title="Posts"
       pathPrefix={pathPrefix}
     />
   )

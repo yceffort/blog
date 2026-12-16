@@ -2,20 +2,19 @@
 
 import dynamic from 'next/dynamic'
 
-import * as tagsStyles from '@/app/tags/tags.styles'
 import * as aboutStyles from '@/components/about/about.styles'
 import LoadTraceShell from '@/components/about/LoadTraceShell'
-import * as heroStyles from '@/components/home/hero.styles'
+import * as pageStyles from '@/components/layout/page.styles'
 import {SiteConfig} from '@/config'
 import {useLocale} from '@/hooks/useLocale'
 
 const intro = {
   ko: {
-    eyebrow: 'FRONTEND ENGINEER\u2003SEOUL',
+    eyebrow: 'Frontend engineer, Seoul',
     sub: '웹이 동작하는 원리를 파고들고, 직접 만들고 측정한 경험을 글과 도구로 나눕니다. 요즘은 AI와 함께 일하는 개발자의 판단과 학습을 고민합니다.',
   },
   en: {
-    eyebrow: 'FRONTEND ENGINEER IN SEOUL',
+    eyebrow: 'Frontend engineer in Seoul',
     sub: 'I dig into how the web works and share what I build and measure through writing and tools. These days I think about how developers who work with AI build judgment and learn.',
   },
 }
@@ -30,12 +29,9 @@ export function AboutHero() {
   return (
     <section className={`about-hero ${aboutStyles.about_hero}`}>
       <div>
-        <div className={`hero-eyebrow ${heroStyles.hero_eyebrow}`}>
-          <span className={`dot ${heroStyles.dot}`} />
-          {eyebrow}
-        </div>
         <h1 className={aboutStyles.about_title}>yceffort.</h1>
-        <p className={`page-sub ${tagsStyles.page_sub}`}>{sub}</p>
+        <p className={pageStyles.page_meta}>{eyebrow}</p>
+        <p className={`page-sub ${pageStyles.page_sub}`}>{sub}</p>
         <div className={`about-socials ${aboutStyles.about_socials}`}>
           <a
             href={`mailto:${SiteConfig.author.contacts.email}`}

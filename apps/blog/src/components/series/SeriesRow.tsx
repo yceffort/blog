@@ -7,11 +7,9 @@ import PostDate from '@/components/post/PostDate'
 import type {Series} from '@/type'
 export default function SeriesRow({
   series,
-  index,
   pathPrefix = '',
 }: {
   series: Series
-  index: number
   pathPrefix?: string
 }) {
   const {slug, name, title, description, posts} = series
@@ -26,16 +24,13 @@ export default function SeriesRow({
   const period =
     firstYear === lastYear ? `${firstYear}` : `${firstYear}–${lastYear}`
   return (
-    <div className={`rec-row ${recentStyles.rec_row}`}>
+    <div className={`rec-row ${recentStyles.plain_row}`}>
       <Link
         href={`${pathPrefix}/series/${slug}`}
         aria-label={name}
         prefetch={false}
         className={recentStyles.element_a}
       />
-      <div className={`rn ${recentStyles.rn}`}>
-        {String(index + 1).padStart(2, '0')}
-      </div>
       <div>
         <ViewTransition name={`series-${slug}`} share="morph">
           <h4 className={recentStyles.element_h4}>
@@ -43,7 +38,7 @@ export default function SeriesRow({
           </h4>
         </ViewTransition>
         <div className={`rtags ${recentStyles.rtags}`}>
-          <span>{String(posts.length).padStart(2, '0')} POSTS</span>
+          <span>{posts.length} posts</span>
           <span>
             {'\u2003'}
             {period}
@@ -56,19 +51,6 @@ export default function SeriesRow({
           <PostDate value={latest} />
         </b>
         {pathPrefix ? 'last updated' : '마지막 업데이트'}
-      </div>
-      <div className={`rarrow ${recentStyles.rarrow}`} aria-hidden="true">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="M5 12h14M13 5l7 7-7 7" />
-        </svg>
       </div>
     </div>
   )

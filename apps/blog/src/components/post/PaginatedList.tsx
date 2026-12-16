@@ -37,6 +37,7 @@ export default function PaginatedList({
       <ListLayout
         posts={pageItems(posts, pageNo, DEFAULT_NUMBER_OF_POSTS)}
         title={title}
+        hint={`${posts.length} posts, page ${pageNo} of ${lastPage}`}
         titleTransitionName={titleTransitionName}
         pathPrefix={pathPrefix}
       />

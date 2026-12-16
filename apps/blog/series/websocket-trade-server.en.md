@@ -23,3 +23,7 @@ Part 2 sorts out what can be learned from the frames and follows how a single tr
 Part 3 covers the server code that implements this path. It splits the process that receives trades from the process that accepts connections and links them with a ring buffer in shared memory. It builds a subscription index and per-connection queues, and also explains how to handle clients that don't read their data.
 
 Part 4 attaches 10,000 connections and measures latency and memory. It looks at how per-connection memory went from 138KB down to 13KB and why latency grows with the number of connections. It also covers how the measurement environment hit its limits before the server did.
+
+Part 5 steps outside the server machine. It explains how reverse proxies, load balancers, message brokers, and deployments behave differently for a WebSocket server than for an API server, and checks with nginx and SIGTERM what happens to connections when they pass through a proxy or when the server shuts down.
+
+Part 6 puts the same server on AWS EKS behind an internal NLB and measures deployments and failures with 1,000 connections. It looks at the gap that appeared without a readiness gate, and at why connections in healthy AZs were also dropped when a single broker disappeared without a response, and how that was fixed.

@@ -52,7 +52,7 @@ function Header({enSlugs}: {enSlugs: string[]}) {
   const baseMenu = pathPrefix
     ? SiteConfig.menu.map((link) =>
         // 영문판이 있는 메뉴만 /en으로 보낸다
-        ['/pages/1', '/about', '/series', '/tags'].includes(link.path)
+        ['/pages/1', '/about', '/series'].includes(link.path)
           ? {
               ...link,
               path: `${pathPrefix}${link.path}`,
@@ -89,10 +89,7 @@ const LayoutWrapper = ({
   const containerClass = stylex.props(
     path === '/about'
       ? sx.container2
-      : path === '/' ||
-          path === '/series' ||
-          path?.startsWith('/pages') ||
-          path?.startsWith('/tags')
+      : path === '/' || path === '/series' || path?.startsWith('/pages')
         ? sx.container
         : sx.containerClass,
   ).className

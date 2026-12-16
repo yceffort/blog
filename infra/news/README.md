@@ -1,6 +1,6 @@
 # news 봇
 
-매일 09시(KST) 기술 글을 모아 고른 5~8편을 요약한 일간 호를 `apps/news/content/daily/`에 쓴다. 월요일 09시 30분에는 지난 7일의 일간 호를 종합해 `apps/news/content/weekly/`에 쓴다. 결과는 news.yceffort.kr에 공개된다. 발송은 없다.
+매일 09시(KST) 기술 글을 모아 고른 5~8편을 요약한 일간 호를 `apps/news/content/daily/`에 쓴다. 월요일 09시 30분에는 지난주 월요일부터 일요일까지의 일간 호를 종합해 `apps/news/content/weekly/`에 쓴다. 결과는 news.yceffort.kr에 공개된다. 발송은 없다.
 
 ## 구조
 

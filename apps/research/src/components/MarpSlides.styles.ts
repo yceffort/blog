@@ -197,8 +197,6 @@ export const styles = stylex.create({
       fontWeight: '600',
       color: 'rgba(255, 255, 255, 0.7)',
       fontSize: '11px',
-      textTransform: 'uppercase',
-      letterSpacing: '0.5px',
     },
   },
   contextMenuDivider: {
@@ -457,8 +455,6 @@ export const styles = stylex.create({
       margin: '0 0 8px',
       fontSize: '11px',
       fontWeight: '600',
-      textTransform: 'uppercase',
-      letterSpacing: '0.6px',
       color: 'rgba(255, 255, 255, 0.5)',
     },
   },
