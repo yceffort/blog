@@ -7,7 +7,7 @@ tags:
   - rust
 published: true
 date: 2026-11-23 13:14:00
-updated: 2026-12-03 16:02:25
+updated: 2026-12-14 17:07:58
 series: 'Building a Stock Trade WebSocket Server'
 seriesOrder: 2
 description: 'The path a single trade takes from the server to the browser, what the trade frames you can receive without logging in tell you at the end of that path, and the processes, kernel, socket buffers, epoll, and shared memory along the way, compared to things frontend developers already know and backed by numbers I measured myself.'
@@ -94,7 +94,7 @@ The header of a WebSocket frame itself is small. The default is 2 bytes, and if 
 
 `permessage-deflate` in `Sec-WebSocket-Extensions` is an agreement to compress messages when sending them. The frames CDP hands over contain only the text after decompression, so I recorded the sizes that actually went over the wire separately with Chrome's NetLog. NetLog keeps the frame header from before decompression, and that header contains the bit indicating whether the frame was compressed (RSV1) and the payload length.[^6] When I captured the same page again for 25 seconds during trading hours on November 23, all 1,529 frames the server sent arrived compressed. The median size of the 1,509 `MESSAGE` frames was 405 bytes decompressed and 48 bytes of payload actually received. All frame sizes quoted in this post are byte counts of the decompressed STOMP text.
 
-It shrinks this much because earlier messages are reused as a dictionary. Trade frames have the same key names and stock code every time, so if I compress the same frames with the dictionary cleared for each message, the median only drops to 292 bytes. The server's response has no marker saying not to carry the dictionary over (`server_no_context_takeover`), so carrying it over is allowed,[^7] and in practice it was being carried over. When I compressed the received frames in order with zlib compression level 1 (the fastest setting), carrying the dictionary over, all 1,526 matched the sizes recorded in NetLog.[^8] Carrying the dictionary over means keeping compression state in memory for each connection. I measure this memory cost in Part 4.
+It shrinks this much because earlier messages are reused as a dictionary. Trade frames have the same key names and stock code every time, so if I compress the same frames with the dictionary cleared for each message, the median only drops to 292 bytes. The server's response has no marker saying not to carry the dictionary over (`server_no_context_takeover`), so carrying it over is allowed,[^7] and in practice it was being carried over. When I compressed the received frames in order with zlib compression level 1 (the fastest setting), carrying the dictionary over, all 1,526 matched the sizes recorded in NetLog.[^8] Carrying the dictionary over means keeping compression state in memory for each connection. I calculate this memory cost in Part 4.
 
 ### From Subscription to Trade
 
@@ -249,7 +249,7 @@ As connections increase, this cost adds up. If 10,000 connections are subscribed
 
 If I assume one request is one `send` and multiply the average time of consecutive writes to one socket by 10,000, it comes to 19ms on the Mac and close to 4ms on Linux. Sending out a single trade takes milliseconds, proportional to the number of connections. However, this value was not measured under the condition of writing across 10,000 sockets, and it is not a measurement of CPU working time alone, so I use it only to get a sense of scale.
 
-The actual latency I measured on Linux in Part 4 pointed the same way. With 10,000 connections, half of the frames reached the client within 13.4ms of the trade being recorded, and with 100 connections they arrived within 0.2ms. How much of this latency `send` accounts for cannot be found from the multiplication above, and I measure it separately in Part 4.
+The actual latency I measured on Linux in Part 4 pointed the same way. With 10,000 connections, half of the frames reached the client within 13.4ms of the trade being recorded, and with 100 connections they arrived within 0.2ms. How much of this latency `send` accounts for cannot be found from the multiplication above. Part 4 looks separately at how much of the gateway's CPU time is spent inside the kernel.
 
 ## Sockets and Buffers
 
