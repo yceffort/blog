@@ -6,7 +6,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 21:00:00
-updated: 2026-08-09 21:55:30
+updated: 2026-12-16 14:58:05
 description: 'The same Next.js app produced one 1.72GB image and one 208MB image. This post traces the missing 1.5GB back through the layers, and verifies with PIDs and cgroup files that a container is an isolated process.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 2
@@ -114,6 +114,17 @@ CMD ["node", "server.js"]
 ```
 
 The final `runner` stage has no `npm ci` and no `COPY . .`. Only the standalone copy and static files go in. That yields 304MB, and swapping the runner base to alpine gives 208MB. Against the intro's 1,715MB, one eighth.
+
+The Dockerfile above is exactly the one I measured. For a real service, I recommend replacing the two `COPY` lines in the runner stage with these four.
+
+```dockerfile
+COPY --chown=node:node --from=build /app/.next/standalone ./
+COPY --chown=node:node --from=build /app/.next/static ./.next/static
+COPY --chown=node:node --from=build /app/public ./public
+USER node
+```
+
+First, copying `public/`. The sample app has no such folder, so I left it out, but the standalone output does not include `public/`. If your app has one and you skip this line, files like `robots.txt` return 404. Second, the user the process runs as. Without `USER`, the container's process runs as root. The `node` image already ships with a regular user named `node`, so switching takes one line, but the files' owner has to change with it through `--chown`. When I added only `USER node` and left the files owned by root, the server started normally, and then every ISR regeneration failed to write its cache file and logged `EACCES: permission denied`.
 
 > One display quirk discovered while measuring. Recent Docker (the containerd image store) has `docker image ls` show disk usage that **combines** the compressed and uncompressed copies, so the 1,715MB image above appears in the listing as 2.31GB. Numbers in this post are unified on the `docker history` sum, that is, the uncompressed filesystem.
 

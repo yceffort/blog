@@ -7,7 +7,7 @@ tags:
   - networking
 published: true
 date: 2026-08-08 23:00:00
-updated: 2026-08-09 21:55:30
+updated: 2026-12-16 14:58:05
 description: 'Even a deploy that changes not a single line of code still fails requests. I tagged every failed request during rolling deploys by type and timestamp, found four causes, and added fixes one at a time until failures reached zero. The post also checks the actual Next.js shutdown code and the real CrashLoopBackOff restart intervals.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 4
@@ -280,9 +280,16 @@ Collect the prescription notes and this whole post compresses into three files. 
 
 ```dockerfile
 # Dockerfile (runner stage)
-ENV HOSTNAME=0.0.0.0        # Part 2: the pod-IP bind trap
-CMD ["node", "server.js"]   # Cause 1: the server itself becomes PID 1 and receives signals
+# Part 2: the pod-IP bind trap
+ENV HOSTNAME=0.0.0.0
+# Part 2: run as a regular user instead of root, with matching file ownership
+COPY --chown=node:node --from=build /app/.next/standalone ./
+COPY --chown=node:node --from=build /app/.next/static ./.next/static
+COPY --chown=node:node --from=build /app/public ./public
+USER node
+# Cause 1: the server itself becomes PID 1 and receives signals
 # Do not set NEXT_MANUAL_SIG_HANDLE (acquittal section: let the default drain work)
+CMD ["node", "server.js"]
 ```
 
 ```yaml

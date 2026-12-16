@@ -7,7 +7,7 @@ tags:
   - networking
 published: true
 date: 2026-08-08 23:00:00
-updated: 2026-09-23 17:21:48
+updated: 2026-12-16 14:58:05
 description: '코드를 한 줄도 바꾸지 않은 배포에서도 생기는 요청 실패. 롤링 배포 중 실패한 요청을 유형과 시각으로 태깅해 찾은 원인 네 가지, 해법을 하나씩 더해 실패를 0건으로 줄인 순서, Next.js의 종료 처리 코드와 CrashLoopBackOff의 실제 재시작 간격'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 4
@@ -280,9 +280,16 @@ eviction(노드 비우기, 드레인 같은 자발적 중단이 쓰는 API)만 �
 
 ```dockerfile
 # Dockerfile (러너 스테이지)
-ENV HOSTNAME=0.0.0.0        # 2편: 파드 IP 바인드 함정
-CMD ["node", "server.js"]   # 사인 1: 서버가 직접 PID 1이 되어 신호를 받는다
+# 2편: 파드 IP 바인드 함정
+ENV HOSTNAME=0.0.0.0
+# 2편: root 대신 일반 사용자로 실행하고, 파일 소유자도 맞춘다
+COPY --chown=node:node --from=build /app/.next/standalone ./
+COPY --chown=node:node --from=build /app/.next/static ./.next/static
+COPY --chown=node:node --from=build /app/public ./public
+USER node
+# 사인 1: 서버가 직접 PID 1이 되어 신호를 받는다
 # NEXT_MANUAL_SIG_HANDLE은 켜지 않는다 (무죄 판명 절: 기본 드레인이 동작하게)
+CMD ["node", "server.js"]
 ```
 
 ```yaml

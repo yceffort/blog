@@ -6,7 +6,7 @@ tags:
   - devops
 published: true
 date: 2026-08-05 21:00:00
-updated: 2026-11-21 22:16:04
+updated: 2026-12-16 14:58:05
 description: '같은 Next.js 앱으로 만든 1.72GB와 208MB짜리 두 이미지. 사라진 1.5GB를 레이어에서 역추적하고, 컨테이너가 격리된 프로세스라는 것을 PID와 cgroup 파일로 직접 확인해보기'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 2
@@ -114,6 +114,17 @@ CMD ["node", "server.js"]
 ```
 
 마지막 `runner` 스테이지에는 `npm ci`도 `COPY . .`도 없다. standalone 사본과 정적 파일만 얹는다. 그 결과가 304MB이고, 러너 베이스를 alpine으로 바꾸면 208MB다. 서두의 1,715MB와 비교하면 8분의 1이다.
+
+위 Dockerfile은 크기를 측정할 때 쓴 그대로라서, 실제 서비스에 옮길 때는 러너 스테이지의 `COPY` 두 줄을 다음 네 줄로 바꾸는 편이 좋다.
+
+```dockerfile
+COPY --chown=node:node --from=build /app/.next/standalone ./
+COPY --chown=node:node --from=build /app/.next/static ./.next/static
+COPY --chown=node:node --from=build /app/public ./public
+USER node
+```
+
+먼저 `public/` 복사다. 예제 앱에는 이 폴더가 없어서 뺐는데, standalone 출력에 `public/`은 포함되지 않는다. 폴더가 있는 앱에서 이 줄을 빠뜨리면 `robots.txt` 같은 파일이 404가 된다. 다음은 실행 사용자다. `USER`를 지정하지 않으면 컨테이너의 프로세스는 root로 실행된다. `node` 이미지에는 `node`라는 일반 사용자가 이미 있어서 한 줄로 바꿀 수 있지만, 파일의 소유자도 `--chown`으로 함께 바꿔야 한다. 소유자가 root인 채로 `USER node`만 넣어 보니 서버는 정상으로 시작했고, ISR 페이지를 다시 만들 때마다 캐시 파일을 쓰지 못해 `EACCES: permission denied` 오류가 로그에 남았다.
 
 > 재는 도중에 표기 문제를 하나 알게 됐다. 최근 도커(containerd 이미지 스토어)의 `docker image ls`는 압축본과 압축 해제본을 **합친** 디스크 사용량을 보여준다. 그래서 위의 1,715MB짜리 이미지가 목록에는 2.31GB로 찍힌다. 이 글의 숫자는 `docker history` 합산, 즉 압축을 푼 파일시스템 기준으로 통일했다.
 
