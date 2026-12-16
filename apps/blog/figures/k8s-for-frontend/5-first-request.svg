@@ -1,0 +1,28 @@
+<svg viewBox="0 0 400 206">
+  <text class="muted" x="64" y="18" data-en="dashed: Ready but idle, filled: after the first request">점선: Ready지만 요청 없음, 채움: 첫 요청을 받은 뒤</text>
+  <text x="24" y="45" data-en="#1">1호</text>
+  <rect class="pod off" x="63.9" y="30" width="14.1" height="20" />
+  <rect class="pod" x="78.0" y="30" width="306.0" height="20" />
+  <text x="85" y="45" data-en="31.5s">31.5초</text>
+  <text x="24" y="73" data-en="#2">2호</text>
+  <rect class="pod off" x="63.9" y="58" width="59.8" height="20" />
+  <rect class="pod" x="123.8" y="58" width="260.2" height="20" />
+  <text x="131" y="73" data-en="58.2s">58.2초</text>
+  <text x="24" y="101" data-en="#3">3호</text>
+  <rect class="pod off" x="62.2" y="86" width="128.7" height="20" />
+  <rect class="pod" x="191.0" y="86" width="193.0" height="20" />
+  <text x="198" y="101" data-en="97.4s">97.4초</text>
+  <text x="24" y="129" data-en="#4">4호</text>
+  <rect class="pod off" x="62.2" y="114" width="251.3" height="20" />
+  <rect class="pod" x="313.5" y="114" width="70.5" height="20" />
+  <text x="321" y="129" data-en="168.9s">168.9초</text>
+  <text x="24" y="157" data-en="#5">5호</text>
+  <rect class="pod off" x="122.2" y="142" width="261.8" height="20" />
+  <text class="mid" x="253" y="157" data-en="no request until the end">끝까지 요청 없음</text>
+  <path class="axis" d="M24 172H384M24 172v5M109.7 172v5M195.4 172v5M281.1 172v5M366.9 172v5" />
+  <text class="muted" x="24" y="194" data-en="0s">0초</text>
+  <text class="muted mid" x="110" y="194">50</text>
+  <text class="muted mid" x="195" y="194">100</text>
+  <text class="muted mid" x="281" y="194">150</text>
+  <text class="muted mid" x="367" y="194">200</text>
+</svg>

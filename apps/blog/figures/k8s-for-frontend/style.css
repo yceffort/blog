@@ -102,6 +102,13 @@ text {
   stroke-width: 1.5;
 }
 
+/* 시간에 따른 파드 수. 관찰이 끝난 쪽은 닫지 않는다 */
+.stair {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
 /* 구성도에서 그 편이 다루는 지점의 번호 */
 .badge {
   fill: var(--ink);

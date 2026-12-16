@@ -1,0 +1,303 @@
+<!doctype html>
+<!-- scripts/build-figures.mjs 가 figures/k8s-for-frontend 에서 만든 파일이다. 직접 고치지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k8s-for-frontend-5</title>
+<style>
+:root { color-scheme: light dark; --bg:#fbfaf7;--ink:#252338;--muted:#6a6777;--axis:#b9b4c6;--box:#f1eff5;--pod:#2a6fd6;--pod-bg:#e3ecfa;--service:#0f7a57;--service-bg:#dff1ea;--control:#7a52c7;--control-bg:#ece6f8;--fail:#c44a18;--fail-bg:#fbe6dc }
+@media (prefers-color-scheme: dark) { :root { --bg:#181820;--ink:#f0eef8;--muted:#a9a4ba;--axis:#5d5975;--box:#25242f;--pod:#4f92f0;--pod-bg:#1f2f4a;--service:#25a577;--service-bg:#1a3a31;--control:#a07fee;--control-bg:#32284d;--fail:#e8733f;--fail-bg:#43281f } }
+body { margin: 0; padding: 3%; background: var(--bg); }
+figure { display: none; margin: 0 auto; max-width: 480px; }
+figure.on, figure svg { display: block; }
+/* 색은 scripts/build-figures.mjs 의 LIGHT, DARK 에서 주입한다 */
+svg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard,
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.muted {
+  fill: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.mid {
+  text-anchor: middle;
+}
+.end {
+  text-anchor: end;
+}
+
+/* 대상: 파드는 둥근 사각형(rx 8), 노드는 점선 테두리(rx 12), Service 는 알약(rx 높이의 절반), 컨트롤 플레인은 각진 사각형(rx 2) */
+.pod,
+.service,
+.control,
+.node,
+.box {
+  stroke-width: 1.5;
+}
+.pod {
+  fill: var(--pod-bg);
+  stroke: var(--pod);
+}
+.service {
+  fill: var(--service-bg);
+  stroke: var(--service);
+}
+.control {
+  fill: var(--control-bg);
+  stroke: var(--control);
+}
+.node {
+  fill: none;
+  stroke: var(--axis);
+  stroke-dasharray: 5 4;
+}
+.box {
+  fill: var(--box);
+  stroke: var(--axis);
+}
+.off {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+
+/* 선: 요청은 실선, 제어 신호는 점선, 실패는 주황 실선 */
+.request,
+.signal,
+.fail,
+.axis {
+  fill: none;
+  stroke-width: 2;
+}
+.request {
+  stroke: var(--ink);
+  marker-end: url('#arrow-request');
+}
+.signal {
+  stroke: var(--control);
+  stroke-dasharray: 5 4;
+  marker-end: url('#arrow-signal');
+}
+.fail {
+  stroke: var(--fail);
+  marker-end: url('#arrow-fail');
+}
+.axis {
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+.fail-area {
+  fill: var(--fail-bg);
+}
+.fail-solid {
+  fill: var(--fail);
+}
+.fail-light {
+  fill: var(--fail-bg);
+  stroke: var(--fail);
+  stroke-width: 1.5;
+}
+.tick {
+  fill: none;
+  stroke: var(--pod);
+  stroke-width: 1.5;
+}
+
+/* 시간에 따른 파드 수. 관찰이 끝난 쪽은 닫지 않는다 */
+.stair {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5;
+}
+
+/* 구성도에서 그 편이 다루는 지점의 번호 */
+.badge {
+  fill: var(--ink);
+}
+text.badge-text {
+  fill: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+text.pod-text {
+  fill: var(--pod);
+}
+text.service-text {
+  fill: var(--service);
+}
+text.control-text {
+  fill: var(--control);
+}
+text.fail-text {
+  fill: var(--fail);
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="blind">
+<svg viewBox="0 0 400 228">
+  <rect class="pod" x="40" y="8" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="28" data-en="Load goes past what the pods can handle">부하가 처리 한계를 넘는다</text>
+  <path class="request" d="M200 38v13" />
+  <rect class="pod" x="40" y="53" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="73" data-en="Readiness checks get no answer within 1 second">readiness 검사가 1초 안에 응답받지 못한다</text>
+  <path class="request" d="M200 83v13" />
+  <rect class="pod" x="40" y="98" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="118" data-en="Every pod turns NotReady">파드가 모두 NotReady가 된다</text>
+  <path class="request" d="M200 128v13" />
+  <rect class="fail-light" x="40" y="143" width="320" height="30" rx="2" />
+  <text class="mid" x="200" y="163" data-en="Pods under 5 minutes old drop out of the metrics">만든 지 5분이 안 된 파드라 메트릭에서 빠진다</text>
+  <path class="request" d="M200 173v13" />
+  <rect class="control" x="40" y="188" width="320" height="30" rx="2" />
+  <text class="mid" x="200" y="208" data-en="HPA has no data and holds its decision">HPA가 계산할 값이 없어 판단을 보류한다</text>
+</svg>
+</figure>
+<figure id="breakdown">
+<svg viewBox="0 0 400 138">
+  <text class="title" x="24" y="22" data-en="Spike starts">스파이크 시작</text>
+  <text class="title end" x="384" y="22" data-en="First request, 31.5s">첫 요청 31.5초</text>
+  <path class="axis" d="M24 30V82M384 30V82" />
+
+  <text class="mid" x="286" y="44">Ready</text>
+  <rect class="control" x="24" y="52" width="257.1" height="30" />
+  <text class="title control-text mid" x="153" y="72" data-en="HPA notices: 22.5s">HPA가 알아채기까지 22.5초</text>
+  <rect class="pod" x="281.1" y="52" width="9.1" height="30" />
+  <rect class="pod off" x="290.3" y="52" width="93.7" height="30" />
+  <text class="mid" x="337" y="72" data-en="idle">첫 요청 대기</text>
+
+  <path class="axis" d="M24 98H384M24 98v5M138.3 98v5M252.6 98v5M366.9 98v5" />
+  <text class="muted" x="24" y="120" data-en="0s">0초</text>
+  <text class="muted mid" x="138" y="120">10</text>
+  <text class="muted mid" x="253" y="120">20</text>
+  <text class="muted mid" x="367" y="120">30</text>
+</svg>
+</figure>
+<figure id="first-request">
+<svg viewBox="0 0 400 206">
+  <text class="muted" x="64" y="18" data-en="dashed: Ready but idle, filled: after the first request">점선: Ready지만 요청 없음, 채움: 첫 요청을 받은 뒤</text>
+  <text x="24" y="45" data-en="#1">1호</text>
+  <rect class="pod off" x="63.9" y="30" width="14.1" height="20" />
+  <rect class="pod" x="78.0" y="30" width="306.0" height="20" />
+  <text x="85" y="45" data-en="31.5s">31.5초</text>
+  <text x="24" y="73" data-en="#2">2호</text>
+  <rect class="pod off" x="63.9" y="58" width="59.8" height="20" />
+  <rect class="pod" x="123.8" y="58" width="260.2" height="20" />
+  <text x="131" y="73" data-en="58.2s">58.2초</text>
+  <text x="24" y="101" data-en="#3">3호</text>
+  <rect class="pod off" x="62.2" y="86" width="128.7" height="20" />
+  <rect class="pod" x="191.0" y="86" width="193.0" height="20" />
+  <text x="198" y="101" data-en="97.4s">97.4초</text>
+  <text x="24" y="129" data-en="#4">4호</text>
+  <rect class="pod off" x="62.2" y="114" width="251.3" height="20" />
+  <rect class="pod" x="313.5" y="114" width="70.5" height="20" />
+  <text x="321" y="129" data-en="168.9s">168.9초</text>
+  <text x="24" y="157" data-en="#5">5호</text>
+  <rect class="pod off" x="122.2" y="142" width="261.8" height="20" />
+  <text class="mid" x="253" y="157" data-en="no request until the end">끝까지 요청 없음</text>
+  <path class="axis" d="M24 172H384M24 172v5M109.7 172v5M195.4 172v5M281.1 172v5M366.9 172v5" />
+  <text class="muted" x="24" y="194" data-en="0s">0초</text>
+  <text class="muted mid" x="110" y="194">50</text>
+  <text class="muted mid" x="195" y="194">100</text>
+  <text class="muted mid" x="281" y="194">150</text>
+  <text class="muted mid" x="367" y="194">200</text>
+</svg>
+</figure>
+<figure id="map">
+<svg viewBox="0 0 400 216">
+  <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
+  <text class="title control-text mid" x="260" y="32" data-en="HPA (control plane)">HPA (컨트롤 플레인)</text>
+
+  <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
+  <text class="muted" x="204" y="104" data-en="Node">노드</text>
+  <rect class="box" x="248" y="94" width="132" height="28" rx="4" />
+  <text class="mid" x="314" y="113">kubelet</text>
+
+  <rect class="box" x="12" y="144" width="76" height="32" rx="4" />
+  <text class="mid" x="50" y="165" data-en="Client">클라이언트</text>
+  <rect class="service" x="144" y="144" width="76" height="32" rx="16" />
+  <text class="title service-text mid" x="182" y="165">Service</text>
+  <rect class="pod" x="248" y="144" width="56" height="32" rx="8" />
+  <text class="title pod-text mid" x="276" y="165" data-en="Pod">파드</text>
+  <rect class="pod off" x="316" y="144" width="64" height="32" rx="8" />
+  <text class="title pod-text mid" x="348" y="165" data-en="New">새 파드</text>
+
+  <path class="request" d="M88 160H142" />
+  <path class="request" d="M220 160H246" />
+  <path class="signal" d="M276 94V46" />
+  <path class="signal" d="M348 44V92" />
+  <path class="signal" d="M348 122V142" />
+  <path class="request" d="M182 176V204H348V178" />
+
+  <circle class="badge" cx="276" cy="66" r="9" />
+  <text class="badge-text" x="276" y="70">1</text>
+  <circle class="badge" cx="348" cy="66" r="9" />
+  <text class="badge-text" x="348" y="70">2</text>
+  <circle class="badge" cx="265" cy="204" r="9" />
+  <text class="badge-text" x="265" y="208">3</text>
+</svg>
+</figure>
+<figure id="pipeline">
+<svg viewBox="0 0 400 124">
+  <rect class="box" x="12" y="34" width="96" height="36" rx="4" />
+  <text class="mid" x="60" y="57">kubelet</text>
+  <rect class="box" x="148" y="34" width="104" height="36" rx="4" />
+  <text class="mid" x="200" y="57">metrics-server</text>
+  <rect class="control" x="292" y="34" width="96" height="36" rx="2" />
+  <text class="title control-text mid" x="340" y="57">HPA</text>
+
+  <path class="signal" d="M108 52H146" />
+  <path class="signal" d="M252 52H290" />
+  <text class="mid" x="128" y="22" data-en="every 15s">15초마다</text>
+  <text class="mid" x="272" y="22" data-en="every 15s">15초마다</text>
+
+  <path class="axis" d="M110 80v8H290v-8" />
+  <text class="title mid" x="200" y="110" data-en="up to about 30s combined">합쳐서 최대 30초 안팎</text>
+</svg>
+</figure>
+<figure id="replicas">
+<svg viewBox="0 0 400 236">
+  <text class="title" x="24" y="20" data-en="After the spike starts">스파이크가 시작된 뒤</text>
+  <path class="control" style="stroke:none" d="M24.0 92V74H48.5V50H81.3V44H342.5V92Z" />
+  <path class="stair" d="M24.0 74H48.5V50H81.3V44H342.5" />
+  <text class="title mid" x="36" y="68">3</text>
+  <text class="title mid" x="65" y="44">7</text>
+  <text class="title mid" x="209" y="38" data-en="8 pods at 51s">51초에 8개</text>
+  <path class="axis" d="M16 92H392" />
+
+  <text class="title" x="24" y="122" data-en="After the load is removed">부하가 사라진 뒤</text>
+  <path class="control" style="stroke:none" d="M24.0 208V136H355.2V160H371.7V190H384.0V208Z" />
+  <path class="stair" d="M24.0 136H355.2V160H371.7V190H384.0" />
+  <text class="title mid" x="188" y="178" data-en="12 pods for 304s">304초 동안 12개 유지</text>
+  <text class="title mid" x="363" y="154">8</text>
+  <text class="title mid" x="379" y="184">3</text>
+  <path class="axis" d="M16 208H392M24 208v5M133.1 208v5M242.2 208v5M351.3 208v5" />
+  <text class="muted" x="24" y="230" data-en="0s">0초</text>
+  <text class="muted mid" x="133" y="230">100</text>
+  <text class="muted mid" x="242" y="230">200</text>
+  <text class="muted mid" x="351" y="230">300</text>
+</svg>
+</figure>
+<script>
+const params = new URLSearchParams(location.search)
+document.getElementById(params.get('view'))?.classList.add('on')
+if (params.get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+}
+</script>
+</body>
+</html>

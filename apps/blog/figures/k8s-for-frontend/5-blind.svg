@@ -1,0 +1,16 @@
+<svg viewBox="0 0 400 228">
+  <rect class="pod" x="40" y="8" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="28" data-en="Load goes past what the pods can handle">부하가 처리 한계를 넘는다</text>
+  <path class="request" d="M200 38v13" />
+  <rect class="pod" x="40" y="53" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="73" data-en="Readiness checks get no answer within 1 second">readiness 검사가 1초 안에 응답받지 못한다</text>
+  <path class="request" d="M200 83v13" />
+  <rect class="pod" x="40" y="98" width="320" height="30" rx="8" />
+  <text class="mid" x="200" y="118" data-en="Every pod turns NotReady">파드가 모두 NotReady가 된다</text>
+  <path class="request" d="M200 128v13" />
+  <rect class="fail-light" x="40" y="143" width="320" height="30" rx="2" />
+  <text class="mid" x="200" y="163" data-en="Pods under 5 minutes old drop out of the metrics">만든 지 5분이 안 된 파드라 메트릭에서 빠진다</text>
+  <path class="request" d="M200 173v13" />
+  <rect class="control" x="40" y="188" width="320" height="30" rx="2" />
+  <text class="mid" x="200" y="208" data-en="HPA has no data and holds its decision">HPA가 계산할 값이 없어 판단을 보류한다</text>
+</svg>

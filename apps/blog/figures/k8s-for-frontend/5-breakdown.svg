@@ -1,0 +1,18 @@
+<svg viewBox="0 0 400 138">
+  <text class="title" x="24" y="22" data-en="Spike starts">스파이크 시작</text>
+  <text class="title end" x="384" y="22" data-en="First request, 31.5s">첫 요청 31.5초</text>
+  <path class="axis" d="M24 30V82M384 30V82" />
+
+  <text class="mid" x="286" y="44">Ready</text>
+  <rect class="control" x="24" y="52" width="257.1" height="30" />
+  <text class="title control-text mid" x="153" y="72" data-en="HPA notices: 22.5s">HPA가 알아채기까지 22.5초</text>
+  <rect class="pod" x="281.1" y="52" width="9.1" height="30" />
+  <rect class="pod off" x="290.3" y="52" width="93.7" height="30" />
+  <text class="mid" x="337" y="72" data-en="idle">첫 요청 대기</text>
+
+  <path class="axis" d="M24 98H384M24 98v5M138.3 98v5M252.6 98v5M366.9 98v5" />
+  <text class="muted" x="24" y="120" data-en="0s">0초</text>
+  <text class="muted mid" x="138" y="120">10</text>
+  <text class="muted mid" x="253" y="120">20</text>
+  <text class="muted mid" x="367" y="120">30</text>
+</svg>

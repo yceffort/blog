@@ -1,0 +1,32 @@
+<svg viewBox="0 0 400 216">
+  <rect class="control" x="132" y="10" width="256" height="34" rx="2" />
+  <text class="title control-text mid" x="260" y="32" data-en="HPA (control plane)">HPA (컨트롤 플레인)</text>
+
+  <rect class="node" x="132" y="84" width="256" height="104" rx="12" />
+  <text class="muted" x="204" y="104" data-en="Node">노드</text>
+  <rect class="box" x="248" y="94" width="132" height="28" rx="4" />
+  <text class="mid" x="314" y="113">kubelet</text>
+
+  <rect class="box" x="12" y="144" width="76" height="32" rx="4" />
+  <text class="mid" x="50" y="165" data-en="Client">클라이언트</text>
+  <rect class="service" x="144" y="144" width="76" height="32" rx="16" />
+  <text class="title service-text mid" x="182" y="165">Service</text>
+  <rect class="pod" x="248" y="144" width="56" height="32" rx="8" />
+  <text class="title pod-text mid" x="276" y="165" data-en="Pod">파드</text>
+  <rect class="pod off" x="316" y="144" width="64" height="32" rx="8" />
+  <text class="title pod-text mid" x="348" y="165" data-en="New">새 파드</text>
+
+  <path class="request" d="M88 160H142" />
+  <path class="request" d="M220 160H246" />
+  <path class="signal" d="M276 94V46" />
+  <path class="signal" d="M348 44V92" />
+  <path class="signal" d="M348 122V142" />
+  <path class="request" d="M182 176V204H348V178" />
+
+  <circle class="badge" cx="276" cy="66" r="9" />
+  <text class="badge-text" x="276" y="70">1</text>
+  <circle class="badge" cx="348" cy="66" r="9" />
+  <text class="badge-text" x="348" y="70">2</text>
+  <circle class="badge" cx="265" cy="204" r="9" />
+  <text class="badge-text" x="265" y="208">3</text>
+</svg>

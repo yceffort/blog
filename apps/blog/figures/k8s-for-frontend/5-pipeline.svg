@@ -1,0 +1,16 @@
+<svg viewBox="0 0 400 124">
+  <rect class="box" x="12" y="34" width="96" height="36" rx="4" />
+  <text class="mid" x="60" y="57">kubelet</text>
+  <rect class="box" x="148" y="34" width="104" height="36" rx="4" />
+  <text class="mid" x="200" y="57">metrics-server</text>
+  <rect class="control" x="292" y="34" width="96" height="36" rx="2" />
+  <text class="title control-text mid" x="340" y="57">HPA</text>
+
+  <path class="signal" d="M108 52H146" />
+  <path class="signal" d="M252 52H290" />
+  <text class="mid" x="128" y="22" data-en="every 15s">15초마다</text>
+  <text class="mid" x="272" y="22" data-en="every 15s">15초마다</text>
+
+  <path class="axis" d="M110 80v8H290v-8" />
+  <text class="title mid" x="200" y="110" data-en="up to about 30s combined">합쳐서 최대 30초 안팎</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg viewBox="0 0 400 236">
+  <text class="title" x="24" y="20" data-en="After the spike starts">스파이크가 시작된 뒤</text>
+  <path class="control" style="stroke:none" d="M24.0 92V74H48.5V50H81.3V44H342.5V92Z" />
+  <path class="stair" d="M24.0 74H48.5V50H81.3V44H342.5" />
+  <text class="title mid" x="36" y="68">3</text>
+  <text class="title mid" x="65" y="44">7</text>
+  <text class="title mid" x="209" y="38" data-en="8 pods at 51s">51초에 8개</text>
+  <path class="axis" d="M16 92H392" />
+
+  <text class="title" x="24" y="122" data-en="After the load is removed">부하가 사라진 뒤</text>
+  <path class="control" style="stroke:none" d="M24.0 208V136H355.2V160H371.7V190H384.0V208Z" />
+  <path class="stair" d="M24.0 136H355.2V160H371.7V190H384.0" />
+  <text class="title mid" x="188" y="178" data-en="12 pods for 304s">304초 동안 12개 유지</text>
+  <text class="title mid" x="363" y="154">8</text>
+  <text class="title mid" x="379" y="184">3</text>
+  <path class="axis" d="M16 208H392M24 208v5M133.1 208v5M242.2 208v5M351.3 208v5" />
+  <text class="muted" x="24" y="230" data-en="0s">0초</text>
+  <text class="muted mid" x="133" y="230">100</text>
+  <text class="muted mid" x="242" y="230">200</text>
+  <text class="muted mid" x="351" y="230">300</text>
+</svg>

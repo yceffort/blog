@@ -67,8 +67,11 @@ if (params.get('lang') === 'en') {
 
   for (const {view, svg} of figures) {
     const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg)
-    // 본문 폭에 비례하다가 그림이 max-width 에 닿으면 멈추는 iframe 높이
+    // iframe 높이. 본문 폭에 비례하다가, 그림이 max-width(480px)에 닿는 데스크톱 본문 폭(960px)의 높이에서 멈춘다
     const ratio = Math.ceil(0.06 * width + 0.94 * height + 2)
-    console.log(`${part}-${view}: aspectRatio="${width} / ${ratio}"`)
+    const max = Math.ceil(0.06 * 960 + (480 / width) * height + 2)
+    console.log(
+      `${part}-${view}: aspectRatio="${width} / ${ratio}" maxHeight={${max}}`,
+    )
   }
 }

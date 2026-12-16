@@ -8,7 +8,7 @@ node apps/blog/scripts/build-figures.mjs k8s-for-frontend
 
 색은 전부 CSS 변수라서 밝은 모드와 어두운 모드의 값만 스크립트에 있다. 슬라이드에서 쓸 때는 SVG와 `style.css`를 HTML에 인라인으로 넣고 변수 값만 덱에 맞춘다.
 
-영문은 `<text data-en="...">`에 적고 글에서 `&lang=en`을 붙여 부른다. 명령이 출력하는 `aspectRatio`를 `<LiveDemo>`에 그대로 쓰고, `maxHeight`는 글 페이지를 데스크톱 폭으로 열어 iframe 안 높이를 확인한 뒤 정한다.
+영문은 `<text data-en="...">`에 적고 글에서 `&lang=en`을 붙여 부른다. 명령이 출력하는 `aspectRatio`와 `maxHeight`를 `<LiveDemo>`에 그대로 쓴다.
 
 ## 그림 규칙
 
