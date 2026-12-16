@@ -8,7 +8,7 @@ Once you run SSR, about half of the problems with deployment, traffic, and memor
 
 Each part does not stop at explaining concepts. The rule was to reproduce and measure everything with a kind cluster and a real Next.js app: tracing the 1.5GB that disappeared in an image layer, following through iptables rules how curl reaches a ClusterIP that exists nowhere, and stacking fixes one layer at a time until the errors leaking during a rolling deploy reach zero.
 
-If Kubernetes is new to you, I recommend starting from [Part 1](/en/2026/08/k8s-for-frontend-1) and reading in order. It begins with what deploying to a single server turns into on Kubernetes.
+If Kubernetes is new to you, I recommend starting from [Part 1](/en/2026/08/k8s-for-frontend-1) and reading in order. It begins with what deploying to a single server turns into on Kubernetes. If you only want the essentials for running a Next.js server, there is also a [27-slide deck](https://research.yceffort.kr/decks/k8s-for-frontend) (in Korean).
 
 If you are dealing with a problem right now, start from the part that matches it in the table below. Parts 2 through 5 explain the terms you need in a table and a diagram near the top, so you can follow them without the earlier parts.
 
