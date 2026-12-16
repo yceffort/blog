@@ -573,6 +573,9 @@ importers:
       next-mdx-remote-client:
         specifier: 2.1.12
         version: 2.1.12(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(unified@11.0.5)
+      refractor:
+        specifier: ^5.0.0
+        version: 5.0.0
       rehype-autolink-headings:
         specifier: ^7.1.0
         version: 7.1.0

@@ -5,6 +5,7 @@ import {join} from 'node:path'
 // 중간 산출물(mdast, hast)을 뽑는다. Rust 구현의 parity 기준.
 import {createProcessor} from '@mdx-js/mdx'
 import frontMatter from 'front-matter'
+import {refractor} from 'refractor/all'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeKatex from 'rehype-katex'
 import prism from 'rehype-prism-plus'
@@ -16,6 +17,9 @@ import remarkToc from 'remark-toc'
 import sharp from 'sharp'
 import {visit} from 'unist-util-visit'
 import {VFile} from 'vfile'
+
+// Rust(syntect)는 proto 를 바로 인식하지만 Prism 에는 protobuf 로만 등록돼 있다.
+refractor.alias('protobuf', 'proto')
 
 // apps/blog/src/utils/Markdown.ts 에 있던 플러그인 (Rust 로 옮기기 전 원본).
 export function extractCodeFilename() {
