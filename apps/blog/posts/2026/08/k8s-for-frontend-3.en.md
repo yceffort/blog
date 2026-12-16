@@ -7,6 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
+updated: 2026-12-16 14:57:52
 description: "A Service's ClusterIP is an IP attached to no machine, so how does a curl request reach a pod? In a kind cluster, this post inspects iptables rules and conntrack, EndpointSlice, cluster DNS and ndots, Gateway, and port-forward in turn to follow the path a request takes."
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 3
@@ -90,7 +91,7 @@ At this point the intro's question can be answered. The reason curl seemed to re
 
 Why ping fails (in a proper environment) is confirmed by the same dump. Counting protocol matches across the entire NAT table: 18 rules match TCP/UDP ports, 0 rules match ICMP. The ICMP packets ping sends match none of the rules above, and the un-rewritten destination 10.96.35.226 has no entity to answer. An IP that does not exist answering curl but staying silent to ping becomes obvious once you get down to the rule that says, explicitly, "TCP port 80."
 
-Version notes deserve a paragraph here. This iptables mode is still kube-proxy's default on Linux as of v1.36. The successor, [nftables mode](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/), went GA in v1.33 but the default did not change, and IPVS mode, once considered the alternative, was deprecated in v1.35 and then removed entirely in v1.36. That is why this post dissects only the iptables mode. One caution: in IPVS mode, which may still be running on clusters at v1.35 or below, the ClusterIP is actually bound to a dummy interface on the node and ping genuinely answers. The statement "ClusterIP doesn't answer ping" is itself a mode-specific claim.
+Version notes deserve a paragraph here. This iptables mode is still kube-proxy's default on Linux as of v1.36. The successor, [nftables mode](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/), went GA in v1.33 but the default did not change, and IPVS mode, once considered the alternative, was deprecated in v1.35. It is still present in v1.36, where kube-proxy only logs a warning at startup, but the [announcement on the Kubernetes blog](https://kubernetes.io/blog/2026/11/16/ipvs-removal/) says the plan is to remove it in v1.40. The schedule in [KEP-5495](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/5495-deprecate-ipvs-mode-in-kube-proxy/README.md) is more detailed: off by default in v1.40, code deleted in v1.43. That is why this post dissects only the iptables mode. One caution: on clusters still running in IPVS mode, the ClusterIP is actually bound to a dummy interface on the node and ping genuinely answers. The statement "ClusterIP doesn't answer ping" is itself a mode-specific claim.
 
 There is one more amusing layer. The node's iptables is v1.8.11 (nf_tables), which means the iptables command is actually a compatibility layer writing rules into the kernel's nftables subsystem. Opening the same chain with the nft command shows the identical rules in nft syntax, with this warning on the first line:
 

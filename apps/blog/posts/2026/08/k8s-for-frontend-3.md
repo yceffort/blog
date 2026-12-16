@@ -7,7 +7,7 @@ tags:
   - debugging
 published: true
 date: 2026-08-06 23:00:00
-updated: 2026-09-23 17:21:48
+updated: 2026-12-16 14:57:52
 description: 'Service의 ClusterIP는 어느 기계에도 붙어 있지 않은 IP인데 curl 요청은 어떻게 파드에 도착할까. kind 클러스터에서 iptables 규칙과 conntrack, EndpointSlice, 클러스터 DNS의 ndots, Gateway, port-forward를 차례로 확인하며 요청 경로 따라가기'
 series: '프론트엔드 개발자가 알아야 할 쿠버네티스'
 seriesOrder: 3
@@ -93,7 +93,7 @@ $ docker exec k8s-fe-lab-worker iptables-save -t nat | grep 10.96.35.226
 
 ping이 (제대로 된 환경에서) 실패하는 이유도 같은 덤프에서 확인된다. NAT 테이블 전체에서 프로토콜 매칭을 세어 보면 TCP/UDP 포트 매칭 규칙이 18개, ICMP를 매칭하는 규칙은 0개다. ping이 쓰는 ICMP 패킷은 위의 어떤 규칙에도 걸리지 않고, 바꿔치기되지 못한 목적지 10.96.35.226에는 응답할 실체가 없다. 규칙에 "TCP 80 포트"라고 적혀 있는 것까지 보고 나면, 존재하지 않는 IP가 curl에는 응답하고 ping에는 응답하지 않는 것도 자연스럽게 이해된다.
 
-여기서 버전 이야기를 잠깐 정리해 둔다. 이 iptables 모드는 v1.36 기준으로도 리눅스에서 kube-proxy의 기본값이다. 후계자인 [nftables 모드](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/)가 v1.33에서 GA가 됐지만 기본값은 바뀌지 않았고, 한때 대안으로 꼽히던 IPVS 모드는 v1.35에서 폐기 예정(deprecated)이 된 데 이어 v1.36에서는 아예 제거됐다. 그래서 이 글은 iptables 모드만 해부한다. 한 가지 주의할 점이 있다. v1.35 이하 클러스터에 아직 남아 있을 수 있는 IPVS 모드에서는 ClusterIP가 노드의 더미 인터페이스에 실제로 바인드되어 ping이 진짜로 응답한다. "ClusterIP는 ping이 안 된다"는 말도 모드에 따라 달라지는 이야기다.
+여기서 버전 이야기를 잠깐 정리해 둔다. 이 iptables 모드는 v1.36 기준으로도 리눅스에서 kube-proxy의 기본값이다. 후계자인 [nftables 모드](https://kubernetes.io/blog/2025/02/28/nftables-kube-proxy/)가 v1.33에서 GA가 됐지만 기본값은 바뀌지 않았고, 한때 대안으로 꼽히던 IPVS 모드는 v1.35에서 폐기 예정(deprecated)이 됐다. v1.36에도 시작할 때 경고를 남길 뿐 그대로 들어 있지만, [쿠버네티스 블로그의 공지](https://kubernetes.io/blog/2026/11/16/ipvs-removal/)에는 v1.40에서 제거할 계획이라고 적혀 있다. [KEP-5495](https://github.com/kubernetes/enhancements/blob/master/keps/sig-network/5495-deprecate-ipvs-mode-in-kube-proxy/README.md)의 일정은 더 자세해서, v1.40에서 기본으로 꺼지고 v1.43에서 코드가 삭제된다. 그래서 이 글은 iptables 모드만 해부한다. 한 가지 주의할 점이 있다. 아직 IPVS 모드로 운영하는 클러스터에서는 ClusterIP가 노드의 더미 인터페이스에 실제로 바인드되어 ping이 진짜로 응답한다. "ClusterIP는 ping이 안 된다"는 말도 모드에 따라 달라지는 이야기다.
 
 iptables 버전에도 눈여겨볼 부분이 있다. 노드의 iptables 버전이 v1.8.11(nf_tables)인데, 이는 iptables 명령이 실제로는 커널의 nftables 하위 시스템에 규칙을 쓰는 호환 계층이라는 뜻이다. 실제로 nft 명령으로 같은 체인을 열면 동일한 규칙이 nft 문법으로 보이고, 첫 줄에 이런 경고까지 나온다.
 
