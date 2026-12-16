@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연결 1만 개에서 측정한 지연과 메모리</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fbfaf7; --ink:#252338; --ink2:#55526a; --muted:#706d7d; --grid:#e9e6ee; --axis:#cfcbd8; --chip:#f1eff5;
+    --a:#2a6fd6; --a-bg:rgba(42,111,214,.08); --b:#eb6834; --b-bg:rgba(235,104,52,.08); --k:#8a63d2; --k-bg:rgba(138,99,210,.10);
+    --g:#14946a; --g-bg:rgba(20,148,106,.09); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#181820; --ink:#f0eef8; --ink2:#c9c5d8; --muted:#a9a4ba; --grid:#2e2c3a; --axis:#474459; --chip:#25242f;
+    --a:#5b9bf5; --a-bg:rgba(91,155,245,.12); --b:#f0814f; --b-bg:rgba(240,129,79,.12); --k:#a98bf0; --k-bg:rgba(169,139,240,.14);
+    --g:#2fc28f; --g-bg:rgba(47,194,143,.13); } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { padding: 16px 14px 12px; background: var(--bg); color: var(--ink); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; word-break: keep-all; }
+  .view { display: none; flex-direction: column; max-width: 680px; margin: 0 auto; }
+  .view.on { display: flex; }
+
+  /* 공통 부품 */
+  .mode { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .box { --tc: var(--ink); border: 1.5px solid var(--axis); border-radius: 12px; padding: 10px; background: var(--chip); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .box.a { --tc: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .box.b { --tc: var(--b); border-color: var(--b); background: var(--b-bg); }
+  .box.k { --tc: var(--k); border-color: var(--k); background: var(--k-bg); }
+  .box.g { --tc: var(--g); border-color: var(--g); background: var(--g-bg); }
+  .box.c { align-items: center; justify-content: center; text-align: center; }
+  .box.tight { padding: 7px 10px; gap: 4px; }
+  .box.off { border-style: dashed; background: transparent; }
+  .ttl { font-weight: 700; font-size: 13.5px; line-height: 1.35; color: var(--tc); }
+  .sub { font-size: 11.5px; line-height: 1.4; color: var(--ink2); }
+  .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+  .chip { font-size: 12px; line-height: 1.4; padding: 4px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--axis); min-width: 0; }
+  .chip.c { text-align: center; }
+  .chip.stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; }
+  .chip.stack b { font-size: 12.5px; }
+  .chip.off { border-style: dashed; color: var(--ink2); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; flex: none; }
+
+  /* 세로 화살표 */
+  .arr { --c: var(--axis); --lc: var(--ink2); --w: 2px; position: relative; min-height: 34px; display: flex; align-items: center; justify-content: center;
+    background-image: linear-gradient(var(--c), var(--c)); background-repeat: no-repeat; background-position: center top; background-size: var(--w) calc(100% - 7px); }
+  .arr.dash { --c: var(--muted); background-image: repeating-linear-gradient(to bottom, var(--c) 0 5px, transparent 5px 9px); }
+  .arr::after { content: ""; position: absolute; bottom: 0; left: 50%; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--c); }
+  .arr.a { --c: var(--a); --lc: var(--a); } .arr.b { --c: var(--b); --lc: var(--b); } .arr.k { --c: var(--k); --lc: var(--k); } .arr.g { --c: var(--g); --lc: var(--g); }
+  .arr span { position: relative; background: var(--bg); color: var(--lc); font-size: 12px; font-weight: 600; line-height: 1.35; padding: 2px 6px; text-align: center; max-width: 92%; }
+  .arr.sm { min-height: 22px; }
+  .arr:has(> span) { padding: 4px 0 12px; }
+  .arr.up { background-position: center bottom; }
+  .arr.up::after { bottom: auto; top: 0; border-top: 0; border-bottom: 8px solid var(--c); }
+  .arr.up:has(> span) { padding: 12px 0 4px; }
+  .box .arr span { background: var(--chip); }
+
+  /* 가로 화살표 */
+  .hx { --c: var(--axis); position: relative; height: 12px; align-self: center; min-width: 14px; }
+  .hx::before { content: ""; position: absolute; left: 0; right: 6px; top: 5px; border-top: 2px solid var(--c); }
+  .hx::after { content: ""; position: absolute; right: 0; top: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid var(--c); }
+  .hx.b { --c: var(--b); }
+
+  /* 마디 */
+  .node { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; font-weight: 700; padding: 6px 4px; border-radius: 8px; border: 1.5px solid var(--axis); background: var(--chip); text-align: center; line-height: 1.3; min-width: 0; height: 100%; }
+  .node small { font-size: 10.5px; font-weight: 500; color: var(--ink2); }
+  .node.a { color: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .node.b { color: var(--b); border-color: var(--b); background: var(--b-bg); }
+
+  /* 측정 방법: 두 열과 그 사이 화살표 자리 */
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); align-items: stretch; }
+  .duo.pad { padding: 0 11.5px; }
+
+  /* 단계 */
+  .stage { display: flex; flex-direction: column; gap: 7px; padding: 11px 0; border-bottom: 1px solid var(--grid); }
+  .stage:first-child { padding-top: 0; }
+  .stage:last-child { border-bottom: 0; padding-bottom: 0; }
+  .st { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .who { font-size: 12px; font-weight: 700; text-align: center; padding: 4px 6px; border-radius: 8px; border: 1.5px solid; line-height: 1.35; }
+  .who.a { color: var(--a); border-color: var(--a); background: var(--a-bg); }
+  .who.k { color: var(--k); border-color: var(--k); background: var(--k-bg); }
+  .step { font-size: 12px; line-height: 1.45; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--axis); background: var(--bg); min-width: 0; }
+  .step.a { border-color: var(--a); }
+  .step.k { border-color: var(--k); }
+  .step.off { border-style: dashed; color: var(--muted); }
+  .step b { display: block; }
+</style>
+</head>
+<body>
+
+<section class="view" id="v-method">
+  <div class="box">
+    <div class="hd"><div class="ttl" data-t="mLg">부하 발생기</div><div class="mode" data-t="mLgSub">프로세스 1개, 시계 1개</div></div>
+    <div class="duo">
+      <div class="chip stack"><b data-t="mWr">쓰는 스레드</b><span data-t="mWrSub">쓴 시각 기록</span></div>
+      <div></div>
+      <div class="chip stack"><b data-t="mCl">클라이언트 N개</b><span data-t="mClSub">50개가 받은 시각 기록</span></div>
+    </div>
+  </div>
+  <div class="duo pad">
+    <div class="arr b"><span data-t="mTrade">체결</span></div>
+    <div></div>
+    <div class="arr a up"><span data-t="mFrame">웹소켓 프레임</span></div>
+  </div>
+  <div class="duo pad">
+    <div class="node" data-t="mRing">공유 메모리 링</div>
+    <div class="hx b"></div>
+    <div class="node a">gateway<small data-t="mGwSub">측정 대상</small></div>
+  </div>
+  <div class="duo pad">
+    <div></div><div></div>
+    <div class="arr dash up sm"></div>
+  </div>
+  <div class="duo pad">
+    <div></div><div></div>
+    <div class="chip off c" data-t="mPs">1초마다 ps로 메모리와 CPU 기록</div>
+  </div>
+</section>
+
+<section class="view" id="v-poll">
+  <div class="lanes">
+    <div class="who a" data-t="pSleep">자면서 읽는 스레드</div>
+    <div class="who k" data-t="pSpin">쉬지 않고 읽는 스레드</div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">1</b><span data-t="p1">링이 비어 있다</span></div>
+    <div class="two">
+      <div class="step a"><b data-t="p1a">읽어 보고 잠든다</b><span data-t="p1aSub">설정한 간격만큼 잔다</span></div>
+      <div class="step k"><b data-t="p1k">읽어 보고 바로 다시 읽는다</b><span data-t="p1kSub">코어 하나를 계속 쓴다</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">2</b><span data-t="p2">feed가 체결을 쓴다</span></div>
+    <div class="two">
+      <div class="step off"><b data-t="p2a">아직 자는 중</b><span data-t="p2aSub">체결은 링에서 기다린다</span></div>
+      <div class="step k"><b data-t="p2k">읽자마자 내보낸다</b></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="st"><b class="no">3</b><span data-t="p3">잠이 끝난다</span></div>
+    <div class="two">
+      <div class="step a"><b data-t="p3a">깨어나 읽고 내보낸다</b><span data-t="p3aSub">잔 시간만큼 늦다</span></div>
+      <div class="step off"><b data-t="p3k">이미 내보냈다</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-kernel">
+  <div class="box">
+    <div class="hd"><div class="ttl" data-t="kMac">맥 한 대</div><div class="mode" data-t="kMacSub">클라이언트와 서버가 같은 기계</div></div>
+    <div class="two">
+      <div class="box a tight c"><div class="ttl">gateway</div><div class="sub" data-t="kSock">소켓 1만 개</div></div>
+      <div class="box g tight c"><div class="ttl" data-t="kLg">부하 발생기</div><div class="sub" data-t="kSock">소켓 1만 개</div></div>
+    </div>
+    <div class="two">
+      <div class="arr a"><span class="mono">send</span></div>
+      <div class="arr g up"><span class="mono">recv</span></div>
+    </div>
+    <div class="box k tight">
+      <div class="ttl" data-t="kKernel">커널 하나</div>
+      <div class="chip stack"><b data-t="kPool">네트워크 메모리</b><span data-t="kPoolSub">소켓 2만 개의 송신 버퍼와 수신 버퍼가 여기서 나온다</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-scale">
+  <div class="box b tight c"><div class="ttl">feed</div></div>
+  <div class="arr b"><span data-t="sTrade">체결</span></div>
+  <div class="box tight c"><div class="ttl" data-t="sRing">공유 메모리 링</div><div class="sub" data-t="sRingSub">읽는 프로세스가 여럿이어도 된다</div></div>
+  <div class="three"><div class="arr b sm"></div><div class="arr b sm"></div><div class="arr b sm"></div></div>
+  <div class="three">
+    <div class="node a">gateway 1</div>
+    <div class="node a">gateway 2</div>
+    <div class="node a">gateway N</div>
+  </div>
+  <div class="three"><div class="arr a sm"></div><div class="arr a sm"></div><div class="arr a sm"></div></div>
+  <div class="box tight c"><div class="ttl" data-t="sLb">연결을 나눠 주는 장비</div><div class="sub" data-t="sLbSub">TLS 처리</div></div>
+  <div class="arr a"><span data-t="sFrame">웹소켓 프레임</span></div>
+  <div class="box g tight c">
+    <div class="ttl" data-t="sBrowsers">브라우저들</div>
+    <div class="chip off c" data-t="sApi">처음 값은 조회 API에서 따로 받는다</div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search)
+  const lang = params.get('lang') === 'en' ? 'en' : 'ko'
+  const text = {
+    ko: {},
+    en: {
+      mLg: 'Load generator', mLgSub: '1 process, 1 clock', mWr: 'Writer thread', mWrSub: 'records the write time',
+      mCl: 'N clients', mClSub: '50 record the receive time', mTrade: 'Trades', mFrame: 'WebSocket frames',
+      mRing: 'Shared memory ring', mGwSub: 'under measurement', mPs: 'ps records memory and CPU every second',
+      pSleep: 'Thread that sleeps between reads', pSpin: 'Thread that reads without sleeping',
+      p1: 'The ring is empty', p1a: 'Reads, then sleeps', p1aSub: 'Sleeps for the configured interval',
+      p1k: 'Reads, then reads again', p1kSub: 'Keeps one core busy',
+      p2: 'feed writes a trade', p2a: 'Still asleep', p2aSub: 'The trade waits in the ring', p2k: 'Reads it and sends it right away',
+      p3: 'The sleep ends', p3a: 'Wakes up, reads, and sends', p3aSub: 'Late by the time it slept', p3k: 'Already sent',
+      kMac: 'One Mac', kMacSub: 'client and server on the same machine', kSock: '10,000 sockets', kLg: 'Load generator',
+      kKernel: 'One kernel', kPool: 'Network memory', kPoolSub: 'The send and receive buffers of 20,000 sockets all come from here',
+      sTrade: 'Trades', sRing: 'Shared memory ring', sRingSub: 'More than one process can read it',
+      sLb: 'Device that spreads connections', sLbSub: 'terminates TLS', sFrame: 'WebSocket frames',
+      sBrowsers: 'Browsers', sApi: 'The initial values come from a separate query API',
+    },
+  }[lang]
+  if (lang === 'en') {
+    document.documentElement.lang = 'en'
+    document.title = 'Latency and memory measured at 10,000 connections'
+    for (const el of document.querySelectorAll('[data-t]')) {
+      const v = text[el.dataset.t]
+      if (v != null) el.textContent = v
+    }
+  }
+  const view = params.get('view') || 'method'
+  const sec = document.getElementById('v-' + view) || document.getElementById('v-method')
+  sec.classList.add('on')
+})()
+</script>
+</body>
+</html>

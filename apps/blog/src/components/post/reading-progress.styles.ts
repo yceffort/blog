@@ -191,6 +191,7 @@ const styles = stylex.create({
   element_em: {
     '@layer site': {
       fontStyle: 'normal',
+      color: 'var(--primary)',
     },
   },
   em_in_title: {
