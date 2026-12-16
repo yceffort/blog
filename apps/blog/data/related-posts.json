@@ -158,15 +158,15 @@
         "score": 0.06
       },
       {
+        "slug": "2021/07/nodejs-modules-packages-semver",
+        "score": 0.06
+      },
+      {
         "slug": "2026/12/post-quantum-key-exchange-web-service",
         "score": 0.05
       },
       {
         "slug": "2021/06/error-handling-in-nodejs",
-        "score": 0.05
-      },
-      {
-        "slug": "2021/09/critical-request-and-prioritise-requests",
         "score": 0.05
       }
     ],
@@ -2726,6 +2726,10 @@
         "score": 0.39
       },
       {
+        "slug": "2020/06/javascript-execution-context",
+        "score": 0.25
+      },
+      {
         "slug": "2021/04/nodejs-multithreading-worker-threads",
         "score": 0.21
       },
@@ -2748,10 +2752,6 @@
       {
         "slug": "2021/08/event-loop-deep-dive",
         "score": 0.14
-      },
-      {
-        "slug": "2026/08/og-scraping-server-1",
-        "score": 0.13
       }
     ],
     "2026/02/nodejs-deep-dive-beta-reader": [
