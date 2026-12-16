@@ -146,7 +146,7 @@ server http server closed
 client close code=1001 reason="server shutdown" wasClean=true ticks=1
 ```
 
-gateway는 처음부터 이렇게 동작하도록 만들었다. SIGTERM을 받으면 새 연결을 막고, 연결마다 프레임을 쓰는 태스크가 STOMP의 `ERROR` 프레임으로 종료를 알린 뒤 웹소켓을 닫는다.[^14]
+gateway는 이 절차를 직접 하도록 만들었다. SIGTERM을 받으면 새 연결을 막고, 연결마다 프레임을 쓰는 태스크가 STOMP의 `ERROR` 프레임으로 종료를 알린 뒤 웹소켓을 닫는다.[^14]
 
 ```rust
 _ = shutdown.changed() => {
