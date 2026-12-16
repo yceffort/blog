@@ -67,7 +67,7 @@ export function OfflineRegistration() {
         <p>완료될 때까지 이 화면을 열어 두세요.</p>
       ) : (
         <div className="offline-actions">
-          <OfflineLink href="/offline">저장한 자료 →</OfflineLink>
+          <OfflineLink href="/offline">저장한 자료</OfflineLink>
           <button
             type="button"
             onClick={dismissOfflineNotice}

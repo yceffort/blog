@@ -238,7 +238,7 @@ export function renderWeekly({from, to, featured: featuredSlug}) {
       <td valign="top" style="padding:14px 12px 14px 16px;">
         ${metaLine(p, 6)}
         <h3 class="ink row-title" style="margin:0;font-family:${SANS};font-size:16px;line-height:24px;font-weight:700;letter-spacing:-0.01em;color:${C.ink};word-break:keep-all;"><a href="${url(p)}" class="ink" style="color:${C.ink};text-decoration:none;">${titleHtml(p.title, p.hue)}</a></h3>
-        <p class="ink2 row-desc" style="margin:4px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.ink2};word-break:keep-all;">${esc(p.description)}</p>
+        <p class="ink2" style="margin:4px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.ink2};word-break:keep-all;">${esc(p.description)}</p>
         ${series(p)}
       </td>
       ${p.thumbnail ? `<td class="row-thumb" width="128" valign="middle" style="width:128px;padding:10px 12px 10px 0;"><a href="${url(p)}" style="display:block;"><img src="${p.thumbnail}" width="128" height="67" alt="" style="display:block;width:128px;height:auto;border:0;border-radius:10px;"></a></td>` : ''}
@@ -278,7 +278,6 @@ a{text-decoration:none}
 .hero-title{font-size:24px!important;line-height:31px!important}
 .feat-title{font-size:20px!important;line-height:28px!important}
 .row-title{font-size:16px!important;line-height:23px!important}
-.row-desc{display:none!important}
 .row-thumb{width:88px!important;padding-right:10px!important}
 .row-thumb img{width:88px!important}
 }
@@ -314,12 +313,12 @@ ${ogscCss}
 
 <tr><td class="px" style="padding:22px 32px 0;">
   <p class="brand" style="margin:0 0 8px;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.14em;color:${C.brand};">&#9670;&nbsp;${from.replace(/-/g, '.')} ~ ${md(to)}</p>
-  <h1 class="ink hero-title" style="margin:0;font-family:${SANS};font-size:26px;line-height:34px;font-weight:800;letter-spacing:-0.03em;color:${C.ink};word-break:keep-all;">한 주 동안 쓴 글 <span class="brand" style="color:${C.brand};">${posts.length}편</span></h1>
+  <h1 class="ink hero-title" style="margin:0;font-family:${SANS};font-size:26px;line-height:34px;font-weight:800;letter-spacing:-0.03em;color:${C.ink};word-break:keep-all;">지난주 새 글 <span class="brand" style="color:${C.brand};">${posts.length}편</span></h1>
 </td></tr>
 
 <tr><td class="px" style="padding:18px 32px 20px;"><div class="line" style="border-top:1px solid ${C.line};height:0;line-height:0;font-size:0;">&nbsp;</div></td></tr>
 ${featuredHtml}
-${rest.length ? `<tr><td class="px" style="padding:26px 32px 10px;"><p class="muted" style="margin:0;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.14em;color:${C.muted};">MORE THIS WEEK</p></td></tr>${rest.map(rowHtml).join('')}` : ''}
+${rest.length ? `<tr><td class="px" style="padding:26px 32px 10px;"><p class="muted" style="margin:0;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:0.14em;color:${C.muted};">MORE FROM LAST WEEK</p></td></tr>${rest.map(rowHtml).join('')}` : ''}
 
 <tr><td class="px" style="padding:20px 32px 24px;">
   <div class="line" style="border-top:1px solid ${C.line};height:0;line-height:0;font-size:0;">&nbsp;</div>
@@ -340,7 +339,7 @@ ${rest.length ? `<tr><td class="px" style="padding:26px 32px 10px;"><p class="mu
 
   const text = [
     `yceffort WEEKLY No.${week} (${from} ~ ${to})`,
-    `한 주 동안 쓴 글 ${posts.length}편`,
+    `지난주 새 글 ${posts.length}편`,
     '',
     ...[featured, ...rest].flatMap((p) => [
       `[${label(p)}] ${plainTitle(p.title)} (${md(p.day)} ${dow(p.day)}, ${p.minutes}분)`,

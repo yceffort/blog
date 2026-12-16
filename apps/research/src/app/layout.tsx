@@ -1,7 +1,6 @@
 import '@/styles/stylex.css'
 import '@/styles/offline.css'
 import {
-  AmbientEffects,
   BotTracker,
   GoogleAnalyticsPageViewTracker,
   GoogleAnalyticsScripts,
@@ -89,7 +88,6 @@ export default function Layout({children}: {children: ReactNode}) {
         </head>
         <body>
           <OfflineRegistration />
-          <AmbientEffects />
           <Providers>{children}</Providers>
           {process.env.NODE_ENV === 'production' && (
             <>

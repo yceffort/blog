@@ -8,9 +8,13 @@ export interface Article {
   score?: number
 }
 
-// 본문까지 뽑은 상태. 아직 출처가 정해지지 않았다.
-export interface Extracted extends Article {
+export interface ArticleExcerpt {
   content: string
+  continuation?: string
+}
+
+// 본문까지 뽑은 상태. 아직 출처가 정해지지 않았다.
+export interface Extracted extends Article, ArticleExcerpt {
   contentSource: 'readability' | 'firecrawl'
 }
 
@@ -36,10 +40,11 @@ export interface FetchReport {
 // 큐레이터가 먼저 훑는 목록 한 줄. 본문은 out/articles/<id>.txt에 따로 둔다.
 export interface IndexEntry extends Omit<
   Candidate,
-  'content' | 'contentSource'
+  'content' | 'contentSource' | 'continuation'
 > {
   id: string
   chars: number
+  truncated?: true
 }
 
 export interface CollectOutput {

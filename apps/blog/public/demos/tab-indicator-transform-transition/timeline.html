@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탭을 누른 뒤 메인 스레드와 합성 스레드가 한 일</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg:#efeee9; --card:#fff; --ink:#1f1d2b; --muted:#6f6c7b; --line:#d9d7e0; --grid:#e9e7ef;
+    --script:#f0b429; --frame:#8e6fe0; --render:#f0b429; --stripe:#d64545; --on-render:#1f1d2b;
+    --drawn:#1f9d6b; --dropped:#d64545; --pos:#2f6fde;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#111116; --card:#1a1a22; --ink:#f0eef8; --muted:#a9a5b8; --line:#2b2a36; --grid:#262530;
+      --script:#e0a41c; --frame:#a58bf0; --render:#e0a41c; --stripe:#ff6b6b; --on-render:#16151c;
+      --drawn:#3ec48e; --dropped:#ff6b6b; --pos:#6ea0ff;
+    }
+  }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; }
+  /* 폭이 달라도 높이가 같도록 모든 줄의 높이를 고정하고 가로 위치만 비율로 잡는다 */
+  .view { box-sizing: border-box; max-width: 680px; margin: 0 auto; padding: 12px; }
+  .panel { margin-bottom: 12px; padding: 10px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .panel h2 { height: 20px; margin: 0 0 6px; overflow: hidden; font-size: 14px; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; }
+  .cap { height: 16px; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+  .track { position: relative; margin-bottom: 6px; border-radius: 4px; background: var(--bg); }
+  .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+  .main { height: 28px; }
+  .block { position: absolute; top: 3px; bottom: 3px; min-width: 2px; border-radius: 2px; }
+  .block.click { background: var(--script); }
+  .block.frame { background: var(--frame); }
+  .block.render {
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    color: var(--on-render); font-size: 12px; font-weight: 600; white-space: nowrap;
+    background: repeating-linear-gradient(135deg, var(--render) 0 9px, color-mix(in srgb, var(--render) 78%, var(--stripe)) 9px 12px);
+  }
+  .impl { height: 16px; }
+  .tick { position: absolute; top: 2px; bottom: 2px; width: 4px; margin-left: -2px; border-radius: 2px; box-sizing: border-box; }
+  .tick.drawn { background: var(--drawn); }
+  .tick.dropped { border: 1px solid var(--dropped); }
+  .note { position: relative; height: 16px; margin: -4px 0 4px; color: var(--muted); font-size: 11px; line-height: 16px; white-space: nowrap; }
+  .note span { position: absolute; }
+  .pos { height: 64px; }
+  .pos svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pos .target { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .pos .path { fill: none; stroke: var(--pos); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--pos); }
+  .say { position: absolute; font-size: 11px; line-height: 14px; white-space: nowrap; }
+  .axis { position: relative; height: 16px; color: var(--muted); font-size: 10px; line-height: 16px; }
+  .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .legend { margin: 0; padding: 0 2px; list-style: none; color: var(--muted); font-size: 12px; }
+  .legend li { display: flex; align-items: center; gap: 6px; height: 20px; overflow: hidden; white-space: nowrap; }
+  .key { flex: none; width: 12px; height: 12px; border-radius: 2px; box-sizing: border-box; }
+  .key.thin { width: 4px; margin: 0 4px; }
+</style>
+</head>
+<body>
+<div class="view">
+  <div id="panels"></div>
+  <ul class="legend">
+    <li><i class="key" style="background: var(--script)"></i><span data-t="k_click">클릭 처리(JavaScript)</span></li>
+    <li><i class="key" style="background: var(--frame)"></i><span data-t="k_frame">프레임 만들기(스타일, 레이아웃, 페인트, 커밋)</span></li>
+    <li><i class="key thin" style="background: var(--drawn)"></i><span data-t="k_drawn">합성 스레드가 그린 프레임</span></li>
+    <li><i class="key thin" style="border: 1px solid var(--dropped)"></i><span data-t="k_dropped">그리지 못한 프레임</span></li>
+  </ul>
+</div>
+<script>
+  // v: left-width, transform, both. lang=en: 영문
+  // 값은 실험 저장소 results/threads.jsonl 의 한 회차다. 시각은 클릭 이벤트 기준 ms.
+  const q = new URLSearchParams(location.search)
+  const lang = q.get('lang') === 'en' ? 'en' : 'ko'
+  const view = q.get('v') || 'both'
+  const TEXT = {
+    ko: {
+      title: '탭을 누른 뒤 메인 스레드와 합성 스레드가 한 일',
+      'left-width': 'left, width 전환',
+      transform: 'transform 전환',
+      main: '메인 스레드',
+      impl: '합성 스레드',
+      pos: '화면에 보인 인디케이터 위치(left 24px에서 71px로)',
+      render: ms => `목록 200줄 렌더링 ${ms}ms`,
+      dropped: n => `긴 작업 중에 프레임 ${n}개를 그리지 못함`,
+      drawnInBlock: n => `긴 작업 중에 ${n}프레임을 그림`,
+      stalled: px => `${px}px에서 멈춤`,
+      arrived: ms => `${ms}ms에 도착`,
+      k_click: '클릭 처리(JavaScript)',
+      k_frame: '프레임 만들기(스타일, 레이아웃, 페인트, 커밋)',
+      k_drawn: '합성 스레드가 그린 프레임',
+      k_dropped: '그리지 못한 프레임',
+    },
+    en: {
+      title: 'What the main and compositor threads did after the tap',
+      'left-width': 'left, width transition',
+      transform: 'transform transition',
+      main: 'Main thread',
+      impl: 'Compositor thread',
+      pos: 'Indicator position on screen (left 24px to 71px)',
+      render: ms => `Rendering 200 rows, ${ms}ms`,
+      dropped: n => `${n} frames not drawn during the long task`,
+      drawnInBlock: n => `${n} frames drawn during the long task`,
+      stalled: px => `Stalled at ${px}px`,
+      arrived: ms => `Arrived at ${ms}ms`,
+      k_click: 'Click handling (JavaScript)',
+      k_frame: 'Making a frame (style, layout, paint, commit)',
+      k_drawn: 'Frame drawn by the compositor thread',
+      k_dropped: 'Frame not drawn',
+    },
+  }[lang]
+  document.documentElement.lang = lang
+  document.title = TEXT.title
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = TEXT[el.dataset.t]
+
+  const RUNS = {
+    'left-width': {
+      // [시작, 길이, 종류]
+      tasks: [[-0.3, 4.2, 'click'], [3.9, 1.1, 'frame'], [11.6, 1.1, 'frame'], [28.9, 1.7, 'frame'], [30.8, 300.9, 'render'], [331.7, 7.4, 'frame']],
+      draws: [5.7, 13.1, 31, 340.8],
+      dropped: [44.4, 61.1, 77.8, 94.4, 111.1, 127.8, 144.4, 161.1, 177.8, 194.4, 211.1, 227.8, 244.4, 261.1, 277.8, 294.4, 311.1],
+      // [스크린샷 시각, left]. 위치가 바뀐 프레임만 적는다
+      shown: [[9, 24], [16.4, 30], [34.4, 36], [343.9, 71]],
+      arrived: 343.9,
+    },
+    transform: {
+      tasks: [[-0.3, 2.7, 'click'], [2.5, 1.2, 'frame'], [8.9, 0.7, 'frame'], [31.2, 300.8, 'render'], [332, 7.1, 'frame']],
+      draws: [4.4, 9.9, 27.2, 43.7, 58.4, 75.4, 93.6, 108.4, 127, 143.6, 160.3, 175.4, 193.6, 210.3, 340.9],
+      dropped: [],
+      shown: [[7.7, 24], [17.8, 30], [30.5, 36], [46.9, 42], [61.3, 47], [78.2, 52], [96.4, 56], [111.2, 60], [129.7, 64], [146.3, 67], [163, 69], [178.1, 71]],
+      arrived: 178.1,
+    },
+  }
+
+  const FROM = -5
+  const TO = 365
+  const SPAN = TO - FROM
+  const x = t => ((t - FROM) / SPAN) * 100
+  const FROM_LEFT = 24
+  const TO_LEFT = 71
+  const POS_H = 64
+  const y = left => 50 - ((left - FROM_LEFT) / (TO_LEFT - FROM_LEFT)) * 38
+
+  const el = (tag, className, style, text) => {
+    const node = document.createElement(tag)
+    if (className) node.className = className
+    if (style) node.style.cssText = style
+    if (text) node.textContent = text
+    return node
+  }
+  const track = className => {
+    const node = el('div', `track ${className}`)
+    for (const t of [0, 100, 200, 300]) node.append(el('i', 'grid', `left:${x(t)}%`))
+    return node
+  }
+
+  const panel = name => {
+    const run = RUNS[name]
+    const root = el('section', 'panel')
+    root.append(el('h2', '', '', TEXT[name]))
+
+    root.append(el('div', 'cap', '', TEXT.main))
+    const main = track('main')
+    for (const [start, dur, kind] of run.tasks) {
+      main.append(el('div', `block ${kind}`, `left:${x(start)}%;width:${(dur / SPAN) * 100}%`, kind === 'render' ? TEXT.render(Math.round(dur)) : ''))
+    }
+    root.append(main)
+
+    root.append(el('div', 'cap', '', TEXT.impl))
+    const impl = track('impl')
+    for (const t of run.draws.filter(t => t <= TO)) impl.append(el('i', 'tick drawn', `left:${x(t)}%`))
+    for (const t of run.dropped) impl.append(el('i', 'tick dropped', `left:${x(t)}%`))
+    root.append(impl)
+    const block = run.tasks.find(t => t[2] === 'render')
+    const inBlock = t => t > block[0] && t < block[0] + block[1]
+    const drawnInBlock = run.draws.filter(inBlock)
+    const note = el('div', 'note')
+    if (run.dropped.length) note.append(el('span', '', `left:${x(run.dropped[0])}%`, TEXT.dropped(run.dropped.filter(inBlock).length)))
+    else note.append(el('span', '', `left:${x(drawnInBlock[0])}%`, TEXT.drawnInBlock(drawnInBlock.length)))
+    root.append(note)
+
+    root.append(el('div', 'cap', '', TEXT.pos))
+    const pos = track('pos')
+    // 화면에 보인 값은 다음 프레임이 나올 때까지 그대로이므로 계단으로 잇는다
+    let d = `M ${x(FROM)} ${y(FROM_LEFT)}`
+    let last = FROM_LEFT
+    for (const [t, left] of run.shown) {
+      d += ` L ${x(t)} ${y(last)} L ${x(t)} ${y(left)}`
+      last = left
+    }
+    d += ` L ${x(TO)} ${y(last)}`
+    pos.insertAdjacentHTML(
+      'beforeend',
+      `<svg viewBox="0 0 100 ${POS_H}" preserveAspectRatio="none"><line class="target" x1="0" x2="100" y1="${y(TO_LEFT)}" y2="${y(TO_LEFT)}"/><path class="path" d="${d}"/></svg>`,
+    )
+    for (const [t, left] of run.shown) pos.append(el('i', 'dot', `left:${x(t)}%;top:${y(left)}px`))
+    // arrived 는 측정 스크립트가 낸 도착 시각(최종 값과 위치 2px, 너비 1.5px 안으로 들어온 첫 프레임)
+    const stall = run.shown[run.shown.findIndex(s => s[0] >= run.arrived) - 1]
+    if (run.arrived > 200) {
+      pos.append(el('span', 'say', `left:${x(120)}%;top:${y(stall[1]) - 18}px`, TEXT.stalled(stall[1])))
+      pos.append(el('span', 'say', `right:${100 - x(run.arrived) + 2}%;top:${y(TO_LEFT) + 6}px`, TEXT.arrived(Math.round(run.arrived))))
+    } else {
+      pos.append(el('span', 'say', `left:${x(run.arrived) + 2}%;top:${y(TO_LEFT) + 6}px`, TEXT.arrived(Math.round(run.arrived))))
+    }
+    root.append(pos)
+
+    const axis = el('div', 'axis')
+    for (const t of [0, 100, 200, 300]) axis.append(el('span', '', `left:${x(t)}%`, t === 0 ? '0' : `${t}ms`))
+    root.append(axis)
+    return root
+  }
+
+  const names = view === 'both' ? ['left-width', 'transform'] : [view in RUNS ? view : 'left-width']
+  document.getElementById('panels').append(...names.map(panel))
+</script>
+</body>
+</html>

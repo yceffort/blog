@@ -1,6 +1,7 @@
-import {mkdir, rm, writeFile} from 'node:fs/promises'
+import {rm} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 
+import {writeCandidates} from './candidate-files'
 import {extractAll} from './extract'
 import {withOrigin} from './origin'
 import {filterRecent} from './recent'
@@ -15,15 +16,12 @@ import {
 import {fetchHackerNews} from './sources/hackernews'
 import {fetchAllRss} from './sources/rss'
 import {fetchTrending} from './sources/trending'
-import type {Candidate, CollectOutput, IndexEntry} from './types'
 
 const SEEN_PATH = fileURLToPath(
   new URL('../state/seen-urls.json', import.meta.url),
 )
 const OUT_DIR = fileURLToPath(new URL('../out/', import.meta.url))
 const INDEX_PATH = `${OUT_DIR}index.json`
-const ARTICLES_DIR = `${OUT_DIR}articles/`
-const DESCRIPTION_MAX_CHARS = 300
 
 // --as-of YYYY-MM-DD 는 그날 09:00 KST에 돌았던 것처럼 수집한다. 지난 호를 소급해 만들 때 쓴다.
 function parseAsOf(argv: string[]): Date | undefined {
@@ -34,32 +32,6 @@ function parseAsOf(argv: string[]): Date | undefined {
     throw new Error(`--as-of는 YYYY-MM-DD 형식이어야 한다: ${value}`)
   }
   return new Date(`${value}T00:00:00Z`)
-}
-
-// 본문은 공백을 접은 한 줄이라 그대로 두면 Read 도구가 긴 줄을 자른다.
-function wrap(text: string, width = 400): string {
-  const lines: string[] = []
-  let line = ''
-  for (const word of text.split(' ')) {
-    if (line && line.length + word.length + 1 > width) {
-      lines.push(line)
-      line = word
-    } else {
-      line = line ? `${line} ${word}` : word
-    }
-  }
-  if (line) lines.push(line)
-  return lines.join('\n')
-}
-
-function toEntry(c: Candidate, index: number): IndexEntry {
-  const {content, contentSource: _, ...rest} = c
-  return {
-    ...rest,
-    id: String(index + 1).padStart(3, '0'),
-    description: rest.description.slice(0, DESCRIPTION_MAX_CHARS),
-    chars: content.length,
-  }
 }
 
 async function main(): Promise<void> {
@@ -99,25 +71,12 @@ async function main(): Promise<void> {
     )
   console.log(`본문 확보 ${candidates.length}건, 추출 실패 ${dropped.length}건`)
 
-  const entries = candidates.map(toEntry)
-  const output: CollectOutput = {
+  await rm(OUT_DIR, {recursive: true, force: true})
+  await writeCandidates(OUT_DIR, candidates, {
     generatedAt: now.toISOString(),
-    candidates: entries,
     reports,
     droppedForExtraction: dropped,
-  }
-  await rm(OUT_DIR, {recursive: true, force: true})
-  await mkdir(ARTICLES_DIR, {recursive: true})
-  await writeFile(INDEX_PATH, `${JSON.stringify(output, null, 2)}\n`, 'utf8')
-  await Promise.all(
-    candidates.map((c, i) =>
-      writeFile(
-        `${ARTICLES_DIR}${entries[i]!.id}.txt`,
-        `${c.title}\n${c.url}\n\n${wrap(c.content)}\n`,
-        'utf8',
-      ),
-    ),
-  )
+  })
   console.log(`${INDEX_PATH}와 본문 ${candidates.length}개 작성 완료`)
 
   if (dryRun) {

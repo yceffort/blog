@@ -20,7 +20,6 @@ const styles = stylex.create({
       flexWrap: 'wrap',
       gap: '16px',
       marginTop: '20px',
-      fontFamily: 'var(--font-mono), monospace',
       fontSize: '13px',
       color: 'var(--ink-2)',
     },
@@ -216,11 +215,11 @@ const styles = stylex.create({
   },
   about_title: {
     '@layer site': {
-      margin: '4px 0 28px',
-      fontSize: 'clamp(56px, 11vw, 128px)',
+      margin: '0 0 14px',
+      fontSize: 'clamp(28px, 4vw, 48px)',
       fontWeight: '900',
-      lineHeight: '0.9',
-      letterSpacing: '-0.05em',
+      lineHeight: '1.05',
+      letterSpacing: '-0.03em',
       color: 'var(--ink)',
     },
   },

@@ -54,13 +54,6 @@
   .offline-library-nav a:hover, .offline-deck h2 a:hover {
     color: var(--primary);
   }
-  .offline-eyebrow {
-    color: var(--ink-3);
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
-    letter-spacing: .16em;
-    margin-bottom: 12px;
-  }
   .offline-library h1 {
     font-size: clamp(32px, 6vw, 52px);
     font-weight: 800;

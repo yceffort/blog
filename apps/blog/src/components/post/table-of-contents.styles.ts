@@ -59,11 +59,8 @@ const styles = stylex.create({
   },
   element_h2: {
     '@layer site': {
-      fontFamily: 'var(--font-mono), monospace',
-      fontSize: '11px',
+      fontSize: '13px',
       fontWeight: '600',
-      letterSpacing: '0.1em',
-      textTransform: 'uppercase',
       color: 'var(--ink-3)',
     },
   },

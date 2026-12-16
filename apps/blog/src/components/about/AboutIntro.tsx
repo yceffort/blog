@@ -30,7 +30,7 @@ function ProjectList({locale}: {locale: Locale}) {
       {openSourceProjects.map((project) => (
         <li key={project.href}>
           <a href={project.href}>{project.name}</a>
-          {locale === 'en' ? ': ' : ' — '}
+          {': '}
           {project.description[locale]}
           <ProjectTags tags={project.tags} locale={locale} />
         </li>

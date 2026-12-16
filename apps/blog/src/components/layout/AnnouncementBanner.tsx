@@ -75,7 +75,6 @@ export default function AnnouncementBanner() {
     <ViewTransition name="announcement-banner">
       <div className={announcementBannerStyles.div}>
         <div className={announcementBannerStyles.div2}>
-          <div aria-hidden="true" className={announcementBannerStyles.div3} />
           <div className={announcementBannerStyles.div4}>
             <button
               type="button"
@@ -83,11 +82,7 @@ export default function AnnouncementBanner() {
               className={`announcement-link ${announcementBannerStyles.link}`}
             >
               <span className={announcementBannerStyles.span}>
-                <span className={announcementBannerStyles.span2}>
-                  <span className={announcementBannerStyles.span3} />
-                  <span className={announcementBannerStyles.span4} />
-                </span>
-                <span className={announcementBannerStyles.span5}>NEW</span>
+                <span className={announcementBannerStyles.span5}>New</span>
                 <span className={announcementBannerStyles.span6}>
                   주간 메일
                 </span>
@@ -99,10 +94,7 @@ export default function AnnouncementBanner() {
                   한 주에 한 번 모아서 보내드립니다
                 </span>
               </span>
-              <span className={announcementBannerStyles.span9}>
-                구독하기
-                <span aria-hidden="true">↓</span>
-              </span>
+              <span className={announcementBannerStyles.span9}>구독하기</span>
             </button>
             <button
               type="button"
