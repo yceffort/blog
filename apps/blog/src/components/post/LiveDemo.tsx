@@ -41,6 +41,8 @@ interface LiveDemoProps {
   aspectRatio?: string
   /** aspectRatio를 쓸 때 좁은 화면에서 지킬 최소 높이 */
   minHeight?: number
+  /** aspectRatio를 쓸 때 넓은 화면에서 넘지 않을 최대 높이 */
+  maxHeight?: number
 }
 
 /**
@@ -53,6 +55,7 @@ export default function LiveDemo({
   height = 480,
   aspectRatio,
   minHeight,
+  maxHeight,
 }: LiveDemoProps) {
   return (
     <figure className={stylex.props(sx.figure).className}>
@@ -65,7 +68,7 @@ export default function LiveDemo({
         // 아래 자급자족 파일이라 격리를 풀어도 사이트 스크립트와 같은 신뢰 범위다
         // oxlint-disable-next-line react/iframe-missing-sandbox
         sandbox="allow-scripts allow-same-origin"
-        style={aspectRatio ? {aspectRatio, minHeight} : {height}}
+        style={aspectRatio ? {aspectRatio, minHeight, maxHeight} : {height}}
         className={stylex.props(sx.iframe).className}
       />
       <figcaption className={stylex.props(sx.figcaption).className}>

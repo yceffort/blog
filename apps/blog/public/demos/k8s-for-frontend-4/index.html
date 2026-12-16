@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- scripts/build-figures.mjs 가 figures/k8s-for-frontend 에서 만든 파일이다. 직접 고치지 않는다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k8s-for-frontend-4</title>
+<style>
+:root { color-scheme: light dark; --bg:#fbfaf7;--ink:#252338;--muted:#6a6777;--axis:#b9b4c6;--box:#f1eff5;--pod:#2a6fd6;--pod-bg:#e3ecfa;--service:#0f7a57;--service-bg:#dff1ea;--control:#7a52c7;--control-bg:#ece6f8;--fail:#c44a18;--fail-bg:#fbe6dc }
+@media (prefers-color-scheme: dark) { :root { --bg:#181820;--ink:#f0eef8;--muted:#a9a4ba;--axis:#5d5975;--box:#25242f;--pod:#4f92f0;--pod-bg:#1f2f4a;--service:#25a577;--service-bg:#1a3a31;--control:#a07fee;--control-bg:#32284d;--fail:#e8733f;--fail-bg:#43281f } }
+body { margin: 0; padding: 3%; background: var(--bg); }
+figure { display: none; margin: 0 auto; max-width: 480px; }
+figure.on, figure svg { display: block; }
+/* 색은 scripts/build-figures.mjs 의 LIGHT, DARK 에서 주입한다 */
+svg {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard,
+    'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.muted {
+  fill: var(--muted);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.mid {
+  text-anchor: middle;
+}
+.end {
+  text-anchor: end;
+}
+
+/* 대상: 파드는 둥근 사각형(rx 8), 노드는 점선 테두리(rx 12), Service 는 알약(rx 높이의 절반), 컨트롤 플레인은 각진 사각형(rx 2) */
+.pod,
+.service,
+.control,
+.node,
+.box {
+  stroke-width: 1.5;
+}
+.pod {
+  fill: var(--pod-bg);
+  stroke: var(--pod);
+}
+.service {
+  fill: var(--service-bg);
+  stroke: var(--service);
+}
+.control {
+  fill: var(--control-bg);
+  stroke: var(--control);
+}
+.node {
+  fill: none;
+  stroke: var(--axis);
+  stroke-dasharray: 5 4;
+}
+.box {
+  fill: var(--box);
+  stroke: var(--axis);
+}
+.off {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+
+/* 선: 요청은 실선, 제어 신호는 점선, 실패는 주황 실선 */
+.request,
+.signal,
+.fail,
+.axis {
+  fill: none;
+  stroke-width: 2;
+}
+.request {
+  stroke: var(--ink);
+  marker-end: url('#arrow-request');
+}
+.signal {
+  stroke: var(--control);
+  stroke-dasharray: 5 4;
+  marker-end: url('#arrow-signal');
+}
+.fail {
+  stroke: var(--fail);
+  marker-end: url('#arrow-fail');
+}
+.axis {
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+.fail-area {
+  fill: var(--fail-bg);
+}
+.fail-solid {
+  fill: var(--fail);
+}
+.fail-light {
+  fill: var(--fail-bg);
+  stroke: var(--fail);
+  stroke-width: 1.5;
+}
+.tick {
+  fill: none;
+  stroke: var(--pod);
+  stroke-width: 1.5;
+}
+
+/* 구성도에서 그 편이 다루는 지점의 번호 */
+.badge {
+  fill: var(--ink);
+}
+text.badge-text {
+  fill: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+text.pod-text {
+  fill: var(--pod);
+}
+text.service-text {
+  fill: var(--service);
+}
+text.control-text {
+  fill: var(--control);
+}
+text.fail-text {
+  fill: var(--fail);
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="arrow-request" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ink)"/></marker><marker id="arrow-signal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--control)"/></marker><marker id="arrow-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--fail)"/></marker></defs></svg>
+<figure id="race">
+<svg viewBox="0 0 400 216">
+  <rect class="fail-area" x="130" y="34" width="150" height="128" />
+
+  <text class="title" x="24" y="22" data-en="Pod deleted">파드 삭제</text>
+  <path class="axis" d="M24 30V162" />
+
+  <text class="title pod-text" x="32" y="50" data-en="App">앱</text>
+  <text class="mono" x="136" y="50">SIGTERM</text>
+  <rect class="pod" x="24" y="58" width="106" height="30" />
+  <text class="mid" x="77" y="78" data-en="accepting">연결을 받는다</text>
+  <rect class="pod off" x="130" y="58" width="254" height="30" />
+  <text x="138" y="78" data-en="refuses new connections">새 연결을 받지 않는다</text>
+
+  <text class="title control-text" x="32" y="116" data-en="Routing">라우팅</text>
+  <text x="286" y="116" data-en="rules updated">규칙 갱신</text>
+  <rect class="control" x="24" y="124" width="256" height="30" />
+  <text class="mid" x="152" y="144" data-en="still sends to this pod">아직 이 파드로 보낸다</text>
+  <rect class="control off" x="280" y="124" width="104" height="30" />
+  <text class="mid" x="332" y="144" data-en="to other pods">다른 파드로</text>
+
+  <text class="title fail-text mid" x="205" y="184" data-en="New connections here are refused">이 사이에 온 새 연결은 거부된다</text>
+  <text class="mono fail-text mid" x="205" y="204">ECONNREFUSED</text>
+</svg>
+</figure>
+<script>
+const params = new URLSearchParams(location.search)
+document.getElementById(params.get('view'))?.classList.add('on')
+if (params.get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+}
+</script>
+</body>
+</html>

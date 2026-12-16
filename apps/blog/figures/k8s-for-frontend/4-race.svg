@@ -1,0 +1,23 @@
+<svg viewBox="0 0 400 216">
+  <rect class="fail-area" x="130" y="34" width="150" height="128" />
+
+  <text class="title" x="24" y="22" data-en="Pod deleted">파드 삭제</text>
+  <path class="axis" d="M24 30V162" />
+
+  <text class="title pod-text" x="32" y="50" data-en="App">앱</text>
+  <text class="mono" x="136" y="50">SIGTERM</text>
+  <rect class="pod" x="24" y="58" width="106" height="30" />
+  <text class="mid" x="77" y="78" data-en="accepting">연결을 받는다</text>
+  <rect class="pod off" x="130" y="58" width="254" height="30" />
+  <text x="138" y="78" data-en="refuses new connections">새 연결을 받지 않는다</text>
+
+  <text class="title control-text" x="32" y="116" data-en="Routing">라우팅</text>
+  <text x="286" y="116" data-en="rules updated">규칙 갱신</text>
+  <rect class="control" x="24" y="124" width="256" height="30" />
+  <text class="mid" x="152" y="144" data-en="still sends to this pod">아직 이 파드로 보낸다</text>
+  <rect class="control off" x="280" y="124" width="104" height="30" />
+  <text class="mid" x="332" y="144" data-en="to other pods">다른 파드로</text>
+
+  <text class="title fail-text mid" x="205" y="184" data-en="New connections here are refused">이 사이에 온 새 연결은 거부된다</text>
+  <text class="mono fail-text mid" x="205" y="204">ECONNREFUSED</text>
+</svg>

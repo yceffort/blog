@@ -7,7 +7,7 @@ tags:
   - networking
 published: true
 date: 2026-08-08 23:00:00
-updated: 2026-12-16 14:58:05
+updated: 2026-12-16 14:58:06
 description: 'Even a deploy that changes not a single line of code still fails requests. I tagged every failed request during rolling deploys by type and timestamp, found four causes, and added fixes one at a time until failures reached zero. The post also checks the actual Next.js shutdown code and the real CrashLoopBackOff restart intervals.'
 series: 'Kubernetes for Frontend Developers'
 seriesOrder: 4
@@ -49,6 +49,8 @@ The first step of an autopsy is recording the body's state as-is. Under constant
 Watch the conditions of this round carefully. The only traffic was the client opening a new connection per request, and under that condition one pod's death wrapped up in 1.6 seconds with zero errors. Signal received (SIGTERM), drained (143), roster and rules cleaned inside 0.2 seconds. From this table alone, termination looks like a non-problem. The intro's errors appear when the real world's conditions (a keep-alive client and all 3 replicas churning at once) are layered on top, and that story returns as we walk the causes of death one by one.
 
 The most important fact in this timeline is not the order but that **there is no order.** The instant deletion lands on a pod, two tracks depart simultaneously without waiting for each other. On one, kubelet sends the container SIGTERM; on the other, the EndpointSlice controller fixes the roster and kube-proxy rewrites every node's rules. Part 3 measured that propagation segment (roster update through rule application) with the official SLI metric at an average of 0.76 seconds, and this part's observation landed in the same sub-second range. The problem is that even that sub-second lags behind SIGTERM. The app has already been notified of its death while routing can still send new connections its way; a short window opens.
+
+<LiveDemo src="/demos/k8s-for-frontend-4/index.html?view=race&lang=en" title="The moment the app stops accepting connections and the moment routing changes do not wait for each other" aspectRatio="400 / 230" maxHeight={320} />
 
 The third EndpointSlice condition, name-dropped and deferred in Part 3, also gets collected here. An endpoint entering termination is not deleted from the roster; it flips to `ready=false, serving=true, terminating=true`. Out of the traffic pool (ready=false), still able to respond (serving=true), in the middle of dying (terminating=true): the state of deathbed itself.
 
