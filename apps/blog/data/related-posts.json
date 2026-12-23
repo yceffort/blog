@@ -34,6 +34,40 @@
         "score": 0.07
       }
     ],
+    "2026/12/is-this-dependency-pr-safe-to-merge": [
+      {
+        "slug": "2026/05/tanstack-npm-supply-chain-attack",
+        "score": 0.59
+      },
+      {
+        "slug": "2026/05/good-package-for-long-term-users",
+        "score": 0.59
+      },
+      {
+        "slug": "2022/01/npm-colors-fakerjs",
+        "score": 0.47
+      },
+      {
+        "slug": "2026/06/do-you-need-to-read-code",
+        "score": 0.38
+      },
+      {
+        "slug": "2025/12/nextjs-react-security-vulnerability",
+        "score": 0.34
+      },
+      {
+        "slug": "2026/11/code-review-hard-for-humans-and-ai",
+        "score": 0.27
+      },
+      {
+        "slug": "2025/05/npm-deep-dive-is-out-now",
+        "score": 0.24
+      },
+      {
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.2
+      }
+    ],
     "2026/12/composited-follower-animation": [
       {
         "slug": "2026/11/tab-indicator-transform-transition",
@@ -774,12 +808,12 @@
         "score": 0.09
       },
       {
-        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "slug": "2021/10/how-to-write-good-javascript-test-code",
         "score": 0.09
       },
       {
-        "slug": "2021/10/how-to-write-good-javascript-test-code",
-        "score": 0.09
+        "slug": "2026/08/rebuilding-a-vendor-sdk",
+        "score": 0.08
       }
     ],
     "2026/10/how-bundlers-remember-imports": [
@@ -1254,8 +1288,8 @@
         "score": 0.21
       },
       {
-        "slug": "2025/06/npm-deep-dive-study",
-        "score": 0.15
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.18
       }
     ],
     "2026/09/nextjs-cache-components-activity": [
@@ -1476,6 +1510,10 @@
         "score": 0.18
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.17
+      },
+      {
         "slug": "2023/05/blog-app-dir",
         "score": 0.17
       },
@@ -1489,10 +1527,6 @@
       },
       {
         "slug": "2026/11/nextjs-page-preservation-memory",
-        "score": 0.11
-      },
-      {
-        "slug": "2020/09/typescript-4.0",
         "score": 0.11
       }
     ],
@@ -2126,6 +2160,10 @@
         "score": 0.6
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.58
+      },
+      {
         "slug": "2026/09/who-learns-to-judge-beta-reader",
         "score": 0.57
       },
@@ -2136,10 +2174,6 @@
       {
         "slug": "2026/05/bun-rust-rewrite-real-story",
         "score": 0.32
-      },
-      {
-        "slug": "2026/07/frontend-past-present-after-agents",
-        "score": 0.27
       }
     ],
     "2026/06/do-you-need-to-read-code": [
@@ -2160,6 +2194,10 @@
         "score": 0.52
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.37
+      },
+      {
         "slug": "2026/11/how-attention-disappears",
         "score": 0.32
       },
@@ -2170,10 +2208,6 @@
       {
         "slug": "2026/05/bun-rust-rewrite-real-story",
         "score": 0.3
-      },
-      {
-        "slug": "2026/07/frontend-past-present-after-agents",
-        "score": 0.21
       }
     ],
     "2026/05/use-client-deep-dive": [
@@ -2258,6 +2292,10 @@
         "score": 0.2
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.19
+      },
+      {
         "slug": "2021/09/github-ci-workflow-for-frontend-developer",
         "score": 0.17
       },
@@ -2272,10 +2310,6 @@
       {
         "slug": "2021/01/from-github-workflow-to-firebase-functions",
         "score": 0.13
-      },
-      {
-        "slug": "2020/07/cron-job-with-github-actions",
-        "score": 0.12
       }
     ],
     "2026/05/react-cache-function-deep-dive": [
@@ -2348,6 +2382,10 @@
     ],
     "2026/05/good-package-for-long-term-users": [
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.76
+      },
+      {
         "slug": "2022/01/npm-colors-fakerjs",
         "score": 0.52
       },
@@ -2373,10 +2411,6 @@
       },
       {
         "slug": "2026/03/react-is-whose",
-        "score": 0.22
-      },
-      {
-        "slug": "2026/03/why-still-nextjs",
         "score": 0.22
       }
     ],
@@ -3052,12 +3086,12 @@
         "score": 0.22
       },
       {
-        "slug": "2026/06/do-you-need-to-read-code",
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
         "score": 0.18
       },
       {
-        "slug": "2026/04/ai-only-amplifies-what-you-see",
-        "score": 0.18
+        "slug": "2026/11/code-review-hard-for-humans-and-ai",
+        "score": 0.16
       }
     ],
     "2025/12/webgpu-all-browsers": [
@@ -3248,6 +3282,10 @@
         "score": 0.27
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.23
+      },
+      {
         "slug": "2026/03/why-still-nextjs",
         "score": 0.2
       },
@@ -3258,10 +3296,6 @@
       {
         "slug": "2021/03/server-side-rendering-and-react-components",
         "score": 0.15
-      },
-      {
-        "slug": "2026/02/nodejs-deep-dive-sample",
-        "score": 0.14
       }
     ],
     "2025/12/nextjs-caching-deep-dive": [
@@ -3380,8 +3414,8 @@
         "score": 0.5
       },
       {
-        "slug": "2020/11/javascript-dependency-hell",
-        "score": 0.4
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.3
       },
       {
         "slug": "2026/02/nodejs-deep-dive-beta-reader",
@@ -4442,15 +4476,15 @@
         "score": 0.35
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.31
+      },
+      {
         "slug": "2021/07/npm-workspaces-esbuild",
         "score": 0.31
       },
       {
         "slug": "2026/08/typescript-7-oxc-migration",
-        "score": 0.28
-      },
-      {
-        "slug": "2025/08/npm-deep-dive-author-talk",
         "score": 0.28
       }
     ],
@@ -5276,6 +5310,10 @@
         "score": 0.63
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.54
+      },
+      {
         "slug": "2026/05/good-package-for-long-term-users",
         "score": 0.5
       },
@@ -5290,10 +5328,6 @@
       {
         "slug": "2021/12/add-node_modules-in-git",
         "score": 0.2
-      },
-      {
-        "slug": "2025/12/nextjs-react-security-vulnerability",
-        "score": 0.15
       },
       {
         "slug": "2026/05/bun-rust-rewrite-real-story",
@@ -5752,6 +5786,10 @@
         "score": 0.76
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.71
+      },
+      {
         "slug": "2026/05/good-package-for-long-term-users",
         "score": 0.71
       },
@@ -5774,10 +5812,6 @@
       {
         "slug": "2021/02/javascript-performance-bundle-size",
         "score": 0.45
-      },
-      {
-        "slug": "2026/05/tanstack-npm-supply-chain-attack",
-        "score": 0.44
       }
     ],
     "2021/10/api-error-handling-nextjs": [
@@ -5904,11 +5938,11 @@
         "score": 0.09
       },
       {
-        "slug": "2022/04/how-javascript-variable-works-in-memory",
-        "score": 0.08
+        "slug": "2020/06/javascript-execution-context",
+        "score": 0.07
       },
       {
-        "slug": "2020/06/javascript-execution-context",
+        "slug": "2020/12/javascript-garbage-collection",
         "score": 0.07
       },
       {
@@ -7710,11 +7744,11 @@
         "score": 0.19
       },
       {
-        "slug": "2023/05/why-esmodule",
+        "slug": "2020/07/critical-rendering-path",
         "score": 0.17
       },
       {
-        "slug": "2020/07/critical-rendering-path",
+        "slug": "2023/05/why-esmodule",
         "score": 0.17
       }
     ],
@@ -8064,6 +8098,10 @@
         "score": 0.8
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.79
+      },
+      {
         "slug": "2026/08/rebuilding-a-vendor-sdk",
         "score": 0.74
       },
@@ -8086,10 +8124,6 @@
       {
         "slug": "2026/05/good-package-for-long-term-users",
         "score": 0.63
-      },
-      {
-        "slug": "2022/01/npm-colors-fakerjs",
-        "score": 0.51
       }
     ],
     "2020/11/deep-dive-into-v8": [
@@ -8968,12 +9002,12 @@
         "score": 0.35
       },
       {
-        "slug": "2026/08/rebuilding-a-vendor-sdk",
-        "score": 0.17
-      },
-      {
         "slug": "2026/09/unused-javascript-cost",
         "score": 0.15
+      },
+      {
+        "slug": "2021/08/event-loop-deep-dive",
+        "score": 0.14
       }
     ],
     "2020/07/the-cost-of-javascript-2019": [
@@ -10242,6 +10276,10 @@
         "score": 0.09
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.07
+      },
+      {
         "slug": "2026/08/og-scraping-server-2",
         "score": 0.06
       },
@@ -10264,10 +10302,40 @@
       {
         "slug": "2026/08/k8s-for-frontend-4",
         "score": 0.04
+      }
+    ],
+    "2026/12/is-this-dependency-pr-safe-to-merge": [
+      {
+        "slug": "2026/05/good-package-for-long-term-users",
+        "score": 0.48
       },
       {
-        "slug": "2026/08/k8s-for-frontend-3",
-        "score": 0.04
+        "slug": "2026/05/tanstack-npm-supply-chain-attack",
+        "score": 0.39
+      },
+      {
+        "slug": "2026/06/do-you-need-to-read-code",
+        "score": 0.37
+      },
+      {
+        "slug": "2025/12/nextjs-react-security-vulnerability",
+        "score": 0.26
+      },
+      {
+        "slug": "2026/11/code-review-hard-for-humans-and-ai",
+        "score": 0.21
+      },
+      {
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.17
+      },
+      {
+        "slug": "2026/08/rebuilding-a-vendor-sdk",
+        "score": 0.14
+      },
+      {
+        "slug": "2026/05/bun-rust-rewrite-real-story",
+        "score": 0.09
       }
     ],
     "2026/12/composited-follower-animation": [
@@ -10708,7 +10776,7 @@
         "score": 0.35
       },
       {
-        "slug": "2026/10/claude-code-model-swap-results",
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
         "score": 0.31
       }
     ],
@@ -10726,6 +10794,10 @@
         "score": 0.5
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.43
+      },
+      {
         "slug": "2026/04/ai-only-amplifies-what-you-see",
         "score": 0.4
       },
@@ -10740,10 +10812,6 @@
       {
         "slug": "2026/11/who-pays-for-judgment",
         "score": 0.2
-      },
-      {
-        "slug": "2026/11/how-attention-disappears",
-        "score": 0.18
       }
     ],
     "2026/10/web-vitals-report-timing": [
@@ -10980,7 +11048,7 @@
         "score": 0.08
       },
       {
-        "slug": "2026/07/frontend-past-present-after-agents",
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
         "score": 0.07
       }
     ],
@@ -11354,8 +11422,8 @@
         "score": 0.2
       },
       {
-        "slug": "2026/03/why-still-nextjs",
-        "score": 0.15
+        "slug": "2026/05/use-client-deep-dive",
+        "score": 0.18
       }
     ],
     "2026/09/nextjs-cache-components-activity": [
@@ -11456,8 +11524,8 @@
         "score": 0.11
       },
       {
-        "slug": "2026/11/nextjs-page-preservation-memory",
-        "score": 0.08
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.1
       }
     ],
     "2026/08/turbopack-scope-hoisting-singleton-split": [
@@ -12034,8 +12102,8 @@
         "score": 0.25
       },
       {
-        "slug": "2026/10/swe-bench-before-swapping-models",
-        "score": 0.16
+        "slug": "2026/10/model-swap-experiment-retrospective",
+        "score": 0.14
       }
     ],
     "2026/06/learning-what-ai-cant-do": [
@@ -12052,6 +12120,10 @@
         "score": 0.52
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.48
+      },
+      {
         "slug": "2026/02/frontend-engineering-in-ai-era",
         "score": 0.39
       },
@@ -12066,10 +12138,6 @@
       {
         "slug": "2026/07/frontend-past-present-after-agents",
         "score": 0.19
-      },
-      {
-        "slug": "2026/05/bun-rust-rewrite-real-story",
-        "score": 0.19
       }
     ],
     "2026/06/do-you-need-to-read-code": [
@@ -12078,12 +12146,12 @@
         "score": 0.52
       },
       {
-        "slug": "2026/04/ai-only-amplifies-what-you-see",
-        "score": 0.37
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.39
       },
       {
-        "slug": "2026/10/in-house-swe-bench-from-merged-prs",
-        "score": 0.32
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.37
       },
       {
         "slug": "2026/02/frontend-engineering-in-ai-era",
@@ -12176,6 +12244,10 @@
     ],
     "2026/05/tanstack-npm-supply-chain-attack": [
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.18
+      },
+      {
         "slug": "2026/05/good-package-for-long-term-users",
         "score": 0.14
       },
@@ -12202,10 +12274,6 @@
       {
         "slug": "2026/03/why-cloudflare-rebuilt-nextjs",
         "score": 0.09
-      },
-      {
-        "slug": "2026/08/og-scraping-server-2",
-        "score": 0.08
       }
     ],
     "2026/05/react-cache-function-deep-dive": [
@@ -12278,6 +12346,10 @@
     ],
     "2026/05/good-package-for-long-term-users": [
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.82
+      },
+      {
         "slug": "2026/05/tanstack-npm-supply-chain-attack",
         "score": 0.42
       },
@@ -12296,10 +12368,6 @@
       {
         "slug": "2026/03/why-still-nextjs",
         "score": 0.31
-      },
-      {
-        "slug": "2026/09/porting-markdownlint-cli2-to-rust",
-        "score": 0.3
       },
       {
         "slug": "2026/03/react-is-whose",
@@ -13072,8 +13140,8 @@
         "score": 0.29
       },
       {
-        "slug": "2026/05/react-cache-function-deep-dive",
-        "score": 0.16
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.19
       },
       {
         "slug": "2026/03/react-is-whose",
