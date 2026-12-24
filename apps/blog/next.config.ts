@@ -144,6 +144,12 @@ const config: NextConfig = {
         destination: '/2020/12/generate-serverless-thumbnail',
         permanent: true,
       },
+      // 《남은 판단은 누가 배우는가》 6장 각주에 실린 초안 주소
+      {
+        source: '/2026/08/one-web-on-multiple-webviews',
+        destination: '/2026/09/one-web-on-multiple-webviews',
+        permanent: true,
+      },
       {
         source: '/',
         has: [{type: 'query', key: 'page', value: '(?<no>\\d+)'}],
