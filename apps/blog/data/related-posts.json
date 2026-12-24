@@ -1522,11 +1522,11 @@
         "score": 0.15
       },
       {
-        "slug": "2026/08/k8s-for-frontend-4",
-        "score": 0.15
+        "slug": "2026/11/nextjs-page-preservation-memory",
+        "score": 0.11
       },
       {
-        "slug": "2026/11/nextjs-page-preservation-memory",
+        "slug": "2020/09/typescript-4.0",
         "score": 0.11
       }
     ],
@@ -1998,11 +1998,11 @@
         "score": 0.13
       },
       {
-        "slug": "2020/07/cron-job-with-github-actions",
-        "score": 0.12
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.11
       },
       {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "slug": "2021/01/brotli-better-html-compression",
         "score": 0.11
       }
     ],
@@ -2760,10 +2760,6 @@
         "score": 0.39
       },
       {
-        "slug": "2020/06/javascript-execution-context",
-        "score": 0.25
-      },
-      {
         "slug": "2021/04/nodejs-multithreading-worker-threads",
         "score": 0.21
       },
@@ -2785,6 +2781,10 @@
       },
       {
         "slug": "2021/08/event-loop-deep-dive",
+        "score": 0.14
+      },
+      {
+        "slug": "2023/05/what-is-commonjs",
         "score": 0.14
       }
     ],
@@ -7170,8 +7170,8 @@
         "score": 0.13
       },
       {
-        "slug": "2020/10/defer-than-async",
-        "score": 0.13
+        "slug": "2026/09/unused-javascript-cost",
+        "score": 0.12
       }
     ],
     "2021/03/improve-css-performance": [
@@ -7914,11 +7914,11 @@
         "score": 0.15
       },
       {
-        "slug": "2026/03/why-still-nextjs",
-        "score": 0.15
+        "slug": "2021/03/apple-health-shortcut",
+        "score": 0.11
       },
       {
-        "slug": "2021/03/apple-health-shortcut",
+        "slug": "2019/12/30/blog-renewal",
         "score": 0.11
       }
     ],
@@ -8412,10 +8412,6 @@
         "score": 0.12
       },
       {
-        "slug": "2020/06/javascript-execution-context",
-        "score": 0.12
-      },
-      {
         "slug": "2021/08/event-loop-deep-dive",
         "score": 0.11
       },
@@ -8429,6 +8425,10 @@
       },
       {
         "slug": "2026/09/unused-javascript-cost",
+        "score": 0.09
+      },
+      {
+        "slug": "2021/01/nodejs-4-design-pattern",
         "score": 0.09
       }
     ],
@@ -8942,6 +8942,40 @@
         "score": 0.06
       }
     ],
+    "2020/08/update-blog": [
+      {
+        "slug": "2020/10/migrate-gatsby-from-nextjs",
+        "score": 0.46
+      },
+      {
+        "slug": "2019/12/30/blog-renewal",
+        "score": 0.43
+      },
+      {
+        "slug": "2026/09/blog-performance-after-migrations",
+        "score": 0.36
+      },
+      {
+        "slug": "2021/03/Lighthouse-CI-with-github-actions",
+        "score": 0.31
+      },
+      {
+        "slug": "2020/07/github-actions-summary",
+        "score": 0.29
+      },
+      {
+        "slug": "2020/08/git-cheat-sheat",
+        "score": 0.28
+      },
+      {
+        "slug": "2026/09/tailwind-to-stylex-migration",
+        "score": 0.27
+      },
+      {
+        "slug": "2021/09/github-ci-workflow-for-frontend-developer",
+        "score": 0.22
+      }
+    ],
     "2020/08/git-cheat-sheat": [
       {
         "slug": "2021/12/add-node_modules-in-git",
@@ -8968,12 +9002,12 @@
         "score": 0.12
       },
       {
-        "slug": "2019/12/18/goal-2020",
+        "slug": "2020/08/update-blog",
         "score": 0.1
       },
       {
-        "slug": "2021/01/from-github-workflow-to-firebase-functions",
-        "score": 0.09
+        "slug": "2019/12/18/goal-2020",
+        "score": 0.1
       }
     ],
     "2020/08/commonjs-esmodules": [
@@ -9176,8 +9210,8 @@
         "score": 0.24
       },
       {
-        "slug": "2026/08/k8s-for-frontend-5",
-        "score": 0.11
+        "slug": "2026/05/good-package-for-long-term-users",
+        "score": 0.1
       }
     ],
     "2020/07/cron-job-with-github-actions": [
@@ -9292,10 +9326,6 @@
         "score": 0.54
       },
       {
-        "slug": "2020/12/javascript-garbage-collection",
-        "score": 0.4
-      },
-      {
         "slug": "2026/02/nodejs-deep-dive-sample",
         "score": 0.35
       },
@@ -9313,6 +9343,10 @@
       },
       {
         "slug": "2020/07/the-cost-of-javascript-2019",
+        "score": 0.15
+      },
+      {
+        "slug": "2020/09/javascript-memory-leaks-by-window-detached",
         "score": 0.15
       }
     ],
@@ -9666,6 +9700,10 @@
         "score": 0.57
       },
       {
+        "slug": "2020/08/update-blog",
+        "score": 0.4
+      },
+      {
         "slug": "2026/09/markdown-pipeline-to-rust-wasm",
         "score": 0.37
       },
@@ -9683,10 +9721,6 @@
       },
       {
         "slug": "2026/09/blog-performance-after-migrations",
-        "score": 0.23
-      },
-      {
-        "slug": "2023/05/blog-app-dir",
         "score": 0.23
       }
     ],
@@ -10062,6 +10096,40 @@
       {
         "slug": "2026/08/og-scraping-server-2",
         "score": 0.12
+      }
+    ],
+    "2019/07/22/javascript-reduce": [
+      {
+        "slug": "2021/06/reduce-spread-anti-pattern",
+        "score": 0.6
+      },
+      {
+        "slug": "2020/05/difference-between-function-and-arrow",
+        "score": 0.22
+      },
+      {
+        "slug": "2020/05/javascript-generator",
+        "score": 0.16
+      },
+      {
+        "slug": "2020/06/javascript-execution-context",
+        "score": 0.13
+      },
+      {
+        "slug": "2020/05/10-javascript-quiz",
+        "score": 0.13
+      },
+      {
+        "slug": "2022/04/how-javascript-variable-works-in-memory",
+        "score": 0.09
+      },
+      {
+        "slug": "2021/11/array-arraylike-promise-promiselike",
+        "score": 0.09
+      },
+      {
+        "slug": "2025/03/map-vs-object",
+        "score": 0.08
       }
     ],
     "2019/06/20/react-nextjs-koa": [
