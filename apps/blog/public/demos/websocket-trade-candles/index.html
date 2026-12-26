@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초당 30건, 발행 간격에 따른 첫 1분봉</title>
+<style>
+  :root { color-scheme: light dark; --line: #d9dee6; --up: #c43537; --down: #2360c6; --muted: #535e70; }
+  @media (prefers-color-scheme: dark) {
+    :root { --line: #414652; --up: #ff8686; --down: #88b6ff; --muted: #bdc6d6; }
+  }
+  body { max-width: 680px; margin: auto; padding: 12px; background: Canvas; color: CanvasText; font: 14px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; word-break: keep-all; }
+  form { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  select { font: inherit; border: 1px solid var(--line); background: Canvas; color: inherit; padding: 6px; border-radius: 6px; }
+  label { display: flex; align-items: center; gap: 5px; min-height: 40px; }
+  input { width: 17px; height: 17px; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-top: 6px; text-align: center; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 0; }
+  th:first-child { text-align: left; width: 22%; color: var(--muted); font-weight: 500; }
+  th small { display: block; font-weight: 400; color: var(--muted); }
+  .chart { height: 134px; position: relative; margin: 8px 0 6px; }
+  .chart span { display: block; background: currentColor; position: absolute; left: 50%; transform: translateX(-50%); }
+  .stem { width: 2px; }
+  .body { width: min(42px, 36%); }
+  .rise { color: var(--up); }
+  .fall { color: var(--down); }
+  .changed { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  #note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  @media (max-width: 360px) { body { font-size: 13px; padding: 8px; } }
+</style>
+</head>
+<body>
+<form id="controls">
+  <select id="round" aria-label="측정 회차">
+    <option value="0">1회차</option>
+    <option value="1">2회차</option>
+    <option value="2">3회차</option>
+    <option value="3" selected>4회차</option>
+    <option value="4">5회차</option>
+  </select>
+  <label><input type="checkbox" id="all">모든 체결 집계</label>
+</form>
+<table aria-label="첫 1분 동안 집계한 가격과 거래량">
+  <thead>
+    <tr><th scope="col">초당 30건</th><th scope="col">균등 발행<small>약 33ms마다 1건</small></th><th scope="col">묶음 발행<small>200ms마다 6건</small></th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="note" aria-live="polite"></p>
+<script>
+  // results/first-minute.csv에서 회차별로 집계한 시가, 고가, 저가, 종가, 거래량, 체결 수
+  const rounds = [
+    [[67200, 67200, 62900, 65000, 18981, 1800], [67000, 67000, 62900, 65000, 3009, 300]],
+    [[63800, 67900, 63600, 66800, 19108, 1800], [63800, 67900, 63600, 66800, 2975, 300]],
+    [[68800, 68900, 64800, 68700, 18431, 1800], [68600, 68700, 64800, 68700, 3083, 300]],
+    [[71600, 72000, 68200, 70700, 18851, 1800], [71900, 71900, 68400, 70700, 3083, 300]],
+    [[77200, 81300, 76600, 79100, 18358, 1800], [77000, 81300, 76700, 79100, 2990, 302]],
+  ]
+  const format = n => n.toLocaleString('ko-KR')
+  const fields = ['시가', '고가', '저가', '종가', '거래량', '집계 건수']
+  function render() {
+    const [uniform, batch] = rounds[document.getElementById('round').value]
+    const all = document.getElementById('all').checked
+    // 균등 발행과 전량 집계는 5회 모두 원본과 일치했다.
+    const right = all ? uniform : batch
+    const y = price => 100 * (uniform[1] - price) / (uniform[1] - uniform[2])
+    function candle([open, high, low, close]) {
+      const top = Math.max(open, close)
+      const direction = close > open ? '양봉' : '음봉'
+      return `<td class="${close > open ? 'rise' : 'fall'}">
+        <div class="chart" aria-hidden="true">
+          <span class="stem" style="top:${y(high)}%;height:${y(low) - y(high)}%"></span>
+          <span class="body" style="top:${y(top)}%;height:${Math.abs(y(open) - y(close))}%"></span>
+        </div>${direction}<br>윗꼬리 ${high > top ? '있음' : '없음'}</td>`
+    }
+    const prices = fields.map((label, i) => {
+      const unit = i < 4 ? '원' : i === 4 ? '주' : '건'
+      const changed = uniform[i] !== right[i]
+      return `<tr><th scope="row">${label}</th><td>${format(uniform[i])}${unit}</td><td class="${changed ? 'changed' : ''}">${format(right[i])}${unit}</td></tr>`
+    })
+    document.getElementById('rows').innerHTML = `<tr><th scope="row">1분봉</th>${candle(uniform)}${candle(right)}</tr>${prices.join('')}`
+    document.getElementById('note').textContent = all
+      ? '두 경우 모두 1,800건을 집계해 같은 봉을 그렸다.'
+      : `화면을 갱신할 때마다 마지막 체결만 집계했다. 묶음 발행에서는 ${format(uniform[5] - right[5])}건이 빠졌다.`
+  }
+  document.getElementById('controls').addEventListener('change', render)
+  render()
+</script>
+</body>
+</html>
