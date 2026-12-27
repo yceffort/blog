@@ -7,7 +7,7 @@ tags:
   - rust
 published: true
 date: 2026-11-23 13:14:00
-updated: 2026-12-14 17:07:58
+updated: 2026-12-27 18:28:42
 series: 'Building a Stock Trade WebSocket Server'
 seriesOrder: 2
 description: 'The path a single trade takes from the server to the browser, what the trade frames you can receive without logging in tell you at the end of that path, and the processes, kernel, socket buffers, epoll, and shared memory along the way, compared to things frontend developers already know and backed by numbers I measured myself.'
@@ -447,7 +447,7 @@ Most of the problems that came up while building and measuring the server were a
 
 [^7]: [RFC 7692, 7.1.1.1. Server No Context Takeover](https://www.rfc-editor.org/rfc/rfc7692#section-7.1.1.1). The calculation with the dictionary cleared is raw deflate with zlib using a new compressor for each `MESSAGE`, and the size is what remains after removing the last 4 bytes as RFC 7692 specifies.
 
-[^8]: I paired the 1,529 received-frame headers in NetLog with the 1,526 `webSocketFrameReceived` events in CDP, in order. The timestamp difference between entries with the same sequence number was within 1ms, and the 3 present only in NetLog are frames that arrived within 26ms after the CDP recording ended. Not only `MESSAGE` but also `CONNECTED`, `RECEIPT`, and heartbeats were fed in the order received into Python `zlib` (system zlib 1.2.12) raw deflate (window 2^15), each message was cut with `Z_SYNC_FLUSH`, and I compared the sizes after removing the last 4 bytes. At compression levels 2-9, at most 263 frames had the same size, and when the window was reduced to 2^12 or below, at most 125 did. This is a comparison of sizes, not bytes. The zlib bundled with Node 24 produces different compression results for the same input, so I compared with Python. The comparison script is [yceffort/ws-trade-server `14c7d84` `capture/compression-check.py`](https://github.com/yceffort/ws-trade-server/blob/14c7d84fedceceeab3e45e2ebfeb158015d6a40c/capture/compression-check.py).
+[^8]: I paired the 1,529 received-frame headers in NetLog with the 1,526 `webSocketFrameReceived` events in CDP, in order. The timestamp difference between entries with the same sequence number had a median of 0.72ms and a maximum of 2.25ms, and the 3 present only in NetLog are frames that arrived within 26ms after the CDP recording ended. Not only `MESSAGE` but also `CONNECTED`, `RECEIPT`, and heartbeats were fed in the order received into Python `zlib` (system zlib 1.2.12) raw deflate (window 2^15), each message was cut with `Z_SYNC_FLUSH`, and I compared the sizes after removing the last 4 bytes. At compression levels 2-9, at most 263 frames had the same size, and when the window was reduced to 2^12 or below, at most 125 did. This is a comparison of sizes, not bytes. The zlib bundled with Node 24 produces different compression results for the same input, so I compared with Python. The comparison script is [yceffort/ws-trade-server `14c7d84` `capture/compression-check.py`](https://github.com/yceffort/ws-trade-server/blob/14c7d84fedceceeab3e45e2ebfeb158015d6a40c/capture/compression-check.py).
 
 [^9]: [STOMP Protocol Specification, Version 1.2, STOMP Frames](https://stomp.github.io/stomp-specification-1.2.html#STOMP_Frames)
 

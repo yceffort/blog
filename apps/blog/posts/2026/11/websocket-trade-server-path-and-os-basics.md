@@ -7,7 +7,7 @@ tags:
   - rust
 published: true
 date: 2026-11-23 13:14:00
-updated: 2026-12-14 17:07:58
+updated: 2026-12-27 18:28:42
 series: '증권 체결 웹소켓 서버 만들기'
 seriesOrder: 2
 description: '체결 한 건이 서버에서 브라우저까지 지나는 길, 그 끝에서 로그인 없이 받을 수 있는 체결 프레임에서 읽을 수 있는 것, 그 길에 나오는 프로세스와 커널, 소켓 버퍼, epoll, 공유 메모리를 프론트엔드 개발자에게 익숙한 것에 빗대고 직접 재 본 값과 함께 정리한다.'
@@ -447,7 +447,7 @@ gateway는 오류 없이 63바이트를 읽었지만, 새 체결과 이전 체�
 
 [^7]: [RFC 7692, 7.1.1.1. Server No Context Takeover](https://www.rfc-editor.org/rfc/rfc7692#section-7.1.1.1). 사전을 비우는 계산은 `MESSAGE`마다 새 압축기로 zlib의 raw deflate를 하고, RFC 7692가 정한 대로 끝 4바이트를 뺀 크기다.
 
-[^8]: NetLog의 수신 프레임 헤더 1,529개와 CDP의 `webSocketFrameReceived` 1,526개를 순서대로 짝지었다. 같은 순번끼리 시각 차이는 1ms 안이었고, NetLog에만 있는 3개는 CDP 기록을 마친 뒤 26ms 안에 도착한 프레임이다. `MESSAGE`뿐 아니라 `CONNECTED`, `RECEIPT`, heartbeat까지 받은 순서대로 Python `zlib`(시스템 zlib 1.2.12)의 raw deflate(창 2^15)에 넣고, 메시지마다 `Z_SYNC_FLUSH`로 끊은 뒤 끝 4바이트를 뺀 크기를 비교했다. 압축 수준 2~9에서는 크기가 같은 프레임이 263개 이하였고, 창을 2^12 이하로 줄이면 125개 이하였다. 바이트가 아니라 크기만 비교한 결과다. Node 24에 들어 있는 zlib은 같은 입력에서 다른 압축 결과를 내서 Python으로 비교했다. 비교 스크립트는 [yceffort/ws-trade-server `14c7d84` `capture/compression-check.py`](https://github.com/yceffort/ws-trade-server/blob/14c7d84fedceceeab3e45e2ebfeb158015d6a40c/capture/compression-check.py)다.
+[^8]: NetLog의 수신 프레임 헤더 1,529개와 CDP의 `webSocketFrameReceived` 1,526개를 순서대로 짝지었다. 같은 순번끼리 시각 차이는 중앙값 0.72ms, 최대 2.25ms였고, NetLog에만 있는 3개는 CDP 기록을 마친 뒤 26ms 안에 도착한 프레임이다. `MESSAGE`뿐 아니라 `CONNECTED`, `RECEIPT`, heartbeat까지 받은 순서대로 Python `zlib`(시스템 zlib 1.2.12)의 raw deflate(창 2^15)에 넣고, 메시지마다 `Z_SYNC_FLUSH`로 끊은 뒤 끝 4바이트를 뺀 크기를 비교했다. 압축 수준 2~9에서는 크기가 같은 프레임이 263개 이하였고, 창을 2^12 이하로 줄이면 125개 이하였다. 바이트가 아니라 크기만 비교한 결과다. Node 24에 들어 있는 zlib은 같은 입력에서 다른 압축 결과를 내서 Python으로 비교했다. 비교 스크립트는 [yceffort/ws-trade-server `14c7d84` `capture/compression-check.py`](https://github.com/yceffort/ws-trade-server/blob/14c7d84fedceceeab3e45e2ebfeb158015d6a40c/capture/compression-check.py)다.
 
 [^9]: [STOMP Protocol Specification, Version 1.2, STOMP Frames](https://stomp.github.io/stomp-specification-1.2.html#STOMP_Frames)
 
