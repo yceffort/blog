@@ -1,17 +1,18 @@
 ---
 title: '현재가는 맞는데, <em>1분봉</em>의 윗꼬리는 어디로 갔을까'
 tags:
+  - debugging
   - browser
   - web-performance
   - finance
-  - debugging
-published: false
-date: 2026-12-26 12:35:00
+  - algorithm
+published: true
+date: 2026-12-27 19:29:00
 description: '웹소켓으로 초당 30건씩 같은 체결을 보냈는데 발행 간격에 따라 음봉이 양봉으로 바뀌었다. 체결을 집계하는 시점과 화면을 갱신하는 시점을 바꿔 가며 차트의 정확도와 브라우저의 작업 시간을 측정했다.'
 series: '증권 체결 화면 만들기'
 seriesOrder: 2
 art:
-  undraw: stock-prices
+  undraw: bear-market
 ---
 
 체결(주식 거래가 성립한 기록) 1,800건으로 1분봉을 그렸더니 파란 봉이 나왔다. 그 1분 동안 가격이 내렸다는 뜻이다. 같은 1,800건을 같은 순서로 보내면서 간격만 바꿨더니 이번에는 빨간 봉이 나왔다. 가격이 올랐다는 뜻이다. 한 번은 약 33ms마다 1건씩, 한 번은 200ms마다 6건씩 보냈다. 둘 다 초당 30건이다.
