@@ -68,6 +68,40 @@
         "score": 0.15
       }
     ],
+    "2026/12/websocket-trade-batching": [
+      {
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
+        "score": 0.77
+      },
+      {
+        "slug": "2020/11/server-side-events",
+        "score": 0.6
+      },
+      {
+        "slug": "2026/07/frontend-performance-deep-dive-is-out-now",
+        "score": 0.4
+      },
+      {
+        "slug": "2020/07/critical-rendering-path",
+        "score": 0.32
+      },
+      {
+        "slug": "2021/05/http1-vs-http2",
+        "score": 0.24
+      },
+      {
+        "slug": "2026/12/composited-follower-animation",
+        "score": 0.2
+      },
+      {
+        "slug": "2026/11/tab-indicator-transform-transition",
+        "score": 0.19
+      },
+      {
+        "slug": "2026/11/sticky-z-index-layerize",
+        "score": 0.15
+      }
+    ],
     "2026/12/rendering-every-trade": [
       {
         "slug": "2026/11/tab-indicator-transform-transition",
@@ -286,11 +320,11 @@
         "score": 0.64
       },
       {
-        "slug": "2021/02/logging-in-nodejs",
-        "score": 0.08
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.59
       },
       {
-        "slug": "2019/08/07/haproxy",
+        "slug": "2021/02/logging-in-nodejs",
         "score": 0.08
       },
       {
@@ -298,11 +332,11 @@
         "score": 0.06
       },
       {
-        "slug": "2026/02/nodejs-deep-dive-beta-reader",
-        "score": 0.06
+        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "score": 0.05
       },
       {
-        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "slug": "2021/06/error-handling-in-nodejs",
         "score": 0.05
       }
     ],
@@ -310,6 +344,10 @@
       {
         "slug": "2026/12/websocket-trade-order",
         "score": 0.61
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.54
       },
       {
         "slug": "2020/11/server-side-events",
@@ -334,13 +372,13 @@
       {
         "slug": "2021/08/event-loop-deep-dive",
         "score": 0.07
-      },
-      {
-        "slug": "2026/08/og-scraping-server-2",
-        "score": 0.06
       }
     ],
     "2026/11/websocket-trade-server-path-and-os-basics": [
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.77
+      },
       {
         "slug": "2026/12/websocket-trade-order",
         "score": 0.76
@@ -367,10 +405,6 @@
       },
       {
         "slug": "2021/09/critical-request-and-prioritise-requests",
-        "score": 0.16
-      },
-      {
-        "slug": "2021/08/browser-nodejs-event-loop",
         "score": 0.16
       }
     ],
@@ -1016,8 +1050,8 @@
         "score": 0.16
       },
       {
-        "slug": "2026/09/tracing-third-party-javascript-without-sourcemaps",
-        "score": 0.14
+        "slug": "2026/11/view-transition-webkit-snapshot-leak",
+        "score": 0.13
       }
     ],
     "2026/10/cwv-self-hosted-blog": [
@@ -1050,8 +1084,8 @@
         "score": 0.13
       },
       {
-        "slug": "2021/01/brotli-better-html-compression",
-        "score": 0.1
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.11
       }
     ],
     "2026/10/claude-code-model-swap-results": [
@@ -1186,8 +1220,8 @@
         "score": 0.25
       },
       {
-        "slug": "2026/09/blog-performance-after-migrations",
-        "score": 0.24
+        "slug": "2021/08/core-web-vital",
+        "score": 0.22
       }
     ],
     "2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps": [
@@ -1560,8 +1594,8 @@
         "score": 0.3
       },
       {
-        "slug": "2026/10/cwv-send-on-page-leave",
-        "score": 0.26
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.25
       }
     ],
     "2026/08/who-learns-to-judge-interviews": [
@@ -1798,8 +1832,8 @@
         "score": 0.18
       },
       {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
-        "score": 0.17
+        "slug": "2026/05/tanstack-npm-supply-chain-attack",
+        "score": 0.14
       }
     ],
     "2026/08/og-scraping-server-2": [
@@ -1968,7 +2002,7 @@
         "score": 0.09
       },
       {
-        "slug": "2021/05/http1-vs-http2",
+        "slug": "2026/12/websocket-trade-batching",
         "score": 0.09
       }
     ],
@@ -1976,10 +2010,6 @@
       {
         "slug": "2019/08/07/haproxy",
         "score": 0.2
-      },
-      {
-        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
-        "score": 0.15
       },
       {
         "slug": "2021/11/journey-from-server-to-client",
@@ -2004,16 +2034,16 @@
       {
         "slug": "2022/02/dockerfile-instructions",
         "score": 0.1
+      },
+      {
+        "slug": "2021/01/from-github-workflow-to-firebase-functions",
+        "score": 0.09
       }
     ],
     "2026/08/k8s-for-frontend-3": [
       {
         "slug": "2019/08/07/haproxy",
         "score": 0.2
-      },
-      {
-        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
-        "score": 0.13
       },
       {
         "slug": "2021/11/journey-from-server-to-client",
@@ -2037,6 +2067,10 @@
       },
       {
         "slug": "2026/08/rebuilding-a-vendor-sdk",
+        "score": 0.07
+      },
+      {
+        "slug": "2026/10/how-bundlers-remember-imports",
         "score": 0.07
       }
     ],
@@ -2700,10 +2734,6 @@
         "score": 0.41
       },
       {
-        "slug": "2026/03/why-cloudflare-rebuilt-nextjs",
-        "score": 0.4
-      },
-      {
         "slug": "2022/02/new-react-framework-remix",
         "score": 0.23
       },
@@ -2717,6 +2747,10 @@
       },
       {
         "slug": "2026/08/turbopack-scope-hoisting-singleton-split",
+        "score": 0.19
+      },
+      {
+        "slug": "2023/05/blog-app-dir",
         "score": 0.19
       }
     ],
@@ -2942,6 +2976,10 @@
         "score": 0.22
       },
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.21
+      },
+      {
         "slug": "2025/11/web-performance-deep-dive-beta-reader",
         "score": 0.19
       },
@@ -2952,10 +2990,6 @@
       {
         "slug": "2020/10/defer-than-async",
         "score": 0.15
-      },
-      {
-        "slug": "2021/01/effectiveness-of-brotli",
-        "score": 0.13
       }
     ],
     "2026/02/frontend-engineering-in-ai-era": [
@@ -3154,12 +3188,12 @@
         "score": 0.29
       },
       {
-        "slug": "2020/11/deep-dive-into-v8",
-        "score": 0.26
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.29
       },
       {
-        "slug": "2021/04/nodejs-multithreading-worker-threads",
-        "score": 0.24
+        "slug": "2020/11/deep-dive-into-v8",
+        "score": 0.26
       }
     ],
     "2026/01/coding-agent-core-concepts": [
@@ -3218,16 +3252,16 @@
         "score": 0.14
       },
       {
-        "slug": "2026/09/unused-javascript-cost",
-        "score": 0.13
-      },
-      {
         "slug": "2022/01/javascript-self-profiling",
         "score": 0.13
       },
       {
         "slug": "2020/12/measuring-performance-of-javascript-functions",
         "score": 0.12
+      },
+      {
+        "slug": "2026/12/composited-follower-animation",
+        "score": 0.11
       }
     ],
     "2025/12/use-effect-event": [
@@ -4374,16 +4408,16 @@
         "score": 0.66
       },
       {
-        "slug": "2026/09/unused-javascript-cost",
-        "score": 0.39
-      },
-      {
         "slug": "2020/11/back-forward-cache",
         "score": 0.33
       },
       {
         "slug": "2020/10/http-cache",
         "score": 0.32
+      },
+      {
+        "slug": "2026/10/web-vitals-report-timing",
+        "score": 0.3
       }
     ],
     "2022/06/optimize-LCP": [
@@ -6134,6 +6168,10 @@
         "score": 0.52
       },
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.45
+      },
+      {
         "slug": "2021/11/journey-from-server-to-client",
         "score": 0.42
       },
@@ -6148,10 +6186,6 @@
       {
         "slug": "2026/10/web-vitals-report-timing",
         "score": 0.3
-      },
-      {
-        "slug": "2026/10/cwv-send-on-page-leave",
-        "score": 0.26
       }
     ],
     "2021/08/uncaught-async-error": [
@@ -6214,11 +6248,11 @@
         "score": 0.36
       },
       {
-        "slug": "2022/01/javascript-self-profiling",
-        "score": 0.31
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.36
       },
       {
-        "slug": "2020/10/defer-than-async",
+        "slug": "2022/01/javascript-self-profiling",
         "score": 0.31
       }
     ],
@@ -6882,10 +6916,6 @@
         "score": 0.25
       },
       {
-        "slug": "2026/08/k8s-for-frontend-4",
-        "score": 0.22
-      },
-      {
         "slug": "2021/06/nextjs-11",
         "score": 0.21
       },
@@ -6899,6 +6929,10 @@
       },
       {
         "slug": "2020/12/side-project-diary-2020",
+        "score": 0.16
+      },
+      {
+        "slug": "2026/08/turbopack-scope-hoisting-singleton-split",
         "score": 0.16
       }
     ],
@@ -6920,6 +6954,10 @@
         "score": 0.33
       },
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.28
+      },
+      {
         "slug": "2026/11/websocket-trade-server-path-and-os-basics",
         "score": 0.26
       },
@@ -6930,10 +6968,6 @@
       {
         "slug": "2021/08/core-web-vital",
         "score": 0.23
-      },
-      {
-        "slug": "2021/01/effectiveness-of-brotli",
-        "score": 0.22
       }
     ],
     "2021/05/drawback-of-jwt": [
@@ -8060,6 +8094,10 @@
     ],
     "2020/11/server-side-events": [
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.58
+      },
+      {
         "slug": "2026/11/websocket-trade-server-path-and-os-basics",
         "score": 0.39
       },
@@ -8070,10 +8108,6 @@
       {
         "slug": "2026/07/frontend-performance-deep-dive-is-out-now",
         "score": 0.28
-      },
-      {
-        "slug": "2026/01/handling-large-json-responses",
-        "score": 0.27
       },
       {
         "slug": "2019/09/06/javascript-event-loop",
@@ -8280,11 +8314,11 @@
         "score": 0.12
       },
       {
-        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
+        "slug": "2026/12/websocket-trade-batching",
         "score": 0.1
       },
       {
-        "slug": "2026/09/offline-marp-slides-in-nextjs",
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
         "score": 0.1
       },
       {
@@ -8922,10 +8956,6 @@
         "score": 0.25
       },
       {
-        "slug": "2021/05/drawback-of-jwt",
-        "score": 0.19
-      },
-      {
         "slug": "2026/07/frontend-performance-deep-dive-is-out-now",
         "score": 0.17
       },
@@ -8939,6 +8969,10 @@
       },
       {
         "slug": "2020/11/server-side-events",
+        "score": 0.12
+      },
+      {
+        "slug": "2026/03/react-server-functions-deep-dive",
         "score": 0.12
       }
     ],
@@ -9896,6 +9930,10 @@
     ],
     "2019/10/14/debounce": [
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.45
+      },
+      {
         "slug": "2026/12/rendering-every-trade",
         "score": 0.27
       },
@@ -9921,10 +9959,6 @@
       },
       {
         "slug": "2026/10/performance-improvement-workflow",
-        "score": 0.16
-      },
-      {
-        "slug": "2020/12/measuring-performance-of-javascript-functions",
         "score": 0.16
       }
     ],
@@ -10162,8 +10196,8 @@
         "score": 0.38
       },
       {
-        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
-        "score": 0.34
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.35
       }
     ],
     "2019/08/07/haproxy": [
@@ -10480,10 +10514,6 @@
         "score": 0.55
       },
       {
-        "slug": "2026/11/websocket-trade-server-securities-basics",
-        "score": 0.21
-      },
-      {
         "slug": "2026/12/composited-follower-animation",
         "score": 0.15
       },
@@ -10505,6 +10535,44 @@
       },
       {
         "slug": "2026/11/number-flow-blind-agents",
+        "score": 0.1
+      },
+      {
+        "slug": "2026/10/web-vitals-report-timing",
+        "score": 0.1
+      }
+    ],
+    "2026/12/websocket-trade-batching": [
+      {
+        "slug": "2026/11/websocket-trade-server-path-and-os-basics",
+        "score": 0.74
+      },
+      {
+        "slug": "2026/11/websocket-trade-server-rust-implementation",
+        "score": 0.51
+      },
+      {
+        "slug": "2026/10/performance-improvement-workflow",
+        "score": 0.24
+      },
+      {
+        "slug": "2026/11/websocket-trade-server-securities-basics",
+        "score": 0.17
+      },
+      {
+        "slug": "2026/11/tab-indicator-transform-transition",
+        "score": 0.15
+      },
+      {
+        "slug": "2026/08/service-worker-caching-3",
+        "score": 0.14
+      },
+      {
+        "slug": "2026/10/cwv-send-on-page-leave",
+        "score": 0.11
+      },
+      {
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.1
       }
     ],
@@ -10704,12 +10772,12 @@
         "score": 0.29
       },
       {
-        "slug": "2026/08/framer-motion-banner-frame-drop",
-        "score": 0.23
-      },
-      {
         "slug": "2026/12/rendering-every-trade",
         "score": 0.21
+      },
+      {
+        "slug": "2026/10/number-flow-forced-layout",
+        "score": 0.19
       }
     ],
     "2026/11/websocket-trade-server-securities-basics": [
@@ -10720,6 +10788,10 @@
       {
         "slug": "2026/12/websocket-trade-candles",
         "score": 0.69
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.44
       },
       {
         "slug": "2026/12/rendering-every-trade",
@@ -10740,16 +10812,16 @@
       {
         "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.03
-      },
-      {
-        "slug": "2026/05/use-cache-deep-dive",
-        "score": 0.03
       }
     ],
     "2026/11/websocket-trade-server-rust-implementation": [
       {
         "slug": "2026/12/websocket-trade-order",
         "score": 0.64
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.45
       },
       {
         "slug": "2026/12/websocket-trade-candles",
@@ -10774,16 +10846,16 @@
       {
         "slug": "2026/08/og-scraping-server-1",
         "score": 0.05
-      },
-      {
-        "slug": "2026/09/porting-markdownlint-cli2-to-rust",
-        "score": 0.05
       }
     ],
     "2026/11/websocket-trade-server-path-and-os-basics": [
       {
         "slug": "2026/12/rendering-every-trade",
         "score": 0.81
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.8
       },
       {
         "slug": "2026/12/websocket-trade-order",
@@ -10807,10 +10879,6 @@
       },
       {
         "slug": "2026/03/react-server-functions-deep-dive",
-        "score": 0.14
-      },
-      {
-        "slug": "2026/05/pr-diff-vs-bundle",
         "score": 0.14
       }
     ],
@@ -10878,8 +10946,8 @@
         "score": 0.46
       },
       {
-        "slug": "2026/03/react-view-transition",
-        "score": 0.23
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.27
       }
     ],
     "2026/11/sticky-z-index-layerize": [
@@ -10912,8 +10980,8 @@
         "score": 0.13
       },
       {
-        "slug": "2026/08/framer-motion-banner-frame-drop",
-        "score": 0.11
+        "slug": "2026/11/view-transition-webkit-snapshot-leak",
+        "score": 0.09
       }
     ],
     "2026/11/react-19-2-progressive-chunk-size": [
@@ -11112,12 +11180,12 @@
         "score": 0.14
       },
       {
-        "slug": "2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps",
-        "score": 0.14
-      },
-      {
         "slug": "2026/10/number-flow-compositor-performance",
         "score": 0.13
+      },
+      {
+        "slug": "2026/11/tab-indicator-transform-transition",
+        "score": 0.11
       }
     ],
     "2026/10/swe-bench-before-swapping-models": [
@@ -11180,12 +11248,12 @@
         "score": 0.35
       },
       {
-        "slug": "2026/12/composited-follower-animation",
-        "score": 0.31
-      },
-      {
         "slug": "2025/05/web-performance-analysis-2",
         "score": 0.27
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.25
       }
     ],
     "2026/10/number-flow-forced-layout": [
@@ -11422,7 +11490,7 @@
         "score": 0.13
       },
       {
-        "slug": "2026/08/service-worker-caching-3",
+        "slug": "2026/12/websocket-trade-batching",
         "score": 0.12
       }
     ],
@@ -11448,16 +11516,16 @@
         "score": 0.12
       },
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.11
+      },
+      {
         "slug": "2026/08/k8s-for-frontend-5",
         "score": 0.11
       },
       {
         "slug": "2026/08/k8s-for-frontend-1",
         "score": 0.1
-      },
-      {
-        "slug": "2026/12/websocket-trade-candles",
-        "score": 0.09
       }
     ],
     "2026/10/claude-code-model-swap-results": [
@@ -11500,10 +11568,6 @@
         "score": 0.86
       },
       {
-        "slug": "2026/09/building-coldpath-v8-coverage-analyzer",
-        "score": 0.72
-      },
-      {
         "slug": "2026/09/tracing-third-party-javascript-without-sourcemaps",
         "score": 0.67
       },
@@ -11526,6 +11590,10 @@
       {
         "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.18
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.17
       }
     ],
     "2026/09/tracing-third-party-javascript-without-sourcemaps": [
@@ -11758,12 +11826,12 @@
         "score": 0.17
       },
       {
-        "slug": "2026/10/cwv-send-on-page-leave",
+        "slug": "2026/08/service-worker-caching-3",
         "score": 0.16
       },
       {
-        "slug": "2026/08/service-worker-caching-3",
-        "score": 0.16
+        "slug": "2026/12/rendering-every-trade",
+        "score": 0.13
       }
     ],
     "2026/08/typescript-7-oxc-migration": [
@@ -11958,16 +12026,16 @@
         "score": 0.2
       },
       {
-        "slug": "2026/10/cwv-send-on-page-leave",
-        "score": 0.19
-      },
-      {
         "slug": "2026/05/use-client-deep-dive",
         "score": 0.14
       },
       {
         "slug": "2026/08/k8s-for-frontend-2",
         "score": 0.13
+      },
+      {
+        "slug": "2026/10/cwv-self-hosted-blog",
+        "score": 0.1
       }
     ],
     "2026/08/og-scraping-server-2": [
@@ -12000,7 +12068,7 @@
         "score": 0.07
       },
       {
-        "slug": "2026/08/k8s-for-frontend-4",
+        "slug": "2026/08/nodejs-k8s-pod-sizing",
         "score": 0.07
       }
     ],
@@ -12018,10 +12086,6 @@
         "score": 0.16
       },
       {
-        "slug": "2026/08/k8s-for-frontend-1",
-        "score": 0.15
-      },
-      {
         "slug": "2026/12/websocket-trade-order",
         "score": 0.14
       },
@@ -12032,6 +12096,10 @@
       {
         "slug": "2021/08/uncaught-async-error",
         "score": 0.13
+      },
+      {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.12
       },
       {
         "slug": "2026/11/websocket-trade-server-path-and-os-basics",
@@ -12200,11 +12268,11 @@
         "score": 0.05
       },
       {
-        "slug": "2026/12/websocket-trade-order",
+        "slug": "2026/12/websocket-trade-batching",
         "score": 0.04
       },
       {
-        "slug": "2026/12/post-quantum-key-exchange-web-service",
+        "slug": "2026/12/websocket-trade-order",
         "score": 0.04
       }
     ],
@@ -12944,16 +13012,16 @@
         "score": 0.36
       },
       {
-        "slug": "2026/02/react-compiler-deep-dive",
-        "score": 0.31
-      },
-      {
         "slug": "2026/03/react-server-functions-deep-dive",
         "score": 0.3
       },
       {
         "slug": "2026/08/k8s-for-frontend-5",
         "score": 0.24
+      },
+      {
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.22
       }
     ],
     "2026/02/react-compiler-deep-dive": [
@@ -13064,6 +13132,10 @@
         "score": 0.64
       },
       {
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.33
+      },
+      {
         "slug": "2026/12/rendering-every-trade",
         "score": 0.31
       },
@@ -13082,10 +13154,6 @@
       {
         "slug": "2026/10/cwv-send-on-page-leave",
         "score": 0.16
-      },
-      {
-        "slug": "2026/11/nextjs-page-preservation-memory",
-        "score": 0.15
       },
       {
         "slug": "2026/11/which-element-caused-cls",
@@ -13234,12 +13302,12 @@
         "score": 0.29
       },
       {
-        "slug": "2026/09/unused-javascript-cost",
-        "score": 0.18
+        "slug": "2026/12/websocket-trade-batching",
+        "score": 0.2
       },
       {
-        "slug": "2026/12/rendering-every-trade",
-        "score": 0.17
+        "slug": "2026/09/unused-javascript-cost",
+        "score": 0.18
       },
       {
         "slug": "2026/10/performance-improvement-workflow",
