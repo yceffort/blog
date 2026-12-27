@@ -9,7 +9,7 @@ tags:
 published: true
 date: 2026-12-27 19:31:00
 description: 'Sending 1,000 trades that arrived at once in groups of 25, at least 10ms apart, was slower than the browser could add them to the list. Sending 50 at a time narrowed the gap for the list, but the current price was still late. For trades that trickle in, I sent them once 20ms had passed or 48 had gathered, and compared the drop in messages with the added time.'
-series: 'Building a Stock Trade Screen'
+series: 'How a WebSocket Trade Reaches the Screen'
 seriesOrder: 4
 art:
   undraw: delivery-truck

@@ -1,6 +1,6 @@
 ---
-name: 'Building a Stock Trade Screen'
-title: 'Building a Stock <em>Trade Screen</em>'
+name: 'How a WebSocket Trade Reaches the Screen'
+title: 'How a WebSocket Trade <em>Reaches the Screen</em>'
 description: 'Notes on how to show trades received over WebSocket in the browser. I check whether the last trade received can be used as the current price and whether the one-minute candle is right when the current price is, compare ways to show 2,000 trades per second without skipping any, and measure when trades appear on screen depending on the server sending interval and when React commits'
 art:
   undraw: finance

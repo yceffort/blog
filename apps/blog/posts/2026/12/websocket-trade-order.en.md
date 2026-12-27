@@ -8,7 +8,7 @@ tags:
 published: true
 date: 2026-12-27 19:28:00
 description: 'Going through Samsung Electronics trades in the order they arrived over WebSocket, I found a moment where cumulative volume went down. The trade that ranks 8th by cumulative volume arrived about 526ms after the 9th. I checked the order against Chrome network logs to rule out a recording error, and looked at how far a browser can put trades back in order.'
-series: 'Building a Stock Trade Screen'
+series: 'How a WebSocket Trade Reaches the Screen'
 seriesOrder: 1
 art:
   undraw: wait-in-line

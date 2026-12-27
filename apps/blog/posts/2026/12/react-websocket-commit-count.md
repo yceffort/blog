@@ -9,7 +9,7 @@ tags:
 published: true
 date: 2026-12-27 19:32:00
 description: '메시지마다 setState를 4,000번 불렀는데 커밋은 602번이었다. requestAnimationFrame으로 121번까지 줄이자 체결은 오히려 한 프레임 늦게 보였다. react-dom 19.2.8의 예약 코드에 카운터를 넣고 크롬 트레이스와 맞춰 보며 두 결과의 이유를 확인했다.'
-series: '증권 체결 화면 만들기'
+series: '웹소켓 체결이 화면에 보이기까지'
 seriesOrder: 5
 art:
   undraw: react
