@@ -14,7 +14,7 @@ art:
   undraw: data-table
 ---
 
-웹소켓으로 체결(주식 거래가 성립한 기록)을 초당 2,000건씩 4초 동안 보냈다. 브라우저는 8,000건을 모두 받았다. 받은 체결을 넣은 배열의 길이도 8,000이고, 마지막에 화면에 적힌 번호도 8,000번이고, 거래량 합계도 맞았다. 그런데 화면을 처음부터 끝까지 녹화해서 체결 내역에 나온 번호를 찾아보니 5,116개였다. 나머지 2,884건은 어디로 갔을까.
+웹소켓으로 체결(주식 거래가 성립한 기록)을 초당 2,000건씩 4초 동안 보냈다. 브라우저는 8,000건을 모두 받았다. 받은 체결을 넣은 배열의 길이도, 마지막에 화면에 적힌 번호도, 거래량 합계도 모두 맞았다. 그런데 화면을 처음부터 끝까지 녹화해서 체결 내역에 나온 번호를 찾아보니 5,116개였다. 나머지 2,884건은 어디로 갔을까.
 
 체결을 버리려고 쓴 코드는 없었다. 받은 체결은 모두 배열에 넣고, `requestAnimationFrame`에서 한 번만 상태를 바꿔 배열의 끝에서부터 화면에 들어가는 24건을 보여 줬다. [앞 글](/2026/12/websocket-trade-candles)에서도 체결은 받을 때마다 반영하고 화면은 한 번만 그려서 1분봉을 정확히 만들었다.
 
@@ -22,7 +22,7 @@ art:
 
 사라진 체결 중 2,544건은 다음 화면을 그리기 전에 24건보다 많이 들어와 목록에 넣지도 못한 것이었다. 아직 보여 주지 않은 체결을 한 번에 최대 48건씩 차례로 꺼내고 화면에 96건을 남기자, 세 번 모두 녹화에서 8,000건을 찾았다. 하지만 한 건이 녹화 화면에 머문 시간은 평균 48ms였다. 빠짐없이 표시할 수는 있어도 사람이 읽기는 어렵다. 체결을 확인하게 하려면 목록을 멈추고 지나간 체결을 찾아볼 수 있어야 한다.
 
-초당 2,000건은 [1편](/2026/12/websocket-trade-order)에서 다룬 11월의 삼성전자 체결보다 훨씬 많다. 그 기록에서는 가장 바쁜 1초에 27건, 60분의 1초에 5건이 들어왔으니 그 정도라면 최근 24건만 그려도 된다. 이 글에서는 체결이 유난히 몰린 순간에도 화면이 버티는지 확인했다. 실제로 이만큼 몰린 기록이 있는지도 뒤에서 살펴본다.
+초당 2,000건은 [1편](/2026/12/websocket-trade-order)에서 다룬 11월의 삼성전자 체결보다 훨씬 많다. 그 기록 정도라면 최근 24건만 그려도 된다. 이 글에서는 체결이 유난히 몰린 순간에도 화면이 버티는지 확인했다. 실제로 이만큼 몰린 기록이 있는지도 뒤에서 살펴본다.
 
 > Apple M5, macOS, Node.js 24.20.0, React 19.2.8 프로덕션 빌드, Playwright 1.64.1의 헤드리스 Chromium 156.0.8078.4에서 실행했다. 화면은 448 × 522 CSS 픽셀, 기기 픽셀 비율은 1이다. 서버와 브라우저는 같은 기계에서 실행했고, 가격과 수량은 임의로 만들었다. 실험 코드 작성과 실행에는 Codex를 사용했다. 측정 코드와 실행별 기록은 [실험 자료](/demos/rendering-every-trade/experiment.zip)에 넣었다. Chromium 코드는 `156.0.8078.4` 태그를 기준으로 인용했다.
 
@@ -81,7 +81,7 @@ DOM에는 들어갔는데 녹화에서 찾지 못한 340건이 남았다. 위 �
 | 2,000건, 최근 24건       | 5,445~5,474 |       5,445~5,474 |   5,105~5,107 |       242장 |                 15~16장 |
 | 2,000건, 순서대로 24건씩 |       8,000 |             8,000 |   7,616~7,640 |       336장 |                 15~16장 |
 
-공백 동안에도 브라우저는 화면을 계속 합성했다. 합성한 화면을 스크린캐스트용으로 캡처할지 정하는 단계에서 15번 연속으로 거절했고, 그때마다 트레이스에 `FpsRateLimited`가 남았다.[^1] 직전 캡처와의 간격이 짧아서 거절한 것으로 보기는 어렵다. 간격을 검사하는 값이 10,000μs 이상이면 통과하는데, 따로 세 번 실행해 화면을 합성할 때 들어온 캡처 요청(`compositor`)만 세니 거절한 45번 모두 직전 값이 15,000μs였다.[^2] Chromium에는 애니메이션을 감지하는 규칙도 있다. 같은 사각형이 1초 이상 반복해서 바뀌고 전체 변경 면적의 3분의 2를 넘으며 평균 주기가 12분의 1초 이하이면, 그 사각형에 맞춰 캡처 시점을 정하고 다른 사각형이 바뀐 화면은 건너뛴다. 같은 사각형이 마지막으로 바뀐 뒤 250ms가 지나면 이 판단을 해제한다.[^3] 60Hz에서 15장을 건너뛰면 녹화에 남은 두 화면은 약 267ms 떨어진다. 바뀐 영역의 좌표는 트레이스에 없으므로, 이 규칙이 원인이라는 것은 간격과 소스 코드로 추론한 것이다.
+공백 동안에도 브라우저는 화면을 계속 합성했다. 합성한 화면을 스크린캐스트용으로 캡처할지 정하는 단계에서 15번 연속으로 거절했고, 그때마다 트레이스에 `FpsRateLimited`가 남았다.[^1] 직전 캡처와의 간격이 짧아서 거절한 것으로 보기는 어렵다.[^2] Chromium에는 애니메이션을 감지하는 규칙도 있다. 같은 영역이 계속 바뀌면 그 영역에 맞춰 캡처 시점을 정하고, 다른 영역만 바뀐 화면은 건너뛴다. 그 영역이 마지막으로 바뀐 뒤 250ms가 지나야 이 판단을 해제한다.[^3] 60Hz에서 15장을 건너뛰면 녹화에 남은 두 화면은 약 267ms 떨어지므로 공백의 길이와도 맞는다. 바뀐 영역의 좌표는 트레이스에 없으므로, 이 규칙이 원인이라는 것은 간격과 소스 코드로 추론한 것이다.
 
 첫 실행에는 합성 기록이 없어 340건이 실제로 그려졌는지 확인할 수 없다. 같은 조건으로 다시 실행한 세 번은 DOM에 들어간 번호를 모두 `Paint` 직전의 목록에서도 찾았다. **녹화에서 찾지 못했다는 이유만으로 브라우저가 그 체결을 그리지 않았다고 판단할 수는 없다.** 반대로 2,544건은 목록에 넣은 적이 없으니 녹화 방법과 관계없이 화면에 나올 수 없었다. 코드를 고쳐서 되살릴 수 있는 것은 이 2,544건이다. 뒤에 나오는 표에서도 DOM과 '녹화에서 확인'을 나눠서 적었다.
 
@@ -111,7 +111,7 @@ function schedule() {
 }
 ```
 
-메시지를 받을 때는 앞에서처럼 배열에 넣은 다음 `schedule()`을 호출한다. 마지막 메시지를 받은 뒤에도 대기열에 남은 체결을 끝까지 그리려면 `flush`의 마지막 줄이 필요하다.
+메시지를 받을 때는 앞에서처럼 배열에 넣은 다음 `schedule()`을 호출한다. 마지막 메시지를 받은 뒤에도 대기열에 남은 체결을 끝까지 그리려면 `flush`의 마지막 줄이 필요하다. 여기서 `end`는 상태 변경을 요청한 마지막 번호다. 그 번호까지 화면에 나왔다는 뜻은 아니어서 DOM과 녹화는 따로 셌다.
 
 | 초당 2,000건을 처리한 목록 |         DOM | 녹화에서 확인 | 마지막 건을 보낸 뒤 목록 끝에 나올 때까지 |
 | -------------------------- | ----------: | ------------: | ----------------------------------------: |
@@ -120,7 +120,7 @@ function schedule() {
 | 최근 48건                  |       8,000 |   7,967~8,000 |                                   36~38ms |
 | 순서대로 48건씩            |       8,000 |   7,843~8,000 |                               33.6~38.5ms |
 
-24건씩 순서대로 꺼내면 빠지는 체결은 없어지지만 목록이 점점 늦어진다. 8,000건을 다 꺼내려면 최소 334번 갱신해야 하고, 초당 60번이면 약 5.57초다. 입력은 4초 만에 끝났으니 마지막 체결은 1.57초가량 늦게 나온다. 실험에서 나온 1.59초와 가깝다. 4초 뒤에도 같은 속도로 계속 들어왔다면 대기열은 계속 길어졌을 것이다.
+24건씩 순서대로 꺼내자 세 번 모두 8,000건이 DOM에 들어갔지만 목록이 점점 늦어졌다. 8,000건을 다 꺼내려면 최소 334번 갱신해야 하고, 초당 60번이면 약 5.57초다. 입력은 4초 만에 끝났으니 마지막 체결은 1.57초가량 늦게 나온다. 실험에서 나온 1.59초와 가깝다. 4초 뒤에도 같은 속도로 계속 들어왔다면 대기열은 계속 길어졌을 것이다.
 
 두 열에 24줄씩 놓으면 한 번에 48건, 초당 60번이면 2,880건까지 새로 넣을 수 있다. 들어오는 속도보다 빠르므로 밀린 체결을 따라잡을 여유가 생긴다. 고르게 들어올 때는 최근 48건만 꺼내도 8,000건이 모두 DOM에 들어갔다. 두 방법의 차이는 브라우저가 잠시 멈췄을 때 드러난다.
 
@@ -174,7 +174,7 @@ setView({
 
 ## 실제로 체결이 이만큼 몰릴까
 
-[1편](/2026/12/websocket-trade-order)에서 다룬 11월 19일과 23일의 삼성전자 체결에서는 가장 바쁜 1초에 27건, 60분의 1초에 5건이 들어왔다. 19일의 208건을 가격과 수량만 새로 만들어 원래 간격대로 로컬 웹소켓으로 보내 봤을 때도 프레임마다 최근 24건만 그려서 208건을 모두 찾았다. 표본이 짧아 장 시작 때나 거래가 몰리는 날은 알 수 없다.
+[1편](/2026/12/websocket-trade-order)에서 다룬 11월 19일과 23일의 삼성전자 체결에서는 가장 바쁜 1초에 27건, 0.5초에 18건, 60분의 1초에 5건이 들어왔다. 화면이 0.5초 멈췄다가 다시 그려도 그사이 들어온 체결이 24행에 다 들어가는 양이다. 19일의 208건을 가격과 수량만 새로 만들어 원래 간격대로 로컬 웹소켓으로 보내 봤을 때도 프레임마다 최근 24건만 그려서 208건을 모두 찾았다. 표본이 짧아 장 시작 때나 거래가 몰리는 날은 알 수 없다.
 
 그래서 거래가 더 많은 자료를 찾아봤다. [LOBSTER가 공개한 애플(AAPL) 표본](https://php.lobsterdata.com/info/DataSamples.php)에는 2012년 6월 21일 나스닥 정규장의 체결 34,990건이 있다. 하루 평균은 초당 약 1.5건이다. 그런데 체결 하나하나를 시작점으로 잡고 가장 바빴던 구간을 찾으면 이야기가 달라진다.
 
@@ -236,6 +236,6 @@ setView({
 
 [^1]: [Chromium `156.0.8078.4` `components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc` L829-L842](https://github.com/chromium/chromium/blob/156.0.8078.4/components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc#L829-L842)
 
-[^2]: [Chromium `156.0.8078.4` `media/capture/content/video_capture_oracle.cc` L161-L176](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/video_capture_oracle.cc#L161-L176), [Chromium `156.0.8078.4` `media/capture/content/smooth_event_sampler.cc` L29-L52](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/smooth_event_sampler.cc#L29-L52)
+[^2]: 간격을 검사하는 값이 10,000μs 이상이면 통과한다. 따로 세 번 실행해 화면을 합성할 때 들어온 캡처 요청(`compositor`)만 세니 거절한 45번 모두 직전 값이 15,000μs였다. [Chromium `156.0.8078.4` `content/browser/devtools/devtools_video_consumer.cc` L24](https://github.com/chromium/chromium/blob/156.0.8078.4/content/browser/devtools/devtools_video_consumer.cc#L24), [Chromium `156.0.8078.4` `media/capture/content/video_capture_oracle.cc` L161-L176](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/video_capture_oracle.cc#L161-L176), [Chromium `156.0.8078.4` `media/capture/content/smooth_event_sampler.cc` L20-L52](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/smooth_event_sampler.cc#L20-L52)
 
-[^3]: [Chromium `156.0.8078.4` `media/capture/content/animated_content_sampler.cc` L27-L38](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L27-L38), [L52](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L52), [L79](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L79), [L98-L104](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L98-L104), [L201-L252](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L201-L252)
+[^3]: 같은 사각형이 1초 이상 반복해서 바뀌고 전체 변경 면적의 3분의 2를 넘으며 평균 주기가 12분의 1초 이하일 때 애니메이션으로 판단한다. [Chromium `156.0.8078.4` `media/capture/content/animated_content_sampler.cc` L27-L38](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L27-L38), [L52](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L52), [L79](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L79), [L98-L104](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L98-L104), [L201-L252](https://github.com/chromium/chromium/blob/156.0.8078.4/media/capture/content/animated_content_sampler.cc#L201-L252)
