@@ -156,7 +156,7 @@ setView({
 
 This way, while 48 come in at a time, each row stays through two consecutive updates. Even if the result of one update did not appear on the screen, there is one more chance to see that number on the next. If two screens in a row fail to appear, though, this method can miss it too.
 
-<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=hold" title="Adds 48 at a time, three times. When the recording misses the second screen, change the number of rows kept on screen and see whether No. 49 through 96 can still be found." height={410} />
+<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=hold" title="Adds 48 at a time, three times. When the recording misses the second screen, change the number of rows kept on screen and see whether No. 49 through 96 can still be found." height={388} />
 
 If you take 48 at a time from a backlog of 600, 13 times looks like enough. But new trades keep coming in the meantime. If you take 2,880 per second while 2,000 more arrive, the backlog shrinks by 880 per second. Catching up on 600 needs about 0.68 seconds. In the experiment, too, it took **708-727ms** for the list to catch up with the current price after the main thread started moving again.
 
@@ -186,7 +186,7 @@ So I looked for data with more trades. [The Apple (AAPL) sample published by LOB
 
 Of the 44 trades within 1ms, 43 had exactly the same timestamp. Even for a stock that averages 1.5 per second over the day, there were moments when 24 rows were not enough for the time it takes to draw the screen once.
 
-<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=burst" title="Assumes that 44 trades picked from the Apple sample were all received before the next screen was drawn. The numbers were assigned only within this window. Change the display method to see where the first 20 go." height={400} />
+<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=burst" title="Assumes that 44 trades picked from the Apple sample were all received before the next screen was drawn. The numbers were assigned only within this window. Change the display method to see where the first 20 go." height={376} />
 
 If you split the whole day into sixtieths of a second and calculate taking only the latest 24 per frame, 95 to 150 trades never make it into the list, depending on where the splits fall. Taking the latest 48, it is 0. This was calculated from the times stamped at the exchange, so the intervals at which trades reach a browser through the network may differ.
 
@@ -210,7 +210,7 @@ At first I thought this experiment would be over once I found all 8,000 in the r
 
 You can look for it yourself in the demo below. Press start and it shows 2,000 trades over 1 second at actual speed, using the numbers and times read from the recording. After that, you can pause the same trades and look for it.
 
-<LiveDemo src="/demos/rendering-every-trade/find.en.html" title="Find how many shares trade No. 4,000 was for. The first time you only watch, and the second time you can pause the list and go back to trades that have gone by." height={690} />
+<LiveDemo src="/demos/rendering-every-trade/find.en.html" title="Find how many shares trade No. 4,000 was for. The first time you only watch, and the second time you can pause the list and go back to trades that have gone by." height={668} />
 
 I looked for No. 4,000 in the recording where the main thread was not blocked and 48 at a time were added while keeping 96. The screen has four columns of 24 rows, and fills the first column from top to bottom before moving to the next.
 

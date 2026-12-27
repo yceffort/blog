@@ -133,7 +133,7 @@ I read the first run wrapped in `flushSync(() => publish(snapshot))` the same wa
 
 In `cjs/react-dom.production.js` of `react-dom@19.2.8`, `flushSync` clears the transition information and sets the priority of changes to 2 while it runs the callback. In `finally` it restores the previous values and processes the synchronous work. That is why the lane counted earlier changed from 32 to 2. Across three runs, I checked 363 frame callbacks for each method. The number of times a commit was marked inside the callback section was 0 when simply called, and 363 with `flushSync`.
 
-<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=trace" title="The first 15ms of two runs on the same scale. Purple circles are the times marked in useLayoutEffect. The number of trades received by the second change request differed between runs, 32 and 20." height={495} />
+<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=trace" title="The first 15ms of two runs on the same scale. Purple circles are the times marked in useLayoutEffect. The number of trades received by the second change request differed between runs, 32 and 20." height={492} />
 
 ## 4,000 Synchronous Commits Became 121 Screens in the Recording
 

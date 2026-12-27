@@ -62,7 +62,7 @@ When 1,000 are sent in a burst every 500ms, only 1,310-1,454 of the 8,000 were f
 
 Even when sending 200 every 100ms, a little over 310 trades went slightly past 100ms. These have to do with when React commits changes requested in a frame callback. I look at that in the next post, together with the synchronous update condition in the demo below.
 
-<LiveDemo src="/demos/rendering-every-trade/deadline.en.html" title="Compares how many trades were found within a given time for the same 8,000, depending on the sending interval and the screen update method." height={550} />
+<LiveDemo src="/demos/rendering-every-trade/deadline.en.html" title="Compares how many trades were found within a given time for the same 8,000, depending on the sending interval and the screen update method." height={510} />
 
 ## What If the Server Sends Them in Pieces?
 
@@ -81,7 +81,7 @@ I ran each method three times, and the table gives the minimum and maximum of th
 
 Counted from just before sending, sending 25 at a time is the fastest at 49.0-49.5ms. Counted from arrival at the server, it is the slowest at 462.4-475.1ms. The trades that used to wait in the browser now wait on the server, and that is all.
 
-<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=server" title="Compares when No. 1,000 first appeared in the list in the first run of each of the four methods. Below each bar is the time the same number was reflected in the current price." height={570} />
+<LiveDemo src="/demos/rendering-every-trade/figures.en.html?view=server" title="Compares when No. 1,000 first appeared in the list in the first run of each of the four methods. Below each bar is the time the same number was reflected in the current price." height={550} />
 
 In the first run with 25 at a time, No. 1,000 waited 447ms on the server and then appeared in the list in 45.0ms. That adds up to 492.0ms. In the first run that sent 1,000 right away as one array, it was 361.7ms. The 370.18ms from the previous section, when they were sent one at a time, differs both in how they were sent and in where the counting starts.
 

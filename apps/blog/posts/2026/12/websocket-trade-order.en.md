@@ -106,7 +106,7 @@ On the 23rd I had also saved Chrome's network log (NetLog). It has no message bo
 
 This is as far as I can verify. The order in which messages reached the browser differed from the order in which volume accumulated. This recording cannot tell at which stage in the server the order changed, or which order the exchange originally assigned. The 525.683ms is also only the difference between the times two messages were received, not the time it took to get from the exchange to the browser.
 
-<LiveDemo src="/demos/rendering-every-trade/order.en.html" title="Three spots where cumulative volume went backwards. You can receive the next trade, or leave out the late one, and see how far the sequence joins up." height={520} />
+<LiveDemo src="/demos/rendering-every-trade/order.en.html" title="Three spots where cumulative volume went backwards. You can receive the next trade, or leave out the late one, and see how far the sequence joins up." height={488} />
 
 ## Leave the Current Price Alone and Add It Only to the List
 

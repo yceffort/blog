@@ -270,7 +270,7 @@ if(current==='hold'){
     line.append(title)
     styles.forEach((state,i)=>{
       const cell=document.createElement('b')
-      cell.textContent=state==='empty'?'':(i*48+1)+'~'+((i+1)*48)
+      cell.textContent=state==='empty'?'':(i*48+1)+'-'+((i+1)*48)
       cell.className=state
       line.append(cell)
     })
