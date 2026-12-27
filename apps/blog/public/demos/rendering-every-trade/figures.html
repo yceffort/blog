@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>체결 메시지가 목록에 나타나기까지</title>
+<style>
+:root{
+  color-scheme:light dark;--bg:#fbfaf7;--ink:#252338;--ink2:#55526a;--muted:#696579;--axis:#c9c5d3;--chip:#efedf4;
+  --a:#1e60bb;--a-bg:#e3ecfa;--b:#ad4717;--b-bg:#fbe6dc;--k:#7250b4;--k-bg:#ece6f8;--g:#0f7755;--g-bg:#dff1ea;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#181820;--ink:#f0eef8;--ink2:#c9c5d8;--muted:#b0abc2;--axis:#504e64;--chip:#282735;
+    --a:#8ebafa;--a-bg:#1f2f4a;--b:#ff996d;--b-bg:#43281f;--k:#bfa6ff;--k-bg:#32284d;--g:#5fd6ab;--g-bg:#1a3a31}
+}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+section{max-width:680px;margin:auto;display:none}
+section.on{display:block}
+h2,p{margin:0}
+h2{font-size:14px;line-height:1.5}
+p,small{color:var(--ink2);font-size:12px}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--axis);padding:6px 10px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:hover,select:hover{border-color:var(--ink)}
+input{margin:0;accent-color:var(--a);cursor:pointer}
+input[type=range]{width:100%;min-width:40px}
+label{cursor:pointer}
+.flex,.controls{display:flex;align-items:center;gap:6px}
+.flex{justify-content:space-between;flex-wrap:wrap}
+.controls{white-space:nowrap}
+.sep{border-top:1px solid var(--axis);padding-top:10px;margin-top:10px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.caption{margin-top:10px}
+.blue{background:var(--a-bg);color:var(--a)}
+.violet{background:var(--k-bg);color:var(--k)}
+.green{background:var(--g-bg);color:var(--g)}
+.orange{background:var(--b-bg);color:var(--b)}
+.gray{background:var(--chip);color:var(--ink2)}
+.arrow{width:1.5px;height:19px;background:var(--axis);position:relative;margin:auto}
+.arrow:after{content:"";position:absolute;left:-3.25px;bottom:0;border:4px solid transparent;border-top:6px solid var(--axis);border-bottom:none}
+#packet .head,#packet .block{display:grid;gap:4px;text-align:center}
+.head{grid-template-columns:1fr 1fr 1.5fr}
+.head b,.block b{border-radius:6px;padding:6px 2px;font-size:12px}
+#box{padding:9px;border-radius:10px;border:1.5px solid var(--a);margin-top:10px}
+#box h2{margin-bottom:7px;color:var(--a);font-size:13px}
+#blocks{display:grid;grid-template-columns:repeat(22,1fr);gap:3px;margin:9px 0 5px}
+#blocks i{background:var(--chip);height:14px;border-radius:3px}
+#blocks i.used{background:var(--a)}
+#blocks i:first-child{outline:1.5px solid var(--a);outline-offset:1px}
+#packet .block{grid-template-columns:1fr 2fr}
+#packet .block b{border:1px solid currentColor}
+#packet .slider{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:12px 0 0}
+#packet output{min-width:58px;color:var(--a);text-align:right;font-weight:700}
+#speed{font-size:20px;line-height:1.45;font-weight:700;color:var(--g);letter-spacing:-.4px}
+#packet .speed{display:flex;gap:6px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+#burst .times{display:grid;grid-template-columns:3fr 1fr;gap:4px;text-align:center}
+#burst .times div{border-radius:8px;padding:6px 0;font-weight:600}
+#burst .times small{display:block;color:inherit}
+#burst .tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:10px 0}
+.tiles b{text-align:center;border-radius:4px;height:27px;line-height:27px;font:600 13px/27px ui-monospace,Menlo,monospace}
+.tiles .orange{text-decoration:line-through}
+.tiles .violet{border:1px dashed;line-height:25px}
+#burst .controls button{flex:1}
+#burst .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:center}
+#burst .summary div{border-radius:6px;padding:5px 0;font-weight:600}
+#burst .summary b{font-size:17px;display:block}
+#hold .line{display:grid;grid-template-columns:66px repeat(3,1fr);align-items:center;gap:4px;text-align:center;margin:8px 0}
+#hold .line b{border-radius:6px;padding:11px 0;font:600 12px/1.4 ui-monospace,Menlo,monospace}
+#hold .line span{color:var(--ink2);font-size:12px}
+#hold .line .empty{background:transparent;outline:1px dashed var(--axis);outline-offset:-1px;color:var(--axis)}
+#hold .line.skip{opacity:.64;position:relative}
+#hold .line.skip:after{content:"";position:absolute;inset:50% 0 auto 68px;border-top:2px dashed var(--b)}
+#hold .summary{border-top:1px solid var(--axis);margin-top:13px;padding-top:3px}
+#hold label{display:flex;align-items:center;gap:5px;font-size:12px}
+#hold .line .gap{border:1px dashed var(--b);padding:10px 0}
+#hold .caption{min-height:35px}
+#trace .key{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}
+#trace .key:before{content:"";height:10px;width:10px;border-radius:2px;background:var(--a)}
+#trace .key.commit:before{background:var(--k);border-radius:50%}
+#trace .key.paint:before{background:var(--g);transform:rotate(45deg);border-radius:1px}
+#trace h2{margin-top:13px}
+#trace .chart{position:relative;height:123px;margin:3px 12px 0;border-bottom:1px solid var(--axis)}
+#trace .tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--axis)}
+#trace .tick small{position:absolute;bottom:2px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap}
+#trace .event{height:30px;position:absolute;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:600}
+#trace .event.back{flex-direction:row-reverse}
+#trace .event span{background:var(--bg);line-height:1.25}
+#trace .event i{height:10px;width:10px;background:currentColor;flex:none;transform:translateX(-50%);margin-right:-5px;border-radius:2px}
+#trace .event.back i{transform:translateX(50%);margin-right:0;margin-left:-5px}
+#trace .event.commit i{border-radius:50%}
+#trace .event.paint i{transform:translateX(-50%) rotate(45deg);border-radius:1px}
+#trace .event.paint.back i{transform:translateX(50%) rotate(45deg)}
+#trace .event.set{color:var(--a);top:3px}
+#trace .event.commit{color:var(--k);top:36px}
+#trace .event.paint{color:var(--g);top:69px}
+#trace .event small{font-weight:400;font-size:11px;color:inherit}
+#trace .event.back span{text-align:right}
+@media(max-width:440px){
+  body{padding:11px 9px;font-size:12px}
+  h2{font-size:13px}
+  .mono,small,p{font-size:11.5px}
+  button,select{padding:6px 7px}
+  .controls{gap:4px}
+  #blocks{gap:2px}
+  #burst .tiles{gap:3px}
+  .tiles b{font-size:11px}
+  #hold .line{grid-template-columns:54px repeat(3,1fr);gap:3px}
+  #hold .line b{font-size:10px;letter-spacing:-.6px}
+  #hold .line.skip:after{left:57px}
+  #trace .event{font-size:11px}
+  #trace .event small{font-size:10px}
+  #trace .chart{margin-inline:8px}
+  #trace .tick small{font-size:10px}
+  #trace .key{font-size:11px}
+}
+#server .controls{margin-bottom:12px}
+#server .controls button{flex:1}
+#server .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#server .legend small::before{display:inline-block;content:"";width:11px;height:10px;border-radius:2px;background:var(--a);margin-right:5px}
+#server .legend small:first-child::before{background:var(--b)}
+#server .legend small.dim{opacity:.5;text-decoration:line-through}
+#server .scale{position:relative;height:20px;margin-top:10px;color:var(--muted);font:11px/1.4 ui-monospace,monospace}
+#server .scale span{position:absolute;transform:translateX(-50%)}
+#server .scale span:first-child{transform:none}
+#server .scale span:last-child{transform:translateX(-100%)}
+#server .rail{display:flex;height:16px;margin:5px 0 4px;border-radius:4px;overflow:hidden;background:var(--chip)}
+#server .rail i{background:var(--b)}
+#server .rail i+i{background:var(--a)}
+#server .series{margin-bottom:10px}
+#server strong{font:700 14px ui-monospace,Menlo,monospace}
+#server p{min-height:34px}
+</style>
+</head>
+<body>
+<section id="packet" aria-label="나스닥 체결 메시지와 패킷 크기">
+  <div class="flex"><div class="controls" id="kind"><button data-value="31" aria-pressed="true">E 일반 체결</button><button data-value="36" aria-pressed="false">C 가격 포함</button></div><strong>10 Gbit/s</strong></div>
+  <div id="box">
+    <div class="flex"><h2>IPv4 패킷</h2><h2 id="ip"></h2></div>
+    <div class="head"><b class="gray">IPv4 20 B</b><b class="gray">UDP 8 B</b><b class="violet">MoldUDP64 20 B</b></div>
+    <div id="blocks" aria-hidden="true"></div>
+    <div class="flex"><small id="count"></small><small id="free"></small></div>
+  </div>
+  <div class="arrow"></div>
+  <div class="block"><b class="violet">길이 2 B</b><b id="body" class="blue"></b></div>
+  <div class="slider"><label for="size">패킷당 메시지</label><input type="range" min="1" max="44" value="44" id="size"><output for="size" id="amount"></output></div>
+  <div class="sep" aria-live="polite">
+    <div class="speed"><b>회선의 이론상 전송량</b><strong id="speed"></strong></div>
+    <p id="math" class="mono"></p>
+  </div>
+  <p class="caption">IP 패킷에 이더넷 헤더와 오류 검사 값, 프리앰블과 프레임 사이 간격까지 38바이트에 해당하는 시간을 더했다.</p>
+</section>
+<section id="burst" aria-label="애플 체결 44건을 목록에 넣는 세 가지 방법">
+  <div class="times">
+    <div class="blue">같은 시각에 43건<small>1번부터 43번까지</small></div>
+    <div class="violet">+96.88μs<small>44번</small></div>
+  </div>
+  <div class="arrow"></div>
+  <div class="controls" id="policy">
+    <button data-value="tail" aria-pressed="true">최근 24건</button>
+    <button data-value="queue" aria-pressed="false">24건씩 순서대로</button>
+    <button data-value="all" aria-pressed="false">최근 48건</button>
+  </div>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+  <div class="summary" aria-live="polite">
+    <div class="green">처음 표시<b id="shown"></b></div>
+    <div class="violet">다음에 표시<b id="waiting"></b></div>
+    <div class="orange">생략<b id="lost"></b></div>
+  </div>
+  <p class="caption" id="burst-note"></p>
+</section>
+<section id="hold" aria-label="가운데 화면을 놓쳤을 때 다시 찾을 수 있는 체결">
+  <div class="flex"><div class="controls" id="capacity"><button data-value="48" aria-pressed="false">48행</button><button data-value="96" aria-pressed="true">96행</button></div>
+    <label><input type="checkbox" id="skip" checked>두 번째 화면을 놓친 경우</label></div>
+  <div class="line"><span>추가 순서</span><span>처음 48건</span><span>다음 48건</span><span>마지막 48건</span></div>
+  <div id="matrix"></div>
+  <div class="summary">
+    <div id="union"></div>
+    <div class="flex"><small>세 화면에서 한 번이라도 본 번호</small><h2 id="unique" aria-live="polite"></h2></div>
+  </div>
+  <p class="caption" id="hold-note"></p>
+</section>
+<section id="trace" aria-label="크롬 트레이스에서 본 두 번의 상태 변경">
+  <div class="flex"><span class="key">상태 변경 요청</span><span class="key commit">커밋 표시</span><span class="key paint">요청 후 첫 Paint</span></div>
+  <h2>일반 갱신</h2>
+  <div class="chart" id="normal"></div>
+  <h2>flushSync로 갱신</h2>
+  <div class="chart" id="sync"></div>
+  <p class="caption">대기 화면은 연결 전에 이미 그렸다. 첫 상태 변경 요청을 0ms로 맞추고 그 뒤 첫 Paint를 표시했다. 두 경우 모두 5번까지 그렸다. flushSync를 쓰면 첫 콜백 직후인 2.562ms에 그렸고, 일반 갱신에서는 첫 콜백 때 DOM이 그대로여서 다음 프레임인 11.870ms에 그렸다.</p>
+</section>
+<section id="server" aria-label="서버 대기 시간을 포함할 때와 제외할 때">
+  <div id="origin" class="controls"><button data-value="born" aria-pressed="true">서버가 받은 시점부터</button><button data-value="send" aria-pressed="false">웹소켓 전송부터</button></div>
+  <div class="legend"><small id="before">서버에서 기다린 시간</small><small>전송 후 첫 표시까지</small></div>
+  <div class="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:20%">100</span><span style="left:40%">200</span><span style="left:60%">300</span><span style="left:80%">400</span><span style="left:100%">500ms</span></div>
+  <div id="bars" aria-live="polite"></div>
+  <p id="server-note"></p>
+</section>
+<script>
+const $=id=>document.getElementById(id)
+const show=(id,text)=>$(id).textContent=text
+const view=new URLSearchParams(location.search).get('view')
+const current=['packet','burst','hold','trace','server'].includes(view)?view:'burst'
+$(current).classList.add('on')
+document.title=$(current).getAttribute('aria-label')
+const fmt=n=>n.toLocaleString('ko-KR')
+function options(id,update){
+  const buttons=Array.from($(id).querySelectorAll('button'))
+  for(const b of buttons)b.onclick=()=>{
+    for(const other of buttons)other.setAttribute('aria-pressed',String(b===other))
+    update(b.dataset.value)
+  }
+  update(buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.value)
+}
+if(current==='packet'){
+  const slider=$('size')
+  let bytes
+  function redraw(){
+    const max=Number(slider.max), n=Number(slider.value), ip=48+(bytes+2)*n
+    show('ip',fmt(ip)+' / 1,500 B')
+    show('count','메시지 블록 '+n+'개 × '+(bytes+2)+' B')
+    show('free',fmt(1500-ip)+' B 남음')
+    show('body','ITCH '+(bytes===31?'E':'C')+' 본문 '+bytes+' B')
+    show('amount',n+' / '+max+'개')
+    $('blocks').style.gridTemplateColumns='repeat('+max/2+',1fr)'
+    $('blocks').replaceChildren(...Array.from({length:max},(_,i)=>{
+      const cell=document.createElement('i')
+      if(i<n)cell.className='used'
+      return cell
+    }))
+    show('speed',fmt(Math.floor(1e10*n/(8*(ip+38))))+'개/초')
+    show('math','10¹⁰ × '+n+' ÷ [8 × ('+fmt(ip)+' + 38)]')
+  }
+  options('kind',v=>{
+    const wasFull=slider.value===slider.max
+    bytes=Number(v)
+    slider.max=Math.floor((1500-48)/(bytes+2))
+    if(wasFull)slider.value=slider.max
+    redraw()
+  })
+  slider.oninput=redraw
+}
+if(current==='burst'){
+  options('policy',policy=>{
+    const counts={green:0,violet:0,orange:0}
+    $('tiles').replaceChildren(...Array.from({length:44},(_,i)=>{
+      const cell=document.createElement('b')
+      cell.textContent=i+1
+      const state=policy==='tail'&&i<20?'orange':policy==='queue'&&i>=24?'violet':'green'
+      cell.className=state
+      counts[state]++
+      return cell
+    }))
+    show('shown',counts.green+'건')
+    show('waiting',counts.violet+'건')
+    show('lost',counts.orange+'건')
+    show('burst-note',{
+      tail:'21번부터 44번까지 들어간다. 앞의 20건은 다음에 배열 끝에서 다시 꺼내도 나오지 않는다.',
+      queue:'1번부터 24번까지 먼저 넣는다. 다음 갱신에서 25번부터 44번까지 나머지 20건을 넣는다.',
+      all:'44건이 한 화면에 들어간다. 남은 네 칸에는 이전 체결을 남겨 둘 수 있다.'
+    }[policy])
+  })
+}
+if(current==='hold'){
+  let capacity
+  function row(label,styles,skip=false){
+    const line=document.createElement('div')
+    line.className='line'+(skip?' skip':'')
+    const title=document.createElement('span')
+    title.textContent=label
+    line.append(title)
+    styles.forEach((state,i)=>{
+      const cell=document.createElement('b')
+      cell.textContent=state==='empty'?'':(i*48+1)+'~'+((i+1)*48)
+      cell.className=state
+      line.append(cell)
+    })
+    return line
+  }
+  function draw(){
+    const skip=$('skip').checked
+    const seen=new Set()
+    const lines=[0,1,2].map(index=>{
+      const ignore=skip&&index===1
+      const styles=[0,1,2].map(i=>{
+        if(i>index||index-i>=capacity/48)return 'empty'
+        if(!ignore)seen.add(i)
+        return i===index?'blue':'violet'
+      })
+      return row(['첫 화면','둘째','셋째'][index],styles,ignore)
+    })
+    $('matrix').replaceChildren(...lines)
+    $('union').replaceChildren(row('확인',[0,1,2].map(i=>seen.has(i)?'green':'orange gap')))
+    show('unique',seen.size*48+' / 144건')
+    show('hold-note',seen.size<3?'49~96번을 둘째 화면에만 넣었다. 셋째 화면에서는 이미 새 체결로 바뀌었다.':
+      skip?'둘째 화면을 놓쳐도 49~96번이 셋째 화면에 남아 있다. 보라색은 직전 화면에서 이어진 체결이다.':
+      '세 화면을 모두 보면 144건을 전부 확인할 수 있다. 한 번에 새로 넣은 건수는 매번 48건이다.')
+  }
+  $('skip').onchange=draw
+  options('capacity',n=>{capacity=Number(n);draw()})
+}
+if(current==='trace'){
+  function chart(id,events){
+    for(const ms of [0,5,10,15]){
+      const tick=document.createElement('div')
+      tick.className='tick'
+      tick.style.left=ms/15*100+'%'
+      tick.innerHTML='<small>'+ms+(ms===15?'ms':'')+'</small>'
+      $(id).append(tick)
+    }
+    for(const [stage,us,end] of events){
+      const el=document.createElement('div')
+      const back=us>=8000
+      el.className='event '+stage+(back?' back':'')
+      el.style[back?'right':'left']=(back?15000-us:us)/150+'%'
+      const title=stage==='paint'?'첫 Paint':end+'번까지'
+      el.innerHTML='<i></i><span>'+title+'<br><small>'+(us/1000).toFixed(3)+'ms</small></span>'
+      $(id).append(el)
+    }
+  }
+  chart('normal',[['set',0,5],['commit',1250,5],['set',10882,32],['paint',11870],['commit',12897,32]])
+  chart('sync',[['set',0,5],['commit',1129,5],['paint',2562],['set',8391,20],['commit',9215,20]])
+}
+if(current==='server'){
+  // First burst, sequence 1,000, first run. Times are in milliseconds.
+  const runs=[["한 건씩 바로 전송", 14, 379.112, 62.458], ["1,000건을 한 번에 전송", 0, 361.687, 28.367], ["10ms 이상 간격으로 25건씩", 447, 492.022, 492.022], ["10ms 이상 간격으로 50건씩", 215, 361.497, 261.501]]
+  options('origin',key=>{
+    const include=key==='born'
+    $('before').classList.toggle('dim',!include)
+    $('bars').replaceChildren(...runs.map(([label,wait,elapsed,quote])=>{
+      const before=include?wait:0, after=elapsed-wait
+      const box=document.createElement('div')
+      box.className='series'
+      box.innerHTML='<div class="flex"><b>'+label+'</b><strong>'+(before+after).toFixed(1)+'ms</strong></div>'+
+        '<div class="rail"><i style="width:'+before/5+'%"></i><i style="width:'+after/5+'%"></i></div>'+
+        '<small>'+(include?'서버 대기 '+wait+'ms + ':'')+'전송 후 '+after.toFixed(1)+'ms</small><br><small>현재가 '+(quote-(include?0:wait)).toFixed(1)+'ms</small>'
+      return box
+    }))
+    show('server-note',include?'25건씩 보내면 목록에서 꺼내는 속도보다 전송이 느리다. 50건씩 보낸 이 묶음은 목록이 한 번에 보낼 때와 비슷한 시각에 끝났지만, 24묶음 중 22묶음은 한 프레임쯤 늦었다. 현재가는 어느 묶음에서나 마지막 전송을 기다린다.':'전송한 순간부터만 재면 25건씩 보낸 경우가 가장 빨라 보인다. 서버가 받은 시점으로 기준을 바꿔 보자.')
+  })
+}
+</script>
+</body>
+</html>
