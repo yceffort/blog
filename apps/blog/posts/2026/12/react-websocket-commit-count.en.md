@@ -179,6 +179,12 @@ In the runs that sent every 500ms, the number of trades whose commit finished wi
 
 I would start with code that calls `setView` once per frame. When there really are trades that miss a set time by one frame, and I have confirmed that the `requestAnimationFrame` callback finishes quickly enough on that screen too, I would call `flushSync` once inside the callback. I would not call it for every message in the WebSocket handler. In this experiment, even with 4,000 commits, there were 121 screens.
 
+## What Changes When You Put the Five Parts Together?
+
+This series started from [a single function](/2026/12/websocket-trade-order) that wrote the price and cumulative volume of each received trade straight to the screen. Over the five parts, I split up what that function did. The current price uses the trade with the largest sequence number, the one-minute candle reflects every trade in that minute, and the trade list adds the trades not yet shown in order. Only updating the screen is combined, once per frame.
+
+**Receiving every trade does not tell you which of these is right.** In [part 3](/2026/12/rendering-every-trade), all 8,000 trades were received, yet only 5,456 made it into the list, and in [part 2](/2026/12/websocket-trade-candles), the upper wick of a one-minute candle disappeared even though the current price was right. What to check and how to build each of the current price, the one-minute candle, and the trade list is summarized in a table in the [series introduction](/en/series/trade-screen).
+
 [^1]: [`react-dom@19.2.8` `cjs/react-dom-client.production.js` L12037-L12038](https://app.unpkg.com/react-dom@19.2.8/files/cjs/react-dom-client.production.js#L12037-L12038)
 
 [^2]: [`react-dom@19.2.8` `cjs/react-dom-client.production.js` L4550-L4552](https://app.unpkg.com/react-dom@19.2.8/files/cjs/react-dom-client.production.js#L4550-L4552)

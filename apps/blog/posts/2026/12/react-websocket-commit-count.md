@@ -179,6 +179,12 @@ useLayoutEffect(() => {
 
 나라면 프레임마다 `setView`를 한 번 부르는 코드로 시작하겠다. 정해 둔 시간을 한 프레임 차이로 넘기는 체결이 실제로 있고, 그 화면에서도 `requestAnimationFrame` 콜백이 충분히 짧게 끝나는 것을 확인했을 때 콜백 안에서 `flushSync`를 한 번 부르겠다. 웹소켓 핸들러에서 메시지마다 부르지는 않겠다. 이 실험에서는 커밋을 4,000번 하고도 화면은 121장이었다.
 
+## 다섯 편을 합치면 화면은 어떻게 달라질까
+
+이 시리즈는 받은 체결의 가격과 누적 거래량을 그대로 화면에 쓰는 [함수 하나](/2026/12/websocket-trade-order)에서 시작했다. 다섯 편을 거치면서 그 함수가 하던 일을 나눴다. 현재가에는 순번이 가장 큰 체결을 쓰고, 1분봉에는 그 1분의 모든 체결을 반영하고, 체결 내역에는 아직 보여 주지 않은 체결을 차례로 넣는다. 화면을 바꾸는 일만 프레임마다 한 번으로 모은다.
+
+**체결을 모두 받았다는 것만으로는 이 중 무엇이 맞는지 알 수 없다.** [3편](/2026/12/rendering-every-trade)에서는 8,000건을 다 받고도 목록에는 5,456건만 들어갔고, [2편](/2026/12/websocket-trade-candles)에서는 현재가가 맞는데도 1분봉의 윗꼬리가 사라졌다. 현재가, 1분봉, 체결 내역에서 각각 무엇을 확인하고 어떻게 만들지는 [시리즈 소개](/series/trade-screen)에 표로 정리했다.
+
 [^1]: [`react-dom@19.2.8` `cjs/react-dom-client.production.js` L12037-L12038](https://app.unpkg.com/react-dom@19.2.8/files/cjs/react-dom-client.production.js#L12037-L12038)
 
 [^2]: [`react-dom@19.2.8` `cjs/react-dom-client.production.js` L4550-L4552](https://app.unpkg.com/react-dom@19.2.8/files/cjs/react-dom-client.production.js#L4550-L4552)
