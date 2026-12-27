@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joining three trades by cumulative volume range</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfcfe;--ink:#152235;--muted:#526480;--edge:#ccd6e3;--ok:#036656;--accent:#cef6e5;--held:#ffedcf;--alarm:#9d4709}
+@media(prefers-color-scheme:dark){:root{--bg:#131823;--ink:#edf3ff;--muted:#b6c3d7;--edge:#40516c;--ok:#8ce3c8;--accent:#123e35;--held:#4a301c;--alarm:#ffca8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:680px;margin:auto;padding:16px}
+.row{display:grid;grid-template-columns:76px 1fr;align-items:center}
+.row>span{font-size:13px;color:var(--muted)}
+.track{display:grid;grid-template-columns:repeat(9,1fr);height:48px;align-items:center;
+  background:linear-gradient(var(--edge),var(--edge)) 0 0/1px 100% no-repeat,linear-gradient(var(--edge),var(--edge)) 22.222% 0/1px 100% no-repeat,linear-gradient(var(--edge),var(--edge)) 55.556% 0/1px 100% no-repeat,linear-gradient(var(--edge),var(--edge)) 100% 0/1px 100% no-repeat}
+.track b{height:34px;border-radius:6px;display:grid;place-items:center;font-weight:600;background:var(--accent);color:var(--ok);margin-inline:2px}
+.track b.wait{background:var(--held);color:var(--alarm)}
+.a{grid-column:1/3}.b{grid-column:3/6}.c{grid-column:6/10}
+.scale{position:relative;height:22px;font:600 13px monospace}
+.scale i{position:absolute;font-style:normal;transform:translateX(-50%)}
+.scale i:first-child{transform:none}.scale i:last-child{transform:translateX(-100%)}
+.joined{border-top:1px solid var(--edge);margin-top:8px;padding-top:8px}
+.joined>span{color:var(--ink);font-weight:600}
+p{margin:12px 0 0;font-size:13px;color:var(--muted)}
+@media(max-width:430px){main{padding:12px 10px}.row{grid-template-columns:74px 1fr}}
+</style></head>
+<body><main>
+<div class="row"><span data-t="volume">Cum. vol.</span><div class="scale"><i style="left:0">100</i><i style="left:22.222%">102</i><i style="left:55.556%">105</i><i style="left:100%">109</i></div></div>
+<div class="row"><span data-t="first">Recv 1</span><div class="track"><b class="b wait" data-t="three">3 shares</b></div></div>
+<div class="row"><span data-t="second">Recv 2</span><div class="track"><b class="c wait" data-t="four">4 shares</b></div></div>
+<div class="row"><span data-t="third">Recv 3</span><div class="track"><b class="a" data-t="two">2 shares</b></div></div>
+<div class="row joined"><span data-t="joined">Joined</span><div class="track"><b class="a" data-t="two">2 shares</b><b class="b" data-t="three">3 shares</b><b class="c" data-t="four">4 shares</b></div></div>
+<p data-t="note">Orange marks trades held because the range before them is empty. When the third trade arrives, all three join up.</p>
+</main><script>
+if(new URLSearchParams(location.search).get('lang')==='en'){
+  const en={volume:'Cumulative',first:'Received 1',second:'Received 2',third:'Received 3',joined:'Joined',two:'2 shares',three:'3 shares',four:'4 shares',note:'Orange trades are held because the range before them is still missing. Once the third message fills the gap from 100 to 102, all three connect.'}
+  document.documentElement.lang='en'
+  document.title='Joining three trades by cumulative volume range'
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=en[el.dataset.t]
+}
+</script></body></html>

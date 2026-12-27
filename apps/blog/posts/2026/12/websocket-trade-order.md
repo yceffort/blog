@@ -1,17 +1,17 @@
 ---
 title: '웹소켓에서 마지막으로 받은 체결이 <em>가장 최근 체결</em>일까'
 tags:
-  - websocket
-  - browser
-  - javascript
+  - debugging
+  - networking
   - finance
-published: false
-date: 2026-12-26 12:30:00
+  - algorithm
+published: true
+date: 2026-12-27 19:28:00
 description: '웹소켓으로 받은 삼성전자 체결을 받은 순서대로 살펴보니 누적 거래량이 줄어드는 순간이 있었다. 누적 거래량으로는 8번째인 체결을 9번째 체결보다 약 526ms 늦게 받았기 때문이다. 수집 과정에서 순서가 바뀐 것은 아닌지 크롬의 네트워크 기록과 대조하고, 브라우저에서 어디까지 순서를 맞출 수 있는지 확인했다.'
 series: '증권 체결 화면 만들기'
 seriesOrder: 1
 art:
-  undraw: data-transfer
+  undraw: wait-in-line
 ---
 
 주식의 누적 거래량은 그날 거래된 수량을 모두 더한 값이다. 거래가 이어지는 동안 늘어나기만 해야 한다. 그런데 한 증권사의 웹 화면에서 장중에 받은 삼성전자 체결(주식 거래가 성립한 기록) 208건을 받은 순서대로 살펴보니, 10번째에서 누적 거래량이 줄었다.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three spots where cumulative volume went backwards</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfcfe;--ink:#152235;--muted:#526480;--edge:#ccd6e3;--ok:#036656;--accent:#cef6e5;--held:#ffedcf;--alarm:#9d4709}
+@media(prefers-color-scheme:dark){:root{--bg:#131823;--ink:#edf3ff;--muted:#b6c3d7;--edge:#40516c;--ok:#8ce3c8;--accent:#123e35;--held:#4a301c;--alarm:#ffca8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:700px;margin:auto;padding:14px 16px}
+.flex{display:flex;align-items:center;gap:6px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:5px 10px;height:34px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#next{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+select{flex:1;min-width:0}
+section{margin-top:14px}
+h2{font-size:13px;margin:0 0 5px;font-weight:600;color:var(--muted)}
+.line{display:grid;gap:4px}
+.line b{border:1px dashed var(--edge);border-radius:5px;display:grid;place-items:center;height:40px;color:var(--muted);font:600 15px monospace}
+.line b.applied{background:var(--accent);color:var(--ok);border:0}
+.line b.wait{background:var(--held);color:var(--alarm);border:0}
+.line b.selected{outline:2px solid currentColor;outline-offset:-2px}
+#slider{width:100%;margin:14px 0 6px;accent-color:var(--ok)}
+#time{margin-left:auto;font:600 13px monospace;color:var(--muted)}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--edge);padding:10px 0;gap:6px;color:var(--muted);font-size:12px}
+#summary strong{display:block;font:600 21px/1.4 monospace;color:var(--ink)}
+#summary div:nth-child(2) strong{color:var(--ok)}
+#summary div:nth-child(3) strong{color:var(--alarm)}
+label{display:flex;align-items:center;gap:5px;font-size:13px}
+input{cursor:pointer;accent-color:var(--ok)}
+#note{min-height:42px;margin:9px 0 0;font-size:13px}
+small{color:var(--muted);display:block;margin-top:4px}
+@media(max-width:430px){main{padding:10px}button,select{padding-inline:6px;font-size:13px}.line{gap:2px}.line b{font-size:12px;height:34px}#time{font-size:11px}#summary{font-size:11px}#summary strong{font-size:19px}}
+</style></head>
+<body><main>
+<div class="flex"><select id="sample" aria-label="Market-hours recording"><option value="nov19">Nov 19 / 208 trades</option><option value="nov23">Nov 23 / 239 trades</option><option value="tabs">Nov 19, two tabs / 247</option></select><button id="reset">Start</button><button id="finish">End</button></div>
+<section><h2>Volume rank in arrival order</h2><div class="line" id="arrival"></div></section>
+<section><h2>Same trades in volume order</h2><div class="line" id="order"></div></section>
+<input type="range" min="0" id="slider" step="1" aria-label="Order of received messages">
+<div class="flex"><button id="prev">Back</button><button id="next">Next trade</button><span id="time"></span></div>
+<section id="summary"><div>Last arrival<strong id="last"></strong></div><div>Joined up to<strong id="cursor"></strong></div><div>Waiting<strong id="wait"></strong></div></section>
+<section><label><input type="checkbox" id="lost">Leave out the late trade</label>
+<p id="note" aria-live="polite"></p><small>Ranks are within the sample. Green trades are joined from the start, orange ones wait behind a gap.</small></section>
+</main><script>
+const data={"nov19": {"seq": [7, 9, 10, 8, 11], "us": [714746, 921217, 1446449, 1446900, 1460758]}, "nov23": {"seq": [111, 113, 114, 115, 116, 117, 118, 112, 119], "us": [8038066, 8270315, 8270745, 8472060, 8519000, 8613548, 8765137, 8765350, 8782367]}, "tabs": {"seq": [105, 107, 106, 108], "us": [10135788, 10578193, 10578868, 11041374]}}
+const $=id=>document.getElementById(id)
+let sample,step
+function load(){
+  sample=data[$('sample').value]
+  $('lost').checked=false
+  $('slider').max=sample.seq.length-1
+  render(sample.seq.length-3)
+}
+function render(idx){
+  const {seq,us}=sample, gap=seq[0]+1
+  step=idx
+  const current=seq[step]
+  const missing=$('lost').checked
+  const received=seq.slice(0,step+1).filter(x=>!(missing&&x===gap))
+  let cursor=seq[0]
+  while(received.includes(cursor+1))cursor++
+  const waiting=received.filter(n=>n>cursor)
+  const elapsed=(us[step]/1000).toFixed(3)
+  const last=received.at(-1)
+  for(const id of ['arrival','order']){
+    const line=$(id)
+    line.style.gridTemplateColumns='repeat('+seq.length+',1fr)'
+    line.replaceChildren(...seq.map((v,i)=>{
+      const x=id==='arrival'?v:seq[0]+i
+      const visible=received.includes(x)
+      const b=document.createElement('b')
+      b.textContent=visible?x:x===gap&&waiting.length?'?':''
+      if(visible)b.className=(x>cursor?'wait':'applied')+(current===x?' selected':'')
+      return b
+    }))
+  }
+  $('slider').value=idx
+  $('prev').disabled=idx===0
+  $('next').disabled=idx===seq.length-1
+  $('time').textContent=elapsed+' ms'
+  $('last').textContent=last
+  $('cursor').textContent=cursor
+  $('wait').textContent=waiting.length
+  $('note').textContent=waiting.length?
+    (missing&&idx>=seq.length-2?'Without rank '+gap+', it stops at '+cursor+' even when the next trade arrives.':'Rank '+gap+' is not here yet. The first gap opened '+((us[step]-us[1])/1000).toFixed(3)+'ms ago.'):
+    idx===seq.length-2?'Rank '+gap+' arrived late and joined the '+(seq.length-3)+' waiting.':
+    'Joined from the start up to rank '+cursor+' with no gap.'
+}
+$('sample').onchange=load
+$('lost').onchange=()=>render(step)
+$('prev').onclick=()=>render(step-1)
+$('next').onclick=()=>render(step+1)
+$('reset').onclick=()=>render(0)
+$('finish').onclick=()=>render(sample.seq.length-1)
+$('slider').oninput=e=>render(+e.target.value)
+load()
+</script></body></html>
