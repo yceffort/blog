@@ -16,6 +16,7 @@
 - 경로: `apps/blog/posts/{year}/{month}/{slug}.md`, 영문 번역은 같은 폴더의 `{slug}.en.md`
 - frontmatter 필수 필드: `title`, `tags`, `published`, `date`, `description`. `published`는 따옴표 없이 `true` 또는 `false`
 - 한국어 글을 고치면 `.en.md`가 있는 경우 같은 커밋에 함께 반영할 것 (pre-commit `translation-sync`가 막는다)
+- 영문 글에서 다른 글이나 시리즈로 가는 링크는 영문본이 있으면 `/en/...`을 쓴다 (`check-markdown.mjs`가 막는다)
 - `updated`는 pre-commit 훅이 찍으므로 손으로 고치지 않는다
 - 책 판매 알림처럼 광고성 정보로 볼 수 있는 글은 `promotion: true`(따옴표 없이)를 달아 주간 메일에서 뺀다
 

@@ -125,6 +125,14 @@ const seriesFiles = readdirSync(SERIES_DIR)
 
 const postSlugs = new Set(postFiles.map(pathToSlug))
 const seriesSlugs = new Set(seriesFiles.map((file) => basename(file, '.md')))
+const isEnglish = (file) => /\.en\.mdx?$/.test(file)
+const englishFiles = [...postFiles, ...seriesFiles].filter(isEnglish)
+const toUrlPath = (file) =>
+  file.startsWith(SERIES_DIR)
+    ? `/series/${basename(file, '.en.md')}`
+    : `/${pathToSlug(file)}`
+/** 영문본이 있는 글과 시리즈의 한국어 주소. 영문 주소는 앞에 /en을 붙인다. */
+const translatedPaths = new Set(englishFiles.map(toUrlPath))
 const seriesNames = new Set(
   seriesFiles.map(
     (file) => frontMatter(readFileSync(file, 'utf8')).attributes.name,
@@ -309,6 +317,22 @@ function checkBody(file, body, tree, report) {
 
     if (node.type === 'link') {
       const url = node.url ?? ''
+      const path = url
+        .replace(/^https?:\/\/(?:www\.)?yceffort\.kr(?=\/)/, '')
+        .replace(/[#?].*$/, '')
+        .replace(/\/$/, '')
+      // 주소를 글자 그대로 적은 것은 화면 문구 인용일 수 있어 넘긴다
+      if (
+        isEnglish(file) &&
+        translatedPaths.has(path) &&
+        textOf(node) !== url
+      ) {
+        report(
+          'error',
+          line,
+          `영문본이 있는데 한국어판을 가리킨다: ${url} -> ${url.replace(path, `/en${path}`)}`,
+        )
+      }
       if (url.startsWith('#')) {
         if (!headingSlugs.has(decodeURIComponent(url.slice(1)))) {
           report('error', line, `이 글에 없는 제목을 가리킨다: ${url}`)
@@ -320,6 +344,10 @@ function checkBody(file, body, tree, report) {
           .replace(/\/$/, '')
         if (!postSlugs.has(target)) {
           report('error', line, `없는 글을 가리킨다: ${url}`)
+        }
+      } else if (path.startsWith('/en/series/')) {
+        if (!translatedPaths.has(path.replace('/en', ''))) {
+          report('error', line, `영문본이 없는 시리즈를 가리킨다: ${url}`)
         }
       } else if (url.startsWith('/series/')) {
         const target = url.replace('/series/', '').replace(/[#?/].*$/, '')
@@ -467,6 +495,17 @@ const files = targets.length
         (file) => file.startsWith(POSTS_DIR) || file.startsWith(SERIES_DIR),
       )
   : [...postFiles, ...seriesFiles]
+
+// 번역이 새로 생기면 그 글의 한국어판을 가리키던 다른 영문 글도 고쳐야 하므로 함께 검사한다.
+if (targets.length) {
+  const changed = files.filter(isEnglish).map(toUrlPath)
+  for (const file of englishFiles) {
+    const raw = readFileSync(file, 'utf8')
+    if (!files.includes(file) && changed.some((path) => raw.includes(path))) {
+      files.push(file)
+    }
+  }
+}
 
 // renderPost.tsx 와 같은 조건으로 렌더한다. 바인딩이 최초 호출 시 작업 디렉터리의
 // public 을 WASI 에 연결하므로 이미지 단계를 거치려면 그 전에 옮겨야 한다.
