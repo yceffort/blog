@@ -116,7 +116,7 @@ The former pulls in nearly all of `lodash`; the latter brings only the `debounce
 
 This is exactly why the Vercel team added [`optimizePackageImports`](https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports) to Next.js. It rewrites barrel imports to direct imports at build time. The fact that the auto-applied package list includes names like `lucide-react`, `@mui/material`, `date-fns`, and `lodash-es` is itself reverse evidence of how common this pattern is. That said, this option is still scoped to `experimental.optimizePackageImports`, which makes it more of a workaround than a fundamental solution.
 
-I traced a similar case in [Web Performance Analysis Part 3](/2025/06/web-performance-analysis-3). An internal UI package called `@web-memo/ui` had `sideEffects: false` declared and no actual usage of `recharts`, yet the entire `recharts` library was sitting in the client bundle. The cause was a multi-layer nested barrel export structure that prevented webpack from building an accurate dependency graph; webpack treated the barrel file as an opaque block. `optimizePackageImports` works around it, but the real fix is to expose each component explicitly via the `exports` field.
+I traced a similar case in [Web Performance Analysis Part 3](/en/2025/06/web-performance-analysis-3). An internal UI package called `@web-memo/ui` had `sideEffects: false` declared and no actual usage of `recharts`, yet the entire `recharts` library was sitting in the client bundle. The cause was a multi-layer nested barrel export structure that prevented webpack from building an accurate dependency graph; webpack treated the barrel file as an opaque block. `optimizePackageImports` works around it, but the real fix is to expose each component explicitly via the `exports` field.
 
 #### How to detect it
 
@@ -136,7 +136,7 @@ You've seen a PR that added one line to `package.json`:
 
 The review comment is usually "library addition, OK." But `moment` is CommonJS-based, its locale handling is heavy, and it doesn't tree-shake well. Depending on build configuration and locale inclusion, it can add anywhere from tens of KB to over 100KB to the bundle, even gzipped.
 
-I traced the same pattern in [Web Performance Analysis Part 2](/2025/05/web-performance-analysis-2). When I cracked open the production bundle, lodash utilities the project never used were embedded wholesale into a `__app` variable. lodash is one of the canonical "doesn't tree-shake" libraries, and for libraries like that, a single-line import effectively works as a "full import."
+I traced the same pattern in [Web Performance Analysis Part 2](/en/2025/05/web-performance-analysis-2). When I cracked open the production bundle, lodash utilities the project never used were embedded wholesale into a `__app` variable. lodash is one of the canonical "doesn't tree-shake" libraries, and for libraries like that, a single-line import effectively works as a "full import."
 
 #### What signals to watch for
 
@@ -180,7 +180,7 @@ const mod = await loaders[lang]()
 
 Now the bundler creates exactly two chunks. Or you can fix which locales to include via environment variables at build time and remove the dynamic import entirely. Either way, the point is that a human has to declare which modules are needed. When that decision is missing from the code, the bundler chooses "include everything to be safe."
 
-In [Web Performance Analysis Part 3](/2025/06/web-performance-analysis-3) I saw the same pattern leak beyond build artifacts into runtime. An `import('./locales/${lang}/translation.json')` form was wired into i18next initialization, and every SSR request paid I/O and initialization costs again. In a serverless environment, the cold-start cost grew along with it. The cost of one dynamic-path line doesn't stay inside the client bundle.
+In [Web Performance Analysis Part 3](/en/2025/06/web-performance-analysis-3) I saw the same pattern leak beyond build artifacts into runtime. An `import('./locales/${lang}/translation.json')` form was wired into i18next initialization, and every SSR request paid I/O and initialization costs again. In a serverless environment, the cold-start cost grew along with it. The cost of one dynamic-path line doesn't stay inside the client bundle.
 
 ### 4. Crossing the 'use client' boundary in RSC
 
@@ -354,7 +354,7 @@ PRs that change `package.json` need a separate reviewer or a separate checklist.
 
 The minimum checklist is roughly:
 
-- Check size on bundlephobia or packagephobia (the first step I always recommend in [Web Performance Analysis Part 1](/2025/05/web-performance-analysis-1))
+- Check size on bundlephobia or packagephobia (the first step I always recommend in [Web Performance Analysis Part 1](/en/2025/05/web-performance-analysis-1))
 - ESM support (`"module"` or `"exports"` field)
 - `sideEffects` declaration
 - Whether a lighter alternative exists for the same functionality

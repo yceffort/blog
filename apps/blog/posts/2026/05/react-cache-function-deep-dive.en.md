@@ -25,7 +25,7 @@ You can use it fine if you memorize all the rules. But you don't have to. Every 
 
 So this post follows the **implementation**, not the usage, of `cache()`. Reading `facebook/react`'s `ReactCacheImpl.js`[^2] and the Flight server's per-request cache store[^5] directly, we explain at the source level why it's RSC-only, why it doesn't work outside a component, why object arguments are dangerous, and why a failed fetch isn't retried.
 
-> One thing before we start. The subject of this post is the **`cache()` function you import from `react`**. It is a completely different thing from Next.js's **`'use cache'` directive**. The names are similar enough to get confused often; that difference is covered separately in the [`'use cache'` directive deep dive](/2026/05/use-cache-deep-dive). The boundary between the two is laid out clearly in the section right after [The Short Version](#the-short-version) below.
+> One thing before we start. The subject of this post is the **`cache()` function you import from `react`**. It is a completely different thing from Next.js's **`'use cache'` directive**. The names are similar enough to get confused often; that difference is covered separately in the [`'use cache'` directive deep dive](/en/2026/05/use-cache-deep-dive). The boundary between the two is laid out clearly in the section right after [The Short Version](#the-short-version) below.
 >
 > Source analysis is based on `facebook/react`'s **`v19.2.6` tag** (the latest stable at the time of writing). `main` changes over time, so I cite a fixed tag, and every GitHub link in this post points to that tag. For reference, `cache()` has been in stable since React 19.0.0, and `cacheSignal()` (which appears later) since 19.2.0.
 
@@ -459,7 +459,7 @@ Now that we've seen the implementation, back to practical judgment. `cache()`'s 
 
 **Good places to use it.** When several components within one RSC render need the same data. A layout and a page both look up the current user, or a sidebar and the main content read the same settings. **Request-scoped deduplication of non-fetch DB/ORM queries**, and **doing an expensive computation just once across the whole tree**. Reducing a waterfall with `preload` belongs here too. The common thread is all "sharing within one request, one render."
 
-**Places not to use it.** A cache that needs to survive across requests. That's the job of [`'use cache'`](/2026/05/use-cache-deep-dive), `unstable_cache`, or the Data Cache — not `cache()`. `cache()` is empty-handed the moment the next request arrives. Client-side data caching isn't `cache()`'s domain either — there `cache()` is a no-op, so you use React Query or SWR. A call that needs retrying within the same request is, as we saw, also a poor fit.
+**Places not to use it.** A cache that needs to survive across requests. That's the job of [`'use cache'`](/en/2026/05/use-cache-deep-dive), `unstable_cache`, or the Data Cache — not `cache()`. `cache()` is empty-handed the moment the next request arrives. Client-side data caching isn't `cache()`'s domain either — there `cache()` is a no-op, so you use React Query or SWR. A call that needs retrying within the same request is, as we saw, also a poor fit.
 
 Boil the decision down to one line. **"Will I use this result _again within this render_?"** If so, it's `cache()`. If you want to reuse it after the request ends, look at a different tool.
 
@@ -492,7 +492,7 @@ Read one implementation instead of memorizing the docs' rules, and all of those 
 - [`facebook/react` — ReactCacheImpl.js](https://github.com/facebook/react/blob/v19.2.6/packages/react/src/ReactCacheImpl.js)
 - [`facebook/react` — ReactFlightServer.js](https://github.com/facebook/react/blob/v19.2.6/packages/react-server/src/ReactFlightServer.js)
 - [Deduplicating requests with React cache – Next.js docs](https://nextjs.org/docs/app/guides/caching-without-cache-components#deduplicating-requests)
-- [`'use cache'` Directive Deep Dive: To the End of Cache Boundaries](/2026/05/use-cache-deep-dive)
+- [`'use cache'` Directive Deep Dive: To the End of Cache Boundaries](/en/2026/05/use-cache-deep-dive)
 
 [^1]: [cache – React official docs](https://react.dev/reference/react/cache) — the source for all the official rules: `cache()`'s signature, scope (request-scoped, RSC-only), argument shallow equality (`Object.is`), error caching, the `preload`/data-snapshot-sharing use cases, "won't use the cache when called outside a component," and so on. `cache()` shipped as stable in React 19.
 

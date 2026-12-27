@@ -23,7 +23,7 @@ art:
 
 ## How Far Can I Reduce 393KB of Unobserved Code
 
-In the [previous post](/2026/09/unused-javascript-cost), I grew JavaScript I never called up to 10MiB. Even without executing a function body, transferring and parsing the source still cost something. This time, instead of a synthetic test file, I wanted to look at this blog's own bundle. Which code isn't needed right now, and where did it come from?
+In the [previous post](/en/2026/09/unused-javascript-cost), I grew JavaScript I never called up to 10MiB. Even without executing a function body, transferring and parsing the source still cost something. This time, instead of a synthetic test file, I wanted to look at this blog's own bundle. Which code isn't needed right now, and where did it come from?
 
 I collected execution records from the production build's first screen. There were 13 JavaScript files with records, totaling 672,025B uncompressed. Of that, 393,540B, about 58.6%, was unobserved.
 
@@ -35,7 +35,7 @@ To tally this distinction automatically, I built a Rust analyzer called [coldpat
 
 When I changed when the search library loads in a comparison copy, the encoded JS body on the first screen dropped by 5,643B, while the JS received by the time of the first search grew by 194B. On the actual blog, I also deferred the diagram zoom library the same way, and comparing builds before and after showed the JS body on the first screen of posts with diagrams dropped by 12,362B. Search latency was affected by the large index response, which made it hard to judge the cost and benefit of the extra chunk request from this condition alone. I had to pick where to make the change based on which code I was trying to reduce, and keep the results measured in bytes delivered separate from the results measured in latency.
 
-I published the analyzer at [yceffort/coldpath](https://github.com/yceffort/coldpath) and shipped it to npm as [`@yceffort/coldpath`](https://www.npmjs.com/package/@yceffort/coldpath/v/0.3.1). It's a tool that compares execution records from the first screen against those from later actions, and lets you see the source files and import paths bundled together. This post covers why I built the tool, what I found on my own blog, and how to run it. The implementation that combines execution ranges with source maps continues in [part 2](/2026/09/building-coldpath-v8-coverage-analyzer).
+I published the analyzer at [yceffort/coldpath](https://github.com/yceffort/coldpath) and shipped it to npm as [`@yceffort/coldpath`](https://www.npmjs.com/package/@yceffort/coldpath/v/0.3.1). It's a tool that compares execution records from the first screen against those from later actions, and lets you see the source files and import paths bundled together. This post covers why I built the tool, what I found on my own blog, and how to run it. The implementation that combines execution ranges with source maps continues in [part 2](/en/2026/09/building-coldpath-v8-coverage-analyzer).
 
 > Reference point: the home-screen experiment was computed with the early analyzer (then called `bundle-trace`) at [blog commit `7f33d3bc`](https://github.com/yceffort/blog/tree/7f33d3bccd6ebc71d7c26c07a2527ced07846c3b/experiments/bundle-trace), and the September 25 results applied to the real blog were computed with [coldpath commit `24a1a99`](https://github.com/yceffort/coldpath/tree/24a1a995443dc494926e9d841091e32ac7c52860). Install and run commands are based on `@yceffort/coldpath@0.3.1`.
 
@@ -53,7 +53,7 @@ While building it, I also added a few features I needed for investigating this b
 - The `collect` collector records the SHA-256 of the JS and source map the browser read alongside the coverage data, and rejects a record from a different build during analysis.
 - It splits the initial visit and later actions like search and zoom into scenarios, showing which code was first executed by which action. If you also feed in the bundler graph from esbuild, webpack, Rollup/Vite, or Turbopack, it also shows the import path the code came in through and review suggestions such as `split-review`.
 - Passing a previous build's report as `--baseline` lets you compare per-source changes, and check in CI whether generated code size or initial-visit unobserved amount has grown past a limit.
-- Even an external site with no source map can be analyzed by recovering webpack module boundaries from a saved script. The results of analyzing Toss Securities this way are covered in [part 3](/2026/09/tracing-third-party-javascript-without-sourcemaps).
+- Even an external site with no source map can be analyzed by recovering webpack module boundaries from a saved script. The results of analyzing Toss Securities this way are covered in [part 3](/en/2026/09/tracing-third-party-javascript-without-sourcemaps).
 
 The result is left as a single HTML report that opens directly in a browser, with no server needed.
 
@@ -309,4 +309,4 @@ The gzip and Brotli sizes of per-source fragments can also be estimated with `--
 
 Because coldpath showed execution amounts per source, I was able to find three change candidates of different character within the 393KB. The About page code traced back to prefetch requests, MiniSearch to a static import in the shared layout, and the API left over even after searching to the tree-shaking boundary of class methods. Each candidate also needs something different measured next: prefetch needs to be viewed alongside the latency of the next page transition, the dynamic import alongside the request added to the first search, and the leftover class methods alongside the library's API boundary. On the real blog, deferring MiniSearch and Panzoom dropped the JS body on the first screen of the post with the diagram by 12,362B, and visitors who search or zoom also received less than before. The cost and benefit of search latency is left for a future measurement.
 
-[Part 2 looks at the process of computing these numbers with V8 coverage and source maps](/2026/09/building-coldpath-v8-coverage-analyzer). The topic there is how I handled and verified nested execution ranges, character-level offsets, and source attribution.
+[Part 2 looks at the process of computing these numbers with V8 coverage and source maps](/en/2026/09/building-coldpath-v8-coverage-analyzer). The topic there is how I handled and verified nested execution ranges, character-level offsets, and source attribution.

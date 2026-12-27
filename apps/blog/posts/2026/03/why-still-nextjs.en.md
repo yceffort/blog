@@ -23,12 +23,12 @@ art:
 
 ## Introduction
 
-Here is a summary of what was covered across four posts in [this series](/2026/03/nextjs-edge-runtime-rise-and-fall).
+Here is a summary of what was covered across four posts in [this series](/en/2026/03/nextjs-edge-runtime-rise-and-fall).
 
-- [Edge Runtime has retreated.](/2026/03/nextjs-edge-runtime-rise-and-fall) Vercel's promise of "running everything at the Edge" reverted to recommending the Node.js Runtime, and Next.js 16's `proxy` was designed as Node.js only.
-- [Cloudflare started rebuilding Next.js from scratch.](/2026/03/why-cloudflare-rebuilt-nextjs) Due to undocumented build outputs and the private `minimalMode` flag, other platforms had to rely on reverse engineering to support Next.js. Cloudflare ultimately chose vinext, which reimplements the API surface on top of Vite.
-- [React's governance is shaky.](/2026/03/react-is-whose) The core architects of RSC are Vercel employees, and new features are "stabilized" in Next.js first, only to be officially merged into React more than a year later. The React Foundation has launched, but the concrete structure of its technical governance has yet to be disclosed.
-- [There is a structural gap in SSR performance.](/2026/03/is-nextjs-fast-enough) In the Platformatic benchmark, TanStack Start achieved 13ms/100% success while Next.js 16 canary showed 431ms/64% success. The dual-data architecture of RSC and the accumulated overhead of the framework layer are the causes.
+- [Edge Runtime has retreated.](/en/2026/03/nextjs-edge-runtime-rise-and-fall) Vercel's promise of "running everything at the Edge" reverted to recommending the Node.js Runtime, and Next.js 16's `proxy` was designed as Node.js only.
+- [Cloudflare started rebuilding Next.js from scratch.](/en/2026/03/why-cloudflare-rebuilt-nextjs) Due to undocumented build outputs and the private `minimalMode` flag, other platforms had to rely on reverse engineering to support Next.js. Cloudflare ultimately chose vinext, which reimplements the API surface on top of Vite.
+- [React's governance is shaky.](/en/2026/03/react-is-whose) The core architects of RSC are Vercel employees, and new features are "stabilized" in Next.js first, only to be officially merged into React more than a year later. The React Foundation has launched, but the concrete structure of its technical governance has yet to be disclosed.
+- [There is a structural gap in SSR performance.](/en/2026/03/is-nextjs-fast-enough) In the Platformatic benchmark, TanStack Start achieved 13ms/100% success while Next.js 16 canary showed 431ms/64% success. The dual-data architecture of RSC and the accumulated overhead of the framework layer are the causes.
 
 Despite all these issues, Next.js maintains its dominant position. Even in survey-based metrics like [State of JavaScript 2025](https://2025.stateofjs.com/en-US/libraries/meta-frameworks/), Next.js ranks first in meta-framework usage, and its weekly npm downloads exceed four times that of second-place Nuxt[^1]. Even as satisfaction declines, adoption does not shrink.
 
@@ -46,7 +46,7 @@ These metrics do not measure the same thing. What they collectively show, howeve
 
 ### Hiring Core Contributors
 
-As discussed in [Part 3](/2026/03/react-is-whose), Vercel has hired key members of the React Core team. Sebastian Markbage (RSC architect) and Andrew Clark (React Fiber co-creator) are prime examples. This was not mere talent acquisition but the securing of structural influence over the direction of the technology.
+As discussed in [Part 3](/en/2026/03/react-is-whose), Vercel has hired key members of the React Core team. Sebastian Markbage (RSC architect) and Andrew Clark (React Fiber co-creator) are prime examples. This was not mere talent acquisition but the securing of structural influence over the direction of the technology.
 
 This strategy was effective. RSC, Server Actions, `"use cache"` — the pattern of React's recent major features being first implemented and validated in Next.js before being reflected in React has become established. From a developer's perspective, Next.js is effectively the only framework where you can use the latest React features the fastest.
 
@@ -78,17 +78,17 @@ Of course, path dependence is not magic that saves an incompetent product. Behin
 
 Every item in the previous section has a flip side. The core observation of this series is that light and shadow do not come from different causes but are **two sides of the same design decision**.
 
-| Vercel's design decision                 | Light                                                                          | Shadow                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Hiring React Core team members           | Accelerated React feature development, fast previews in Next.js                | Governance concerns, dependency inversion between framework and library ([Part 3](/2026/03/react-is-whose))    |
-| Implementing in Next.js first            | Developers get fast access to latest React features                            | RSC "stabilized" 19 months ahead, `"use cache"` absent from React spec                                         |
-| Vercel platform optimization             | Best-in-class deployment experience (zero config, automatic Edge distribution) | `minimalMode` asymmetry, cost of supporting other platforms ([Part 2](/2026/03/why-cloudflare-rebuilt-nextjs)) |
-| Third-party ecosystem investment         | Rich integrations, developer productivity                                      | Vendor lock-in, increased switching costs                                                                      |
-| Caching/ISR-centric performance strategy | Excellent response times on cache hits                                         | Neglected baseline SSR performance without caching ([Part 4](/2026/03/is-nextjs-fast-enough))                  |
+| Vercel's design decision                 | Light                                                                          | Shadow                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Hiring React Core team members           | Accelerated React feature development, fast previews in Next.js                | Governance concerns, dependency inversion between framework and library ([Part 3](/en/2026/03/react-is-whose))    |
+| Implementing in Next.js first            | Developers get fast access to latest React features                            | RSC "stabilized" 19 months ahead, `"use cache"` absent from React spec                                            |
+| Vercel platform optimization             | Best-in-class deployment experience (zero config, automatic Edge distribution) | `minimalMode` asymmetry, cost of supporting other platforms ([Part 2](/en/2026/03/why-cloudflare-rebuilt-nextjs)) |
+| Third-party ecosystem investment         | Rich integrations, developer productivity                                      | Vendor lock-in, increased switching costs                                                                         |
+| Caching/ISR-centric performance strategy | Excellent response times on cache hits                                         | Neglected baseline SSR performance without caching ([Part 4](/en/2026/03/is-nextjs-fast-enough))                  |
 
 The pattern running through this table is **"optimal within Vercel, suboptimal outside Vercel."** The problem is not that this design is irrational. From the perspective of Vercel's business and product strategy, it is highly rational. However, the fact that this rationality does not translate into equal benefits for all users — especially those on non-Vercel infrastructure — is the starting point of the tension.
 
-The trajectory of Edge Runtime illustrates this most clearly. As traced in [Part 1](/2026/03/nextjs-edge-runtime-rise-and-fall), Vercel aggressively pushed Edge. V8 Isolate-based fast cold starts, CDN-level latency — the technical vision was compelling. But the constraints of Edge Runtime (no Node.js API support, bundle size limits, no native modules) could be worked around via Serverless fallback on Vercel's infrastructure, while on self-hosted infrastructure they remained hard walls. Vercel eventually retreated to recommending the Node.js Runtime, and the cost of that retreat fell on developers who had written code trusting Edge.
+The trajectory of Edge Runtime illustrates this most clearly. As traced in [Part 1](/en/2026/03/nextjs-edge-runtime-rise-and-fall), Vercel aggressively pushed Edge. V8 Isolate-based fast cold starts, CDN-level latency — the technical vision was compelling. But the constraints of Edge Runtime (no Node.js API support, bundle size limits, no native modules) could be worked around via Serverless fallback on Vercel's infrastructure, while on self-hosted infrastructure they remained hard walls. Vercel eventually retreated to recommending the Node.js Runtime, and the cost of that retreat fell on developers who had written code trusting Edge.
 
 Criticism is easy. But to be fair, **had Vercel not existed, the productionization of RSC would likely have been far slower.** Meta's React team operates more like a research organization, and it took four years from the RSC RFC announcement in December 2020 to the React 19 stable release in December 2024. Without the loop of Vercel implementing RSC in Next.js first and relaying production feedback to the React team, this period would have been longer. There is a structural tension between governance independence and the speed of feature development, and Vercel chose speed.
 
@@ -104,7 +104,7 @@ Path dependence is not eternal. QWERTY persists because switching costs exceed t
 
 Users deploying on Vercel enjoy the highest synergy with Next.js while also having the highest coupling.
 
-**Departure trigger: cost anomalies.** As discussed in [Part 4](/2026/03/is-nextjs-fast-enough), after the introduction of per-segment prefetching in Next.js 16, one user saw Edge Requests increase by 700%, resulting in over $800/month in additional costs ([GitHub issue #85470](https://github.com/vercel/next.js/issues/85470)). In a structure where framework upgrades directly lead to infrastructure cost increases, cost anomalies are the most direct departure trigger.
+**Departure trigger: cost anomalies.** As discussed in [Part 4](/en/2026/03/is-nextjs-fast-enough), after the introduction of per-segment prefetching in Next.js 16, one user saw Edge Requests increase by 700%, resulting in over $800/month in additional costs ([GitHub issue #85470](https://github.com/vercel/next.js/issues/85470)). In a structure where framework upgrades directly lead to infrastructure cost increases, cost anomalies are the most direct departure trigger.
 
 Yet these users paradoxically face the **greatest difficulty in leaving.** The more coupled they are with Vercel's platform services (Edge Config, KV, Analytics, Web Analytics), the more a framework switch also means a platform switch. For them, the realistic first option is "cost optimization on Vercel" rather than "a different framework on Vercel" — disabling prefetch, expanding ISR coverage, increasing the static generation ratio, and so on.
 
@@ -139,7 +139,7 @@ There is a factor that affects both groups: **the gradual erosion of trust**.
 
 On top of this, there is also the migration cost within Next.js itself. Many teams are already experiencing significant fatigue just moving from Pages Router to App Router, and this experience feeds into broader distrust about transitions outside the framework as well.
 
-None of these individually justify abandoning a framework. But cumulatively, they lead to a fundamental question: "Does this framework represent my interests?" The benchmark data from [Part 4](/2026/03/is-nextjs-fast-enough) should be read in this context. Rather than the performance gap itself being a direct cause of departure, **it serves to provide objective evidence to distrust that has already been accumulating**. The moment when "I had a vague feeling of discomfort, and now the data confirms it" is the point at which people begin to consider switching.
+None of these individually justify abandoning a framework. But cumulatively, they lead to a fundamental question: "Does this framework represent my interests?" The benchmark data from [Part 4](/en/2026/03/is-nextjs-fast-enough) should be read in this context. Rather than the performance gap itself being a direct cause of departure, **it serves to provide objective evidence to distrust that has already been accumulating**. The moment when "I had a vague feeling of discomfort, and now the data confirms it" is the point at which people begin to consider switching.
 
 ## What Does It Mean for Alternatives to Mature?
 
@@ -187,7 +187,7 @@ This does not mean permanent lock-in, of course. As TanStack Start gains users a
 
 ### The Opposite Direction Exists — But Only in Limited Ways
 
-The same reasoning can work in the opposite direction. The fact that AI understands Next.js well means it can also lower the cost of translating Next.js code to other frameworks. vinext from [Part 2](/2026/03/why-cloudflare-rebuilt-nextjs) is a case in point. Cloudflare's Igor Minar stated that "Claude wrote most of the code for this project"[^5]. The existing test suite served as a specification, AI wrote the code, and the tests verified correctness.
+The same reasoning can work in the opposite direction. The fact that AI understands Next.js well means it can also lower the cost of translating Next.js code to other frameworks. vinext from [Part 2](/en/2026/03/why-cloudflare-rebuilt-nextjs) is a case in point. Cloudflare's Igor Minar stated that "Claude wrote most of the code for this project"[^5]. The existing test suite served as a specification, AI wrote the code, and the tests verified correctness.
 
 However, what vinext demonstrated was "reimplementation of a public API surface," which is different from automatically migrating an arbitrary production app. Next.js's complex caching strategies (nested dependencies of `revalidateTag` and `revalidatePath`), the implicit execution order of Middleware, and server state captured via closures in Server Actions — these patterns are not in the domain of mechanical translation. It is too early to generalize from a single case.
 
@@ -201,7 +201,7 @@ For this balance to shift, the AI tools themselves need to change. Instead of re
 
 Here is a synthesis of the observations running through all five parts of this series.
 
-Next.js is falling behind other frameworks in the same React ecosystem in SSR performance ([Part 4](/2026/03/is-nextjs-fast-enough)), its deployment is asymmetrically optimized for Vercel ([Part 2](/2026/03/why-cloudflare-rebuilt-nextjs)), Vercel's influence over React's technical direction raises structural questions ([Part 3](/2026/03/react-is-whose)), and Edge Runtime — once a key selling point — has retreated ([Part 1](/2026/03/nextjs-edge-runtime-rise-and-fall)).
+Next.js is falling behind other frameworks in the same React ecosystem in SSR performance ([Part 4](/en/2026/03/is-nextjs-fast-enough)), its deployment is asymmetrically optimized for Vercel ([Part 2](/en/2026/03/why-cloudflare-rebuilt-nextjs)), Vercel's influence over React's technical direction raises structural questions ([Part 3](/en/2026/03/react-is-whose)), and Edge Runtime — once a key selling point — has retreated ([Part 1](/en/2026/03/nextjs-edge-runtime-rise-and-fall)).
 
 Yet the reason Next.js remains the default is **not because its runtime is fast, but because the cost of switching is high.** Next.js is not merely a widely used framework. It is the advance entry point for the latest React features, the standard path for Vercel deployment, the primary target of third-party support, and the React meta-framework that AI reproduces most fluently. With these four factors overlapping, Next.js has become not "a candidate for evaluation" but "the starting point." The power of defaults is formidable. When there is no active reason to object, people choose the default.
 
@@ -228,7 +228,7 @@ If a reader of this series asks "So what should I do?" — the answer depends on
 
 **If you are deploying on Vercel and your team has no significant complaints** — there is no reason to switch. Next.js on Vercel still provides the smoothest full-stack development and deployment experience. Path dependence is a cost and an asset simultaneously. If the accumulated knowledge and infrastructure coupling are boosting your productivity, that is not lock-in but a return on investment.
 
-**If you are self-hosting with a high proportion of dynamic SSR** — it is time to evaluate alternatives. As the benchmarks in [Part 4](/2026/03/is-nextjs-fast-enough) show, Next.js's baseline performance in SSR environments without caching is structurally disadvantaged. It is worth piloting TanStack Start or React Router v7. Since they run on the same React 19, a significant portion of your existing component assets can be reused.
+**If you are self-hosting with a high proportion of dynamic SSR** — it is time to evaluate alternatives. As the benchmarks in [Part 4](/en/2026/03/is-nextjs-fast-enough) show, Next.js's baseline performance in SSR environments without caching is structurally disadvantaged. It is worth piloting TanStack Start or React Router v7. Since they run on the same React 19, a significant portion of your existing component assets can be reused.
 
 **If you are starting a new project** — "Next.js because it's the default" is no longer sufficient justification. Define your project's requirements first — static generation ratio, expected SSR load, deployment environment, team's existing experience — and choose the framework that fits. In 2026, Next.js is not the only option for building a full-stack web app with React.
 

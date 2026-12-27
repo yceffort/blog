@@ -31,7 +31,7 @@ But when I counted style recalculations in the same trace, the number had not dr
 
 ## Terms used in this post
 
-Here are short definitions of the terms in this post that may be unfamiliar. The roles of the main thread and the compositor are covered in more detail in [the tab indicator post](/2026/11/tab-indicator-transform-transition).
+Here are short definitions of the terms in this post that may be unfamiliar. The roles of the main thread and the compositor are covered in more detail in [the tab indicator post](/en/2026/11/tab-indicator-transform-transition).
 
 | Term                | Meaning                                                                                                                                                                                  |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ Whether it is better for the two to stop together or for one of them to keep mov
 
 ## Two ways of handling an interruption
 
-Even with the threads matched, one more difference remains. "Restart from the current position", which replaced `accumulate`, does not move the same way as `accumulate`. That difference was covered with a demo in [the number-flow performance post](/2026/10/number-flow-compositor-performance), along with a way to reproduce the `accumulate` curve with a single `replace` animation (add up the curves of all remaining moves and turn them into keyframes). Here I write the difference as a formula and check how far the bar and the label drift apart when they use different methods.
+Even with the threads matched, one more difference remains. "Restart from the current position", which replaced `accumulate`, does not move the same way as `accumulate`. That difference was covered with a demo in [the number-flow performance post](/en/2026/10/number-flow-compositor-performance), along with a way to reproduce the `accumulate` curve with a single `replace` animation (add up the curves of all remaining moves and turn them into keyframes). Here I write the difference as a formula and check how far the bar and the label drift apart when they use different methods.
 
 Let $R(s)$ be the remaining fraction ($s$ms after the start, the fraction of the move that is still left). Suppose the width changes at 0ms so that the element has to start $d_1$ away, and again at $\tau$ms so that it has to start $d_2$ away (the `d` in the code above, the previous width minus the new width). Then the distance $x(t)$ from the final position at a time $t$ after $\tau$ depends on the method. With `accumulate`, the remaining movements of the two animations are simply added.
 

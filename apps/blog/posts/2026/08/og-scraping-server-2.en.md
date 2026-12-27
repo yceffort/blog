@@ -22,7 +22,7 @@ art:
 
 ## When the Feature Itself Is Shaped Like a Vulnerability
 
-In [Part 1](/2026/08/og-scraping-server-1) I picked "control up to the socket" as the first point where runtimes diverge. Why that control is needed is what this post is about.
+In [Part 1](/en/2026/08/og-scraping-server-1) I picked "control up to the socket" as the first point where runtimes diverge. Why that control is needed is what this post is about.
 
 If you have not read Part 1, the premise you need is one line. **Our server opens URLs the user hands it.**
 
@@ -828,7 +828,7 @@ This post is built as one sequence. First the six bypasses that get through a wh
 
 That table is the point of this post. The fact that you put a whitelist in place guarantees nothing on its own. Only a defense that can name, line by line, which bypass it blocks is a defense, and being able to say that means, in the end, running it. Finding out that four plausible-sounding things I had written down were wrong is how I learned that too.
 
-That covers making it safe for a server to open somebody else's URL. The other side, making the same feature fast and accurate, which is to say lowering the error rate and the latency, is in [Part 1](/2026/08/og-scraping-server-1).
+That covers making it safe for a server to open somebody else's URL. The other side, making the same feature fast and accurate, which is to say lowering the error rate and the latency, is in [Part 1](/en/2026/08/og-scraping-server-1).
 
 ## References
 

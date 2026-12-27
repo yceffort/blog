@@ -15,9 +15,9 @@ art:
 
 ## What one decision cost
 
-In this experiment, models were run 1,164 times in total. The combined run time is about 90 hours, the GLM 5.3 invoice was \$147.85, and the cost computed from Sonnet 5.5's token usage is about \$32. The seven other models run alongside are left out here because their cost cannot be computed from public unit prices. Building the tasks took four days and running them took four more. The time spent on patch review and on writing is separate. The decision on swapping the model is in [part 3](/2026/10/claude-code-model-swap-results): "No grounds to switch on this call path and these settings."
+In this experiment, models were run 1,164 times in total. The combined run time is about 90 hours, the GLM 5.3 invoice was \$147.85, and the cost computed from Sonnet 5.5's token usage is about \$32. The seven other models run alongside are left out here because their cost cannot be computed from public unit prices. Building the tasks took four days and running them took four more. The time spent on patch review and on writing is separate. The decision on swapping the model is in [part 3](/en/2026/10/claude-code-model-swap-results): "No grounds to switch on this call path and these settings."
 
-Judged only by the outcome, keeping the model as it is, that is a long piece of work. Still, I think it was worth doing for having set up a way to compare models on our own code. [Part 1](/2026/10/swe-bench-before-swapping-models) examined public SWE-bench, [part 2](/2026/10/in-house-swe-bench-from-merged-prs) built the internal tasks, and part 3 compared the results. This post looks back on that process. It contains more personal opinion than the previous three.
+Judged only by the outcome, keeping the model as it is, that is a long piece of work. Still, I think it was worth doing for having set up a way to compare models on our own code. [Part 1](/en/2026/10/swe-bench-before-swapping-models) examined public SWE-bench, [part 2](/en/2026/10/in-house-swe-bench-from-merged-prs) built the internal tasks, and part 3 compared the results. This post looks back on that process. It contains more personal opinion than the previous three.
 
 ## Worth doing at least once
 

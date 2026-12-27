@@ -19,7 +19,7 @@ art:
 
 The price on a stock screen changes every time a buy order and a sell order meet at the same price and a trade happens. At that moment the browser receives a WebSocket message of a little over 400 bytes once decompressed. In frontend code, you just read the `data` of the `MessageEvent` that the `onmessage` handler receives. But where that message was made and what it went through before being sent cannot be learned from frontend code alone.
 
-In this second post of the [Building a Stock Trade WebSocket Server](/series/websocket-trade-server) series, I follow a single trade until it arrives at the browser. First I draw that path in one picture, and then at the end of the path I analyze the trade frames that the Toss Securities web screen receives without logging in. For the server internals that the frames cannot confirm, I explain using the server I imagined and built myself.[^1]
+In this second post of the [Building a Stock Trade WebSocket Server](/en/series/websocket-trade-server) series, I follow a single trade until it arrives at the browser. First I draw that path in one picture, and then at the end of the path I analyze the trade frames that the Toss Securities web screen receives without logging in. For the server internals that the frames cannot confirm, I explain using the server I imagined and built myself.[^1]
 
 The path inside the server involves operating system concepts that frontend developers rarely handle directly, such as processes, the kernel, socket buffers, and shared memory. I compare these concepts to things familiar from frontend work and look at their costs alongside values I measured myself. What proxies, load balancers, and deployments do to WebSocket connections is covered in Part 5.
 

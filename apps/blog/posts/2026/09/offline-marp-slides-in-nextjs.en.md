@@ -24,7 +24,7 @@ The starting point was to save, ahead of time in the browser, the deck data and 
 
 ## Saving the existing viewer and decks in the browser
 
-[The service worker I added to this blog earlier](/2026/08/service-worker-caching-2) kept responses obtained while browsing. A presentation deck needs even the slides you haven't flipped to yet. So instead of relying on site visits, I built a feature where the user chooses a deck and saves it.
+[The service worker I added to this blog earlier](/en/2026/08/service-worker-caching-2) kept responses obtained while browsing. A presentation deck needs even the slides you haven't flipped to yet. So instead of relying on site visits, I built a feature where the user chooses a deck and saves it.
 
 **A single deck, from its first slide to its last, is one unit of storage.** For example, choosing `feconf-2026-vendor-sdk` downloads its body, theme, presenter notes, and the collected images and fonts together. Saving deck A doesn't download deck B's body, but the JS and CSS that run the viewer are shared across decks.
 

@@ -48,7 +48,7 @@ I collected execution records for first entry and for a click on the CommonJS bu
 
 The code that loads `heavy-cjs.js` on this page is the `require()` on line 3. Yet coldpath recorded this dependency in its graph as a static import and built the explanation on that classification. I first had to find out why the syntax in the source and the analysis result disagreed.
 
-To see where this difference disappears, I had to look at what the bundler exports and at the build output together. In [the post that traced Toss Securities' JavaScript without source maps](/2026/09/tracing-third-party-javascript-without-sourcemaps), I described coldpath's recovered graph like this.
+To see where this difference disappears, I had to look at what the bundler exports and at the build output together. In [the post that traced Toss Securities' JavaScript without source maps](/en/2026/09/tracing-third-party-javascript-without-sourcemaps), I described coldpath's recovered graph like this.
 
 > In webpack's generated code, a static import and a `require()` become the same call, which is why most edges are `unknown`.
 

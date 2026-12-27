@@ -22,7 +22,7 @@ art:
 
 ## Introduction
 
-Here's a summary of what [this series](/2026/03/nextjs-edge-runtime-rise-and-fall) has covered so far: Edge Runtime has retreated, Cloudflare has started re-implementing Next.js on its own, and React's governance is shaking. In this post, I ask a more fundamental question. Is Next.js fast enough?
+Here's a summary of what [this series](/en/2026/03/nextjs-edge-runtime-rise-and-fall) has covered so far: Edge Runtime has retreated, Cloudflare has started re-implementing Next.js on its own, and React's governance is shaking. In this post, I ask a more fundamental question. Is Next.js fast enough?
 
 To get it out of the way: the conclusion of this post is that "as of now, Next.js's SSR performance lags behind other frameworks in the same React ecosystem." But rather than starting with that conclusion and cherry-picking evidence to fit, I'll examine the benchmark data published in March 2026 one by one, distinguishing what is fact from what is interpretation. Where the data has limitations, I'll point those out too.
 

@@ -24,7 +24,7 @@ art:
 
 ## I thought three weeks would be enough
 
-[Part 2](/2026/08/service-worker-caching-2) left one number unconfirmed. A hard reload bypasses the service worker, so samples whose `navigation_type` is `reload` form a clean control group that differs only in whether the worker was involved, and two weeks of them came to `no` 51 ms (12 samples) and `yes` 595 ms (64 samples). It reads as a hint that going through the worker costs around 500 ms, but 12 samples are not enough to settle it, so I noted that I would look again once a few more weeks had accumulated.
+[Part 2](/en/2026/08/service-worker-caching-2) left one number unconfirmed. A hard reload bypasses the service worker, so samples whose `navigation_type` is `reload` form a clean control group that differs only in whether the worker was involved, and two weeks of them came to `no` 51 ms (12 samples) and `yes` 595 ms (64 samples). It reads as a hint that going through the worker costs around 500 ms, but 12 samples are not enough to settle it, so I noted that I would look again once a few more weeks had accumulated.
 
 Before waiting out those weeks there was one thing worth checking: how fast samples actually accumulate at the current rate. Splitting TTFB events over the 16 days from August 13 to 28 by `navigation_type` and worker involvement gives the following (crawler traffic from Singapore is excluded, as it is for every GA4 figure in this post).
 

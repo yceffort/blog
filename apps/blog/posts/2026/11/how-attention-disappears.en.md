@@ -98,7 +98,7 @@ I also thought about what this pace does to my colleagues. A team cannot read ev
 
 In fact, I am still building the service I am working on by myself.
 
-Working alone is fast. In exchange, I become the only person who knows this code. What a machine can check, such as bundle size or circular imports, is protected by the guardrails I described in my [post on performance work](/2026/10/performance-improvement-workflow). But whether the structure is consistent, and whether someone else could take it over, can only be known if someone reads it. I am building at a pace that the people who would read it cannot follow.
+Working alone is fast. In exchange, I become the only person who knows this code. What a machine can check, such as bundle size or circular imports, is protected by the guardrails I described in my [post on performance work](/en/2026/10/performance-improvement-workflow). But whether the structure is consistent, and whether someone else could take it over, can only be known if someone reads it. I am building at a pace that the people who would read it cannot follow.
 
 I review too. Over the same 30 days I left 564 reviews on 498 PRs. I reviewed more PRs than I created (452). That is 24 reviews per weekday, and on the busiest day, Wednesday, November 4, I created 25 PRs while leaving 48 reviews on 47 PRs. Of the 564, 487 were approvals and 68 were comment-only reviews.
 

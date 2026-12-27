@@ -18,7 +18,7 @@ art:
 
 ## Table of Contents
 
-> This article is a preview of section 5.2 (subsections 5.2.1 ~ 5.2.3) from the upcoming [Node.js Deep Dive](https://yceffort.kr/2026/02/nodejs-deep-dive-beta-reader) book currently in progress. We're recruiting beta readers, so please check the link if you're interested.
+> This article is a preview of section 5.2 (subsections 5.2.1 ~ 5.2.3) from the upcoming [Node.js Deep Dive](https://yceffort.kr/en/2026/02/nodejs-deep-dive-beta-reader) book currently in progress. We're recruiting beta readers, so please check the link if you're interested.
 
 ## 5.2 The Pitfalls of the vm Module: Why It's Not a Sandbox
 
@@ -381,7 +381,7 @@ Ultimately, all three attack vectors share the same root cause. The context isol
 
 ---
 
-> This article is a preview of part of Chapter 5.2 from the currently in-progress [Node.js Deep Dive](https://yceffort.kr/2026/02/nodejs-deep-dive-beta-reader). From section 5.2.4 onwards, we cover the CVE timeline and project discontinuation process of `vm2`, proper use cases for the `vm` module (Node.js REPL, Jest's test isolation), and practical alternatives for isolating untrusted code (`isolated-vm`, Worker Threads, containers + Permission Model). We are recruiting beta readers, so if you're interested, please refer to the link.
+> This article is a preview of part of Chapter 5.2 from the currently in-progress [Node.js Deep Dive](https://yceffort.kr/en/2026/02/nodejs-deep-dive-beta-reader). From section 5.2.4 onwards, we cover the CVE timeline and project discontinuation process of `vm2`, proper use cases for the `vm` module (Node.js REPL, Jest's test isolation), and practical alternatives for isolating untrusted code (`isolated-vm`, Worker Threads, containers + Permission Model). We are recruiting beta readers, so if you're interested, please refer to the link.
 
 ---
 

@@ -36,7 +36,7 @@ export function Counter() {
 
 A single line: `'use client'`. The moment you write this at the top of a file, the meaning of this module changes. It's not simply a marker saying "code that runs on the client." More precisely, it's a marker that **this module is an entry point of the client bundle graph**. **The RSC renderer does not evaluate the body of this module.** Instead, it stops at the module boundary and serializes only a **reference** indicating "there's a client component here." However, the same component runs in a separate SSR layer on Next.js's initial response path, participating in initial HTML generation. **This means there isn't just one server-side rendering path — the RSC renderer creates a Flight Payload from the server component tree, and the SSR renderer consumes that result to generate initial HTML. In this process, client components are also rendered using their SSR build implementation.** We'll cover this distinction separately later.
 
-In [a previous article](/2026/03/react-server-functions-deep-dive), we followed how `'use server'` transforms functions into RPC endpoints all the way to the end. This article goes in the opposite direction. When a client component appears in the middle of a server component tree, how are modules separated at build time, what tokens flow through the Flight stream at runtime, and how does the client load chunks and bring them to life as actual components?
+In [a previous article](/en/2026/03/react-server-functions-deep-dive), we followed how `'use server'` transforms functions into RPC endpoints all the way to the end. This article goes in the opposite direction. When a client component appears in the middle of a server component tree, how are modules separated at build time, what tokens flow through the Flight stream at runtime, and how does the client load chunks and bring them to life as actual components?
 
 Let's start by clarifying terminology.
 
@@ -1234,7 +1234,7 @@ To summarize what's hidden behind that one line of `'use client'`:
 
 `'use client'` looks like a simple directive string, but behind it lies a symphony of multiple systems—webpack layer separation, dual-path code transformation, automatic entry generation, manifests, Flight Protocol lazy tokens, and chunk dedup. Understanding this symphony makes decisions about where to place `'use client'`, what to pass as props, and where to apply Suspense much more solid.
 
-If the [`'use server'` article](/2026/03/react-server-functions-deep-dive) was about client → server direction, this article is about server → client direction. After seeing both directives together, you can grasp RSC's entire composition model.
+If the [`'use server'` article](/en/2026/03/react-server-functions-deep-dive) was about client → server direction, this article is about server → client direction. After seeing both directives together, you can grasp RSC's entire composition model.
 
 ## References
 

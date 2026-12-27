@@ -25,7 +25,7 @@ art:
 
 The React Core team has 21 members. Five of them work at Vercel, including key architects of RSC (React Server Components). In February 2026, React left Meta and [launched as an independent foundation under the Linux Foundation](https://react.dev/blog/2026/02/24/the-react-foundation). "Vendor neutrality" was the central message. But the structural mechanisms to guarantee that neutrality have not yet been disclosed.
 
-In the [previous post](/2026/03/nextjs-edge-runtime-rise-and-fall), I covered Edge Runtime's expansion and retreat; in the [following post](/2026/03/why-cloudflare-rebuilt-nextjs), I examined Next.js's deployment asymmetry. This post traces the layer above — how React's own technical direction has been decided — and asks whether the React Foundation's new governance can change that structure.
+In the [previous post](/en/2026/03/nextjs-edge-runtime-rise-and-fall), I covered Edge Runtime's expansion and retreat; in the [following post](/en/2026/03/why-cloudflare-rebuilt-nextjs), I examined Next.js's deployment asymmetry. This post traces the layer above — how React's own technical direction has been decided — and asks whether the React Foundation's new governance can change that structure.
 
 ## The React Core Team: Who Makes React
 
@@ -417,7 +417,7 @@ Here is a summary of what this post has covered.
 
 - A structure exists in which React's core features are realized through a specific company's product, and the mechanisms to assure us this structure is fair are not yet visible. Despite precedents like the Node.js TSC's employer cap and the Rust Foundation's dual-majority voting, the React Foundation has not yet disclosed comparable structures
 
-In the [previous post](/2026/03/nextjs-edge-runtime-rise-and-fall), I showed how Edge Runtime was created and then retreated at the intersection of Vercel's business incentives and technical ambition. In the [following post](/2026/03/why-cloudflare-rebuilt-nextjs), I showed how Next.js's deployment asymmetry forced competing platforms to bear the cost of reverse-engineering and reimplementation. In this post, I have examined the layer above — how React's own technical direction is determined.
+In the [previous post](/en/2026/03/nextjs-edge-runtime-rise-and-fall), I showed how Edge Runtime was created and then retreated at the intersection of Vercel's business incentives and technical ambition. In the [following post](/en/2026/03/why-cloudflare-rebuilt-nextjs), I showed how Next.js's deployment asymmetry forced competing platforms to bear the cost of reverse-engineering and reimplementation. In this post, I have examined the layer above — how React's own technical direction is determined.
 
 The real test for the React Foundation comes not at the moment of its founding declaration, but **when its technical governance charter is published**. Whether that document includes an employer cap, decision-making procedures, voting rules, and conflict-of-interest safeguards will determine whether "vendor neutrality" is a declaration or a structure.
 

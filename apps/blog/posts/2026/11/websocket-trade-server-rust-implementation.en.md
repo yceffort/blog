@@ -19,7 +19,7 @@ art:
 
 With the server up and one client receiving Samsung Electronics trades, I killed the process that produces trades with `kill -9`. The frames arriving at the client stopped. When I started that process again 3 seconds later, frames began arriving again. The WebSocket connection was not dropped in between, and the `message-id` number continued from 86 to 87.
 
-In [Part 2](/2026/11/websocket-trade-server-path-and-os-basics) I drew the path a single trade takes. This time I follow that path through code. It is a server that links the `feed`, which produces trades, and the `gateway`, which accepts connections, through shared memory, then finds the subscribers and sends them frames. It does not reproduce the internals of any particular brokerage. It is a structure I decided on myself, based on public frames.
+In [Part 2](/en/2026/11/websocket-trade-server-path-and-os-basics) I drew the path a single trade takes. This time I follow that path through code. It is a server that links the `feed`, which produces trades, and the `gateway`, which accepts connections, through shared memory, then finds the subscribers and sends them frames. It does not reproduce the internals of any particular brokerage. It is a structure I decided on myself, based on public frames.
 
 > The server code is in [yceffort/ws-trade-server](https://github.com/yceffort/ws-trade-server), and quotes are based on commit [`47563840`](https://github.com/yceffort/ws-trade-server/tree/47563840775daf4ac94ab106452730e7beac9a28). I used Rust 1.95.0, tokio 1.54.1, tokio-tungstenite 0.30.0, and prost 0.14.6, and all experiments and measurements were done on macOS on an Apple M5 (10 cores). The commands I ran for each experiment are in the footnotes.
 >

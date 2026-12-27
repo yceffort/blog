@@ -141,7 +141,7 @@ Lined up, there are four. Control up to the socket, whether broken HTML gets par
 
 ### Control Up to the Socket
 
-[Part 2](/2026/08/og-scraping-server-2) is entirely devoted to explaining why this one matters, so here I will only state the conclusion up front. For a feature where the server opens a URL a user handed it, SSRF defense boils down to this.
+[Part 2](/en/2026/08/og-scraping-server-2) is entirely devoted to explaining why this one matters, so here I will only state the conclusion up front. For a feature where the server opens a URL a user handed it, SSRF defense boils down to this.
 
 > We check the IP that DNS resolved, and connect directly to the IP we checked.
 
@@ -239,7 +239,7 @@ What this table is saying is not that Node is superior, but that it is the choic
 
 By this point what we have to build is fairly narrowed down. We got to: "10% error rate" was five different kinds of failure, a cache fixes only some of them, this workload is I/O bound at low TPS, and there are four points where runtime choice diverges.
 
-Why the first of those four, control up to the socket, is needed is not covered in this post. [Part 2](/2026/08/og-scraping-server-2) is that place in its entirety. It covers why opening a URL a user handed you is so dangerous, the six ways code that believes a whitelist protects it gets broken, and what turns out to be wrong when you actually run the code meant to block them.
+Why the first of those four, control up to the socket, is needed is not covered in this post. [Part 2](/en/2026/08/og-scraping-server-2) is that place in its entirety. It covers why opening a URL a user handed you is so dangerous, the six ways code that believes a whitelist protects it gets broken, and what turns out to be wrong when you actually run the code meant to block them.
 
 The rest of this post is not about not getting broken, it is about making it work. I said earlier to classify failure causes, so let us assume you did and start from there. Split that way, 403 often accounts for an overwhelming share.
 
@@ -394,7 +394,7 @@ for await (const chunk of res.body) {
 
 `parser.pause()` alone does not stop the download. The parser only defers its callbacks while the bytes the server sends keep piling up, so to actually stop you have to tear down the response stream with `destroy()` as above.
 
-There are two effects. Most pages only need the first few KB read, so it gets faster, and you are less likely to hit the response size cap [Part 2](/2026/08/og-scraping-server-2) will set.
+There are two effects. Most pages only need the first few KB read, so it gets faster, and you are less likely to hit the response size cap [Part 2](/en/2026/08/og-scraping-server-2) will set.
 
 There is a tradeoff though. On the rare page where og tags got pushed outside `<head>`, cutting early loses those values. That shaves the coverage metric coming up later, so if coverage matters more, reading all the way to the cap (512KB) is also a valid choice.
 
@@ -404,7 +404,7 @@ One thing to add: a multibyte character like EUC-KR can straddle a chunk boundar
 
 Here the direction flips once.
 
-What [Part 2](/2026/08/og-scraping-server-2) protects is the **outbound** direction of our server, so that a URL someone handed us does not send requests anywhere. What we look at here is the direction where **the fetched value comes into our screen**.
+What [Part 2](/en/2026/08/og-scraping-server-2) protects is the **outbound** direction of our server, so that a URL someone handed us does not send requests anywhere. What we look at here is the direction where **the fetched value comes into our screen**.
 
 ```mermaid
 flowchart LR
@@ -485,7 +485,7 @@ There is no guarantee the scheme is http or https. Someone can embed a dozens-of
 
 Hand it to the browser as is and the remote server gets to see our users. The IP and User-Agent of every user who opens our page land in that site's logs.
 
-Fetch it on our server instead and the problem from [Part 2](/2026/08/og-scraping-server-2) reproduces exactly. An image proxy is, in the end, the server opening a user-supplied URL, so the whole validation from Part 2 has to be applied again.
+Fetch it on our server instead and the problem from [Part 2](/en/2026/08/og-scraping-server-2) reproduces exactly. An image proxy is, in the end, the server opening a user-supplied URL, so the whole validation from Part 2 has to be applied again.
 
 Any of the three works as an answer. Not choosing and moving on is not an answer.
 
@@ -554,7 +554,7 @@ Use the URL as the key without normalizing and these four get cached separately.
 
 At minimum, line these up. Strip `#fragment` (it has nothing to do with the server response), lowercase the host, strip known tracking parameters like `utm_*` (leave arbitrary parameters alone, since they can change the content), and sort the query parameters.
 
-This is easy to confuse with "do not normalize addresses yourself" from [Part 2](/2026/08/og-scraping-server-2), but the purposes differ. Security checks use the original (`BlockList` does the judging), cache keys use the normalized form. Different purpose, different rules.
+This is easy to confuse with "do not normalize addresses yourself" from [Part 2](/en/2026/08/og-scraping-server-2), but the purposes differ. Security checks use the original (`BlockList` does the judging), cache keys use the normalized form. Different purpose, different rules.
 
 ### Three Responses
 
@@ -710,9 +710,9 @@ The difference is not the numbers, it is whether there is evidence.
 
 ## Design Checklist
 
-Gathering what is scattered across the two posts into one place gives this. The reasoning behind the security items comes out one by one in [Part 2](/2026/08/og-scraping-server-2).
+Gathering what is scattered across the two posts into one place gives this. The reasoning behind the security items comes out one by one in [Part 2](/en/2026/08/og-scraping-server-2).
 
-**Security ([Part 2](/2026/08/og-scraping-server-2))**
+**Security ([Part 2](/en/2026/08/og-scraping-server-2))**
 
 - Check scheme, port, and URL credentials
 - Judge IP literals at the URL validation stage (strip the brackets for IPv6)
@@ -756,9 +756,9 @@ This post was less about recommending Node than about recommending conditions.
 
 The conditions worth choosing it under are when the frontend org owns this feature and changes are frequent, when Node deploy and monitoring paths already exist in house, and when you want SSRF control stated explicitly in application code. Conversely, if the company standard runtime is JVM only, if the person woken at 3am is in the backend org, and if traffic is under 1 TPS, it is worth reconsidering. That last item is less a signal to drop Node than **a signal not to run a separate server at all**, and it is the item most often ignored in practice. Not splitting it out is also a choice.
 
-One shape repeated throughout this post: not mistaking a symptom for a cause. "The error rate is high" is a symptom and the cause could be 403 or it could be encoding. "It is slow" is a symptom too, and the cause could be the hit rate or the external response. "Node is good" or "bad" is a conclusion, and the conditions are the evidence. And as [Part 2](/2026/08/og-scraping-server-2) will show, "we block it with a whitelist" is a declaration, and which bypass it blocks is the evidence.
+One shape repeated throughout this post: not mistaking a symptom for a cause. "The error rate is high" is a symptom and the cause could be 403 or it could be encoding. "It is slow" is a symptom too, and the cause could be the hit rate or the external response. "Node is good" or "bad" is a conclusion, and the conditions are the evidence. And as [Part 2](/en/2026/08/og-scraping-server-2) will show, "we block it with a whitelist" is a declaration, and which bypass it blocks is the evidence.
 
-The thing I personally learned most from writing this series lies elsewhere. After finishing the writing I ran all the code, and four of the plausible-sounding things I had written down turned out to be wrong. Three were in [Part 2](/2026/08/og-scraping-server-2)'s SSRF code, and the remaining one is in this post.
+The thing I personally learned most from writing this series lies elsewhere. After finishing the writing I ran all the code, and four of the plausible-sounding things I had written down turned out to be wrong. Three were in [Part 2](/en/2026/08/og-scraping-server-2)'s SSRF code, and the remaining one is in this post.
 
 | What I wrote first                             | What running it showed                               |
 | ---------------------------------------------- | ---------------------------------------------------- |
@@ -781,7 +781,7 @@ console.log('iconv-lite :',require('iconv-lite').decode(b,'euc-kr'))"
 
 The expected outputs are `�` and `뷁` respectively. The former raises no error. The response is 200, the og tags are fine, and only the value is wrong.
 
-What remains is the one spot deferred earlier: control up to the socket. [Part 2](/2026/08/og-scraping-server-2) covers why it is dangerous for a server to open a URL a user handed it, the six ways a whitelist gets bypassed, and the five defensive principles that block them, all with measurements.
+What remains is the one spot deferred earlier: control up to the socket. [Part 2](/en/2026/08/og-scraping-server-2) covers why it is dangerous for a server to open a URL a user handed it, the six ways a whitelist gets bypassed, and the five defensive principles that block them, all with measurements.
 
 ## References
 

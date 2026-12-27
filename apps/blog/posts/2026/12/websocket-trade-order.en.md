@@ -31,7 +31,7 @@ So you should not use the last trade you received as the current price as is. If
 
 > The market-hours recordings were made twice on November 19, 2026 and once on the 23rd. On the 19th I received 208 trades over about 23 seconds with one tab, and 247 trades over about 34 seconds with two tabs open. On the 23rd I received 239 trades over about 23 seconds. When the text just says the recording from the 19th, it means the one with 208 trades. I recorded the messages the browser received with the Chrome DevTools Protocol (CDP) on a public web screen without logging in. I observed only the messages the browser received, and did not check how the brokerage's actual screen handles late trades. This is not an API spec the brokerage guarantees to outside developers either.
 >
-> I did not refer to any company's private source code for this series, and it has nothing to do with the code or systems of the company I work for. How a trade gets from the server to the browser is covered in [The Path a Single Trade Takes to Reach the Browser](/2026/11/websocket-trade-server-path-and-os-basics).
+> I did not refer to any company's private source code for this series, and it has nothing to do with the code or systems of the company I work for. How a trade gets from the server to the browser is covered in [The Path a Single Trade Takes to Reach the Browser](/en/2026/11/websocket-trade-server-path-and-os-basics).
 >
 > The experiment that replayed the order and intervals of the recording from the 23rd over a local WebSocket was run three times on an Apple M5 with Node.js 24.20.0, a React 19.2.8 production build, and headless Chromium 156.0.8078.4 from Playwright 1.64.1. I ran the experiments with Codex. After extracting the [experiment files](/demos/rendering-every-trade/experiment.zip), running `python3 policies.py` recomputes the results of replaying the out-of-order sections and removing trades one at a time, and running `python3 stitch-report.py` recomputes the results of the local replay. The originals, which contain connection details and real trade prices and quantities, are left out.
 
@@ -39,7 +39,7 @@ So you should not use the last trade you received as the current price as is. If
 
 ## Cumulative Volume Went Down at the 10th Trade
 
-The body of a trade message received on November 19 looks like this when trimmed down. The values are changed for the explanation. The 13 keys in the body of an actual domestic trade are listed in [the fields of the trade frame](/2026/11/websocket-trade-server-securities-basics).
+The body of a trade message received on November 19 looks like this when trimmed down. The values are changed for the explanation. The 13 keys in the body of an actual domestic trade are listed in [the fields of the trade frame](/en/2026/11/websocket-trade-server-securities-basics).
 
 ```json
 {
@@ -72,7 +72,7 @@ The trade that should have been 8th arrived 525.683ms after the 9th. It is only 
 
 On the 23rd, too, cumulative volume went down once among 239 trades. The trade that should have been 112th arrived 118th. This time it had the same price as the trade right before it, and the trade times were in the same second. Watching only the price on the screen, I would have missed it. In this recording as well, the equation held for all 238 neighboring pairs once they were in cumulative volume order.
 
-I also wrote, in [the post about the server side](/2026/11/websocket-trade-server-path-and-os-basics), that a client needs only the last frame. That is true in the sense that a single message carries both the price and the cumulative volume, so there is no need to combine it with earlier messages. But having every value you need in a message does not make it the most recent trade.
+I also wrote, in [the post about the server side](/en/2026/11/websocket-trade-server-path-and-os-basics), that a client needs only the last frame. That is true in the sense that a single message carries both the price and the cumulative volume, so there is no need to combine it with earlier messages. But having every value you need in a message does not make it the most recent trade.
 
 ## Was It Really Out of Order?
 

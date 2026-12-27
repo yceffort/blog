@@ -31,7 +31,7 @@ So the same conclusion echoes everywhere. Job boundaries are outdated. They shou
 
 This statement is only half true. And the half that's false matters more.
 
-In my [previous post](https://yceffort.kr/2026/06/do-you-need-to-read-code), I wrote that reading code isn't disappearing; it's shifting into "knowing what needs to be verified." The same structure applies to job boundaries. There is one thing that collapses and one thing that remains, and if we fail to distinguish between them, the fine slogan "let's erase the boundaries" turns into a dangerous organizational design. Boiled down to a single question:
+In my [previous post](https://yceffort.kr/en/2026/06/do-you-need-to-read-code), I wrote that reading code isn't disappearing; it's shifting into "knowing what needs to be verified." The same structure applies to job boundaries. There is one thing that collapses and one thing that remains, and if we fail to distinguish between them, the fine slogan "let's erase the boundaries" turns into a dangerous organizational design. Boiled down to a single question:
 
 **If anyone can now build anything, is it okay to erase the boundaries between planning, development, and design?**
 
@@ -169,7 +169,7 @@ You're allowed to cross shallowly into neighboring columns. Just make sure your 
 
 ## References
 
-- [Do you need to read code even if you don't need to understand it, as long as it satisfies the spec and fixes bugs?](https://yceffort.kr/2026/06/do-you-need-to-read-code) - Part 1 of this post
+- [Do you need to read code even if you don't need to understand it, as long as it satisfies the spec and fixes bugs?](https://yceffort.kr/en/2026/06/do-you-need-to-read-code) - Part 1 of this post
 - [Nvidia CEO: 'Everyone is a programmer' with A.I.](https://fortune.com/2023/05/30/nvidia-ceo-jensen-huang-everyone-programmer-with-ai-chipmaker-taipei-computex/) - Fortune
 - [Sam Altman wants AI to create a one-person unicorn](https://fortune.com/2024/02/04/sam-altman-one-person-unicorn-silicon-valley-founder-myth/) - Fortune
 - [The Knowledge Economy Is Over. Welcome to the Allocation Economy](https://every.to/chain-of-thought/the-knowledge-economy-is-over-welcome-to-the-allocation-economy) - Dan Shipper

@@ -77,6 +77,6 @@ This time, **I plan to carefully incorporate all feedback from beta readers befo
 - **Do I need to read all chapters?** — Yes, please read all chapters if possible. Since I wrote this book while learning myself, there might be mistakes, so I'd appreciate your thorough review.
 - **When is the expected publication date?** — I'm expecting sometime in 2026.
 - **I was a beta reader for your previous book. Can I apply again?** — Yes, no problem at all.
-- **I'd like to see a book sample!** — Please check [here](/2026/02/nodejs-deep-dive-sample).
+- **I'd like to see a book sample!** — Please check [here](/en/2026/02/nodejs-deep-dive-sample).
 
 Thank you 🙇🏻‍♂️

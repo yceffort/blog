@@ -34,7 +34,7 @@ async function getProducts() {
 
 A single line: `'use cache'`. The moment you write this as the first line of a function body, this function is no longer an ordinary function. It's not a function that executes immediately at the call site to produce results, but rather **a function that gets delegated to a cache handler along with a key**. It's not memoization within the same component like `useMemo`, nor deduplication within a single request like `React.cache`. It's **a cache entry whose results can be reused even after the request ends**. However, since the buildId is included in the cache key, it's not a model that reliably reuses the same entries across new deploys — caches can span "between requests" but shouldn't be assumed to reliably span "between builds".
 
-[In the previous article, we saw how `'use server'`](/2026/03/react-server-functions-deep-dive) transformed functions into RPC endpoints callable by clients, and [in the next article, how `'use client'`](/2026/05/use-client-deep-dive) transformed modules into entry points for client bundle graphs. This article is the final part of the directive trilogy. We'll trace every step of how `'use cache'` transforms functions into **entry points for cache entries**. How SWC rewrites functions at build time, what keys are generated at runtime, what cache handlers store, and how `cacheLife`/`cacheTag`/`updateTag` operate on top of it all.
+[In the previous article, we saw how `'use server'`](/en/2026/03/react-server-functions-deep-dive) transformed functions into RPC endpoints callable by clients, and [in the next article, how `'use client'`](/en/2026/05/use-client-deep-dive) transformed modules into entry points for client bundle graphs. This article is the final part of the directive trilogy. We'll trace every step of how `'use cache'` transforms functions into **entry points for cache entries**. How SWC rewrites functions at build time, what keys are generated at runtime, what cache handlers store, and how `cacheLife`/`cacheTag`/`updateTag` operate on top of it all.
 
 Let's start with terminology.
 
@@ -1370,9 +1370,9 @@ To summarize what's hidden behind a single line of `'use cache'`:
 
 However, understanding all this structure doesn't mean you should attach `'use cache'` to every screen. In enterprise apps entangled with permissions, personalization, mutations, and compliance, it's safer to apply it limitedly only to small areas where you can explain cache keys and invalidation paths.
 
-If the [`'use server'` article](/2026/03/react-server-functions-deep-dive) covered client → server process boundaries and the [`'use client'` article](/2026/05/use-client-deep-dive) covered server → client rendering boundaries, this article covers caller → cache time boundaries. Seeing all three directives together gives you the complete React/Next.js composition model — all boundaries are solved with the same pattern of ID + serialization + metadata.
+If the [`'use server'` article](/en/2026/03/react-server-functions-deep-dive) covered client → server process boundaries and the [`'use client'` article](/en/2026/05/use-client-deep-dive) covered server → client rendering boundaries, this article covers caller → cache time boundaries. Seeing all three directives together gives you the complete React/Next.js composition model — all boundaries are solved with the same pattern of ID + serialization + metadata.
 
-For a full layer perspective, see the [Next.js caching guide](/2025/12/nextjs-caching-deep-dive); for single directive cross-sections, this article — the two complement each other horizontally and vertically.
+For a full layer perspective, see the [Next.js caching guide](/en/2025/12/nextjs-caching-deep-dive); for single directive cross-sections, this article — the two complement each other horizontally and vertically.
 
 ## References
 

@@ -20,7 +20,7 @@ art:
 
 I built a reproduction environment that collects Core Web Vitals (CWV from here on) with OpenTelemetry JS (OTel JS from here on) 2.12.0. Following the internal guide, it called flush in two places so that any remaining metrics were sent right away: when the page is hidden (`visibilitychange` to hidden) and on `pagehide`. TTFB, FCP and LCP arrived, but CLS and INP did not. There were no errors in the browser console or in the collector logs.
 
-The counts come from page loads that leave before the 10-second periodic export runs. Each page load pressed a button once and left 1.5 seconds later, and I checked how much each metric's count in Mimir grew per page load. As [part 1](/2026/10/web-vitals-report-timing) showed, web-vitals 6.2.3 defers the processing of interaction entries until idle or a 1-second timeout, and leaving before that means INP is never reported. To keep that apart from a loss in transport, the page left after the timeout had passed.
+The counts come from page loads that leave before the 10-second periodic export runs. Each page load pressed a button once and left 1.5 seconds later, and I checked how much each metric's count in Mimir grew per page load. As [part 1](/en/2026/10/web-vitals-report-timing) showed, web-vitals 6.2.3 defers the processing of interaction entries until idle or a 1-second timeout, and leaving before that means INP is never reported. To keep that apart from a loss in transport, the page left after the timeout had passed.
 
 | flush timing                  | TTFB | FCP | LCP | INP   | CLS   |
 | ----------------------------- | ---- | --- | --- | ----- | ----- |

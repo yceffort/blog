@@ -17,7 +17,7 @@ art:
 
 ## Seven Days Counted by Shifted Element
 
-On October 24, a week after I started [collecting Core Web Vitals myself](/2026/10/cwv-self-hosted-blog), I counted the CLS gathered so far by element. Along with the CLS value, the collection code records the selector of the element that shifted in the trace. The table below groups the 585 initial page loads received from 15:00 on October 17 to 15:00 on October 24, 2026 by that selector.
+On October 24, a week after I started [collecting Core Web Vitals myself](/en/2026/10/cwv-self-hosted-blog), I counted the CLS gathered so far by element. Along with the CLS value, the collection code records the selector of the element that shifted in the trace. The table below groups the 585 initial page loads received from 15:00 on October 17 to 15:00 on October 24, 2026 by that selector.
 
 | Recorded shifted element    | Loads | CLS 0.1 or higher | Median CLS |
 | --------------------------- | ----: | ----------------: | ---------: |
@@ -53,7 +53,7 @@ The collection code stores this value in the span attribute [`cwv.cls.largest_sh
 
 Each entry in the table is one page load. I excluded shifts within SPA navigations and metrics newly created by bfcache restores. CLS is reported only in browsers that support `layout-shift` entries, and 1,909 of the 1,917 initial loads covered in this post came from Chromium-based browsers.
 
-The collection code [aggregates only the first reported value for each metric ID](https://github.com/yceffort/blog/blob/0318847a1dc5c023755f32ebc0870747240f3404/apps/blog/src/utils/telemetry/vitals.ts#L28-L48). The value is usually reported when the page is first hidden, but this blog uses `reportSoftNavs: true`. In browsers that support it, if an SPA navigation is detected before the page is hidden, [the CLS of the previous navigation is reported](https://github.com/GoogleChrome/web-vitals/blob/v6.2.3/src/onCLS.ts#L107-L117). So the values in the table cover the time until the page is first hidden or the first soft navigation is detected. The default reporting behavior is covered in [when web-vitals reports](/2026/10/web-vitals-report-timing).
+The collection code [aggregates only the first reported value for each metric ID](https://github.com/yceffort/blog/blob/0318847a1dc5c023755f32ebc0870747240f3404/apps/blog/src/utils/telemetry/vitals.ts#L28-L48). The value is usually reported when the page is first hidden, but this blog uses `reportSoftNavs: true`. In browsers that support it, if an SPA navigation is detected before the page is hidden, [the CLS of the previous navigation is reported](https://github.com/GoogleChrome/web-vitals/blob/v6.2.3/src/onCLS.ts#L107-L117). So the values in the table cover the time until the page is first hidden or the first soft navigation is detected. The default reporting behavior is covered in [when web-vitals reports](/en/2026/10/web-vitals-report-timing).
 
 ## `#cursor-glow`
 
@@ -205,7 +205,7 @@ These are the same names as two rows in the pre-fix 7-day table, and the values 
 
 ### A List That Arrives After the First Screen
 
-Both commits came out of fixing the problem where [content wrapped in Suspense was sent as a hidden element](/2026/11/react-19-2-progressive-chunk-size). `b74ccf5a` removed the `<Suspense fallback={null}>` that wrapped the whole page in the root layout, so that crawlers that do not run JavaScript could read post bodies. The `<Suspense>` around the home page's post list stayed in place.
+Both commits came out of fixing the problem where [content wrapped in Suspense was sent as a hidden element](/en/2026/11/react-19-2-progressive-chunk-size). `b74ccf5a` removed the `<Suspense fallback={null}>` that wrapped the whole page in the root layout, so that crawlers that do not run JavaScript could read post bodies. The `<Suspense>` around the home page's post list stayed in place.
 
 That difference changed the home page HTML. Before the removal, the header and footer were also inside the outer boundary, so the part rendered first (the shell) had no visible elements. After the removal, the header and footer moved into the shell, and only the post list was placed further down the document in a `div` with the `hidden` attribute. When the list was later moved into place, it pushed the footer off screen.
 
@@ -357,4 +357,4 @@ Working through these two cases, I also rechecked what CLS actually counts. The 
 
 [^1]: Specification quotes are based on the Draft Community Group Report dated November 8, 2026 (repository commit [`04a596c`](https://github.com/WICG/layout-instability/tree/04a596c53010bbf0b6b82cff6f429359803e1ed3)). The sort order of `sources` is described in the [LayoutShift interface](https://wicg.github.io/layout-instability/#sec-layout-shift) section.
 
-[^2]: The Mimir dashboard in Grafana shows the p75 for the same periods going from 0.123 to 0.008. Those values are interpolated within histogram buckets, so samples concentrated in the 0-0.01 bucket come out as 0.008. The good ratio went from 69.7% (567 loads) to 94.7% (1,314 loads). Why trace and metric counts differ is explained in [the post on self-hosting the collection](/2026/10/cwv-self-hosted-blog).
+[^2]: The Mimir dashboard in Grafana shows the p75 for the same periods going from 0.123 to 0.008. Those values are interpolated within histogram buckets, so samples concentrated in the 0-0.01 bucket come out as 0.008. The good ratio went from 69.7% (567 loads) to 94.7% (1,314 loads). Why trace and metric counts differ is explained in [the post on self-hosting the collection](/en/2026/10/cwv-self-hosted-blog).

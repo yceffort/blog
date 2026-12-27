@@ -56,7 +56,7 @@ socket.onmessage = ({data}) => {
 }
 ```
 
-If trades arrive in the order they were made, this does everything the screen needs. As [the previous post](/2026/12/websocket-trade-order) showed, late trades can be mixed in, but in this experiment I sent each trade once, in order. The current price is not the only place that needs this stock's trades, though. On one side there is a trade list that stacks the price and quantity of each trade, one row at a time, and in the middle there is a chart. I don't want each area of the screen to manage its own WebSocket subscription to the same stock, so it is tempting to collect the received values in one place and read them from wherever they are needed.
+If trades arrive in the order they were made, this does everything the screen needs. As [the previous post](/en/2026/12/websocket-trade-order) showed, late trades can be mixed in, but in this experiment I sent each trade once, in order. The current price is not the only place that needs this stock's trades, though. On one side there is a trade list that stacks the price and quantity of each trade, one row at a time, and in the middle there is a chart. I don't want each area of the screen to manage its own WebSocket subscription to the same stock, so it is tempting to collect the received values in one place and read them from wherever they are needed.
 
 What happens if you change `price.textContent = latest.close` in the code above to `store.apply(latest)`, and the current price, the trade list, and the chart all read from that store?
 
@@ -218,7 +218,7 @@ All 300 trades were received, all 300 were aggregated, and the volumes add up to
 
 When using the handler's run time, I set the scheduled start time that the replayer announced in advance to 9:00:59 a.m. and added the time until the handler ran. `dt`, the trade time in the message, is in seconds. Trades within the same second kept the order in which they were replayed.
 
-The trade time tells you which minute a trade belongs to, but not the order of trades within the same second. Suppose trades happened at 70,000, 70,100, and 70,200 won in that order, and the first one arrived last. If those three are all there was in that minute, aggregating them in the order received still gives the right high, low, and volume. But the open becomes 70,100 won and the close 70,000 won, so an up candle turns into a down candle. How far the order can be restored is covered in [the previous post](/2026/12/websocket-trade-order). I did not experiment with trades out of order, or trades received again after a dropped connection.
+The trade time tells you which minute a trade belongs to, but not the order of trades within the same second. Suppose trades happened at 70,000, 70,100, and 70,200 won in that order, and the first one arrived last. If those three are all there was in that minute, aggregating them in the order received still gives the right high, low, and volume. But the open becomes 70,100 won and the close 70,000 won, so an up candle turns into a down candle. How far the order can be restored is covered in [the previous post](/en/2026/12/websocket-trade-order). I did not experiment with trades out of order, or trades received again after a dropped connection.
 
 ## If I Had Checked Only the Current Price
 

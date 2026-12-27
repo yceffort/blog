@@ -36,7 +36,7 @@ When the digit width stayed the same, all five agent builds looked similar. Once
 
 ## I handed over the code from before my fixes
 
-[number-flow](https://github.com/barvian/number-flow) is a library that rolls digits when a value changes. I forked it to make it move in older browsers and fixed performance problems I found on a production screen. [Part 1](/2026/08/number-flow-fork-for-old-browsers) covered older browser support, [Part 2](/2026/10/number-flow-compositor-performance) the main thread cost during playback, and [Part 3](/2026/10/number-flow-forced-layout) forced synchronous layout at the moment the value changes. The result is v0.2.1.
+[number-flow](https://github.com/barvian/number-flow) is a library that rolls digits when a value changes. I forked it to make it move in older browsers and fixed performance problems I found on a production screen. [Part 1](/en/2026/08/number-flow-fork-for-old-browsers) covered older browser support, [Part 2](/en/2026/10/number-flow-compositor-performance) the main thread cost during playback, and [Part 3](/en/2026/10/number-flow-forced-layout) forced synchronous layout at the moment the value changes. The result is v0.2.1.
 
 After writing the three parts, I became curious. If I handed the code I originally received to today's coding agents, how far would they get? Would they find the same problems without being told what I had learned from the service?
 

@@ -15,13 +15,13 @@ art:
 
 I sent trades (records of a completed deal) over WebSocket at 2,000 per second for 4 seconds. The browser received all 8,000. The length of the array I put them in, the last number written on the screen, and the total volume were all correct. But when I recorded the screen from start to finish and looked for the numbers that appeared in the trade list, there were 5,116. Where did the other 2,884 go?
 
-I had not written any code to throw trades away. Every received trade went into an array, and `requestAnimationFrame` changed the state just once to show the last 24 in the array, which is what fits on the screen. In [the previous post](/2026/12/websocket-trade-candles), too, I applied each trade as it arrived and drew the screen only once, and that produced correct one-minute candles.
+I had not written any code to throw trades away. Every received trade went into an array, and `requestAnimationFrame` changed the state just once to show the last 24 in the array, which is what fits on the screen. In [the previous post](/en/2026/12/websocket-trade-candles), too, I applied each trade as it arrived and drew the screen only once, and that produced correct one-minute candles.
 
 But the trade list is different from the current price or a one-minute candle. Say a stock at 70,000 won trades 3 shares at 70,100 won, and then 2 shares at 70,000 won again. If the browser received both before drawing the next screen, the current price can stay at 70,000 won. The trade list has to grow by two rows.
 
 Of the trades that disappeared, 2,544 never even made it into the list, because more than 24 arrived before the next screen was drawn. When I took the trades not yet shown in order, up to 48 at a time, and kept 96 on the screen, I found all 8,000 in the recording in all three runs. But a single trade stayed on the recorded screen for 48ms on average. You can display every trade without a gap, but it is hard for a person to read them. To let people check trades, they need to be able to pause the list and look up trades that have gone by.
 
-2,000 per second is far more than the Samsung Electronics trades from November covered in [part 1](/2026/12/websocket-trade-order). For a recording like that one, drawing only the latest 24 is enough. In this post I checked whether the screen holds up even at moments when trades are unusually concentrated. Whether there are records of trades actually concentrated this much is also covered later.
+2,000 per second is far more than the Samsung Electronics trades from November covered in [part 1](/en/2026/12/websocket-trade-order). For a recording like that one, drawing only the latest 24 is enough. In this post I checked whether the screen holds up even at moments when trades are unusually concentrated. Whether there are records of trades actually concentrated this much is also covered later.
 
 > I ran this on an Apple M5 with macOS, Node.js 24.20.0, a React 19.2.8 production build, and headless Chromium 156.0.8078.4 from Playwright 1.64.1. The screen is 448 × 522 CSS pixels with a device pixel ratio of 1. The server and the browser ran on the same machine, and prices and quantities were made up. I used Codex to write and run the experiment code. The measurement code and per-run records are in the [experiment files](/demos/rendering-every-trade/experiment.zip). Chromium code is cited from the `156.0.8078.4` tag.
 
@@ -125,7 +125,7 @@ With two columns of 24 rows, you can add 48 at a time, or up to 2,880 per second
 
 ## How Does a List That Froze for 300ms Catch Up?
 
-In [the experiment that moved a tab indicator](/2026/11/tab-indicator-transform-transition), rendering a list of 200 rows took 301ms. Other work can take just as long while trades are coming in. Once 1.5 seconds had passed after the first message, I blocked the page's main thread with a loop for 300ms. The server kept sending messages from a separate process. About 600 trades pile up in the meantime.
+In [the experiment that moved a tab indicator](/en/2026/11/tab-indicator-transform-transition), rendering a list of 200 rows took 301ms. Other work can take just as long while trades are coming in. Once 1.5 seconds had passed after the first message, I blocked the page's main thread with a loop for 300ms. The server kept sending messages from a separate process. About 600 trades pile up in the meantime.
 
 I compared two lists with 96 cells. One replaces the whole list with the latest 96 each time, and the other fetches up to 48 at a time starting after the last number it showed. Numbers cannot be read at real speed, so I made it step slowly through the recorded screens one at a time, from just before the freeze until it catches up. If it does not play, you can open the [MP4 file](/demos/rendering-every-trade/comparison.en.mp4) directly.
 
@@ -173,7 +173,7 @@ I also checked the cost of rewriting 96 rows every time. Cycling through the 96 
 
 ## Do Trades Really Pile Up This Much?
 
-In the Samsung Electronics trades from November 19 and 23 covered in [part 1](/2026/12/websocket-trade-order), there were 27 trades in the busiest second, 18 in the busiest 0.5 seconds, and 5 in the busiest sixtieth of a second. Even if the screen stops for 0.5 seconds and draws again, the trades that arrived in between all fit in 24 rows. When I replaced only the prices and quantities of the 208 trades from the 19th and sent them over a local WebSocket at their original intervals, drawing only the latest 24 per frame was also enough to find all 208. The sample is short, so I cannot tell what happens at the market open or on days when trading is concentrated.
+In the Samsung Electronics trades from November 19 and 23 covered in [part 1](/en/2026/12/websocket-trade-order), there were 27 trades in the busiest second, 18 in the busiest 0.5 seconds, and 5 in the busiest sixtieth of a second. Even if the screen stops for 0.5 seconds and draws again, the trades that arrived in between all fit in 24 rows. When I replaced only the prices and quantities of the 208 trades from the 19th and sent them over a local WebSocket at their original intervals, drawing only the latest 24 per frame was also enough to find all 208. The sample is short, so I cannot tell what happens at the market open or on days when trading is concentrated.
 
 So I looked for data with more trades. [The Apple (AAPL) sample published by LOBSTER](https://php.lobsterdata.com/info/DataSamples.php) has 34,990 trades from the regular Nasdaq session on June 21, 2012. The average over the day is about 1.5 per second. But take each trade as a starting point and look for the busiest windows, and it is a different story.
 
