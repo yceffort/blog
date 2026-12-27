@@ -65,6 +65,7 @@ function parseFrontmatter(markdown) {
 }
 
 const POSTS_DIR = fileURLToPath(new URL('../posts', import.meta.url))
+const SERIES_DIR = fileURLToPath(new URL('../series', import.meta.url))
 
 // 시리즈 리드미에는 published 필드가 없어서, draft 글과 함께 커밋된 시리즈가
 // 그대로 알림으로 나간다. 공개된 글이 하나라도 있는 시리즈만 알린다.
@@ -99,6 +100,7 @@ async function toNotification(filePath) {
       // 알림 본문은 일반 텍스트라 제목의 <em> 강조를 걷어낸다
       body: fm.title?.replace(/<\/?em>/g, '') || post[3],
       url: `/${post[1]}/${post[2]}/${post[3]}?${PUSH_UTM}`,
+      series: fm.series,
     }
   }
   if (!(await seriesHasPublishedPost(fm.name))) {
@@ -111,10 +113,41 @@ async function toNotification(filePath) {
   }
 }
 
+async function findSeriesSlug(seriesName) {
+  for (const entry of await readdir(SERIES_DIR)) {
+    if (!entry.endsWith('.md') || entry.endsWith('.en.md')) {
+      continue
+    }
+    const fm = parseFrontmatter(await readFile(join(SERIES_DIR, entry), 'utf8'))
+    if (fm.name === seriesName) {
+      return entry.replace(/\.md$/, '')
+    }
+  }
+  return null
+}
+
+// 같은 시리즈의 글이 한꺼번에 공개되면 글마다 보내지 않고 알림 하나로 묶는다
+async function bundleBySeries(items) {
+  const bundled = []
+  for (const [name, group] of Map.groupBy(items, (item) => item.series)) {
+    const slug = name && group.length > 1 ? await findSeriesSlug(name) : null
+    if (!slug) {
+      bundled.push(...group)
+      continue
+    }
+    bundled.push({
+      title: `새 시리즈 글 ${group.length}편이 올라왔어요`,
+      body: name,
+      url: `/series/${slug}?${PUSH_UTM}`,
+    })
+  }
+  return bundled
+}
+
 const files = process.argv.slice(2).filter((f) => !f.endsWith('.en.md'))
-const notifications = (
-  await Promise.all(files.map((f) => toNotification(f)))
-).filter(Boolean)
+const notifications = await bundleBySeries(
+  (await Promise.all(files.map((f) => toNotification(f)))).filter(Boolean),
+)
 
 if (notifications.length === 0) {
   console.log('no notifications to send')
