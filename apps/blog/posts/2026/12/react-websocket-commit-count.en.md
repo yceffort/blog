@@ -179,11 +179,62 @@ In the runs that sent every 500ms, the number of trades whose commit finished wi
 
 I would start with code that calls `setView` once per frame. When there really are trades that miss a set time by one frame, and I have confirmed that the `requestAnimationFrame` callback finishes quickly enough on that screen too, I would call `flushSync` once inside the callback. I would not call it for every message in the WebSocket handler. In this experiment, even with 4,000 commits, there were 121 screens.
 
-## What Changes When You Put the Five Parts Together?
+## Rewriting the First onTrade
 
-This series started from [a single function](/en/2026/12/websocket-trade-order) that wrote the price and cumulative volume of each received trade straight to the screen. Over the five parts, I split up what that function did. The current price uses the trade with the largest sequence number, the one-minute candle reflects every trade in that minute, and the trade list adds the trades not yet shown in order. Only updating the screen is combined, once per frame.
+[Part 1](/en/2026/12/websocket-trade-order) started from a function that writes each received trade straight to the screen.
 
-**Receiving every trade does not tell you which of these is right.** In [part 3](/en/2026/12/rendering-every-trade), all 8,000 trades were received, yet only 5,456 made it into the list, and in [part 2](/en/2026/12/websocket-trade-candles), the upper wick of a one-minute candle disappeared even though the current price was right. What to check and how to build each of the current price, the one-minute candle, and the trade list is summarized in a table in the [series introduction](/en/series/trade-screen).
+```js
+function onTrade(trade) {
+  setPrice(trade.close)
+  setVolume(trade.cumulativeVolume)
+}
+```
+
+After five parts, I would rewrite it like this. It assumes the server gives each stock's trades a sequence number (`seq`). The code gathers what I checked separately in each part, and I have not run it as a whole.
+
+```js
+let latest = {seq: 0}
+
+function onTrade(trade) {
+  // 체결 내역: 순번에 맞는 위치에 넣는다. 이미 받은 체결이면 여기서 끝낸다
+  if (!insertTrade(trade)) return
+
+  // 1분봉: 체결 시각이 속한 분에 더한다. 시가와 종가는 순번으로 정한다
+  addToBar(trade)
+
+  // 현재가: 순번이 가장 큰 체결만 남긴다
+  if (trade.seq > latest.seq) latest = trade
+
+  // 화면: 다음 프레임에 한 번만 바꾼다
+  schedule()
+}
+```
+
+`onTrade` no longer contains any code that changes the screen. It applies the trade to three places and schedules a `requestAnimationFrame`. `setView` is called once in that callback. There, the current price is set from `latest`, the candle from everything added so far, and the trade list takes up to 48 trades that have not been shown yet, as in [part 3](/en/2026/12/rendering-every-trade). If the server sends the current price separately, as I suggested in [part 4](/en/2026/12/websocket-trade-batching), `latest` is set from that message.
+
+Suppose the trade that arrived about 526ms late in part 1 comes into this function. The first function put the current price and cumulative volume back to values that had already passed. The rewritten one leaves the current price alone, adds the quantity to the one-minute candle, and puts the trade in the list just before the next trade, which had arrived first. It is one and the same trade, but each of the three places has something different to do with it.
+
+## Decide First What You Can Skip
+
+When the screen was wrong or late in these five parts, the browser's drawing speed was not the only reason. The problems came from places that did not separate what can be skipped from what cannot. **When you build a screen that changes often over WebSocket, decide what you can skip before deciding how fast to draw.** Here are the results of the five parts gathered by that standard.
+
+| Target                                                            | Can be skipped                          | Cannot be skipped                          | When the two were not separated                                       |
+| ----------------------------------------------------------------- | --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------- |
+| Current price ([part 1](/en/2026/12/websocket-trade-order))       | Prices that have already passed         | The trade with the largest sequence number | A late trade puts the price back to one that has passed               |
+| One-minute candle ([part 2](/en/2026/12/websocket-trade-candles)) | How the candle looks along the way      | Every trade in that minute                 | 511 of 970 differed from the source                                   |
+| Trade list ([part 3](/en/2026/12/rendering-every-trade))          | Nothing. Adding several at once is fine | Every single trade                         | 2,544 of 8,000 trades never made it into the list                     |
+| Server sending ([part 4](/en/2026/12/websocket-trade-batching))   | Current prices that changed in between  | Trades that go into the trade list         | Sending 50 at a time delayed the current price from 28.4ms to 261.5ms |
+| React commits (part 5)                                            | A commit for every message              | One commit per frame                       | Even with 4,000 commits, there were 121 recorded screens              |
+
+Once this is decided, what to do follows in order.
+
+1. For each value on the screen, write down what can be skipped.
+2. Ask the server for a sequence number per stock, so you can compare which trade is more recent.
+3. Separate the code that applies trades from the code that changes the screen. Change the screen just once per frame.
+4. Test each value separately. Even when the current price is right, the one-minute candle and the trade list can be wrong. The [series introduction](/en/series/trade-screen) lists what to compare each one with.
+5. Measure speed after that. Measure from when a trade arrived at the server, not from when it reached the browser, so the time spent waiting on the server is not left out.
+
+I think the same standard can be used for screens that do not show trades. A count of connected users only needs the last value, but a chat cannot miss a single message. Even if both arrive over WebSocket, what can be skipped is different. The only thing I checked directly in this series, though, is trades.
 
 [^1]: [`react-dom@19.2.8` `cjs/react-dom-client.production.js` L12037-L12038](https://app.unpkg.com/react-dom@19.2.8/files/cjs/react-dom-client.production.js#L12037-L12038)
 
