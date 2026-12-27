@@ -28,7 +28,7 @@ art:
 
 > 이 글의 시세는 학습용으로 만든 [체결 서버](https://github.com/yceffort/ws-trade-server/tree/3992fc5cc775418a238de9fb00b9f5d10e7b9037)에서 생성한 가짜 데이터다. 실제 증권사의 구현이나 장애 사례와는 관계가 없다. 브라우저에서 개별 체결을 받아 직접 1분봉을 만드는 경우를 다뤘다.
 >
-> 2026년 12월 25일과 26일에 Apple M1 맥(메모리 16GB, macOS 27.2.1)에서 Node.js 24.20.0, Playwright 1.64.1, 헤드리스 Chromium 156.0.8078.4로 측정했다. 코드는 [blog-experiments `5fb96a7`](https://github.com/yceffort/blog-experiments/tree/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles)에, 조건별 수치와 검증 방법은 [측정 보고서](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/REPORT.md)에 있다.
+> 2026년 12월 25일과 26일에 Apple M1 맥(메모리 16GB, macOS 27.2.1)에서 Node.js 24.20.0, Playwright 1.64.1, 헤드리스 Chromium 156.0.8078.4로 측정했다. 코드는 [blog-experiments `6c0f68c`](https://github.com/yceffort/blog-experiments/tree/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles)에, 조건별 수치와 검증 방법은 [측정 보고서](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/REPORT.md)에 있다.
 
 ## Table of Contents
 
@@ -61,7 +61,7 @@ socket.onmessage = ({data}) => {
 
 ## 7번째 체결은 왜 빠졌을까
 
-맨 위 차트의 4회차에서 처음 12건이 어떻게 처리됐는지 [체결별 기록](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/first-minute.csv)을 열어 봤다. 오른쪽 차트에서 집계에 들어간 가격만 굵게 표시했다.
+맨 위 차트의 4회차에서 처음 12건이 어떻게 처리됐는지 [체결별 기록](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/first-minute.csv)을 열어 봤다. 오른쪽 차트에서 집계에 들어간 가격만 굵게 표시했다.
 
 | 발행 시점 | 첫 번째 | 두 번째 | 세 번째 | 네 번째 | 다섯 번째 |  여섯 번째 |
 | --------- | ------: | ------: | ------: | ------: | --------: | ---------: |
@@ -104,7 +104,7 @@ socket.onmessage = ({data}) => {
 
 고가를 구하기 위해 분당 수천 건의 체결을 전부 저장해 둘 필요는 없다. 지금까지 가장 높았던 가격 하나와 새로 들어온 가격을 비교하면 된다. 시가는 처음 한 번만 쓰고, 종가는 매번 바꾸고, 거래량은 더하면 된다. 최근 체결을 100건까지 보여 준다면 차트와 별도로 그 100건을 남겨 두면 된다. 다만 모든 체결을 목록에 한 번씩 보여 줘야 한다면 이것으로는 부족하다. 이 문제는 다음 글에서 다룬다.
 
-아래는 [측정에 쓴 코드](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/client.js#L55-L75)에서 종목과 분을 고른 다음 봉을 갱신하는 부분이다. `t.close`는 이번 체결 가격이다. 체결은 순서대로 들어온다고 가정했다.
+아래는 [측정에 쓴 코드](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/client.js#L55-L75)에서 종목과 분을 고른 다음 봉을 갱신하는 부분이다. `t.close`는 이번 체결 가격이다. 체결은 순서대로 들어온다고 가정했다.
 
 ```js
 const bar = (stock.bars[minute] ??= {
@@ -154,7 +154,7 @@ socket.onmessage = ({data}) => {
 
 3,085건은 묶음마다 한 건씩 계산한 3,000건보다 조금 많다. 6건을 연달아 보냈다고 해서 브라우저가 언제나 6건을 모두 처리한 뒤 rAF 콜백을 실행하는 것은 아니다. 5회차 첫 1분에는 300묶음을 보냈는데 302건이 집계됐다. 반대로 약 33ms마다 1건씩 보냈을 때도 CPU를 6배 감속하니 5번 중 한 번은 체결 1건이 빠졌다. 초당 평균 체결 건수만으로는 중간에 빠지는 체결이 있을지 알 수 없다.
 
-범위를 늘려 단일 종목은 초당 5건부터 500건까지, 20종목은 종목당 초당 30건으로 측정했다. 한 종목을 React로 그리는 조건도 추가했다. 각 조건에서 [메시지를 받았을 때](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/client.js#L317-L335)와 [예약한 콜백을 실행할 때](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/client.js#L168-L176) 하는 일을 바꿔 세 가지를 비교했다. 여러 종목을 구독할 때는 종목별로 마지막 체결을 따로 보관했다.
+범위를 늘려 단일 종목은 초당 5건부터 500건까지, 20종목은 종목당 초당 30건으로 측정했다. 한 종목을 React로 그리는 조건도 추가했다. 각 조건에서 [메시지를 받았을 때](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/client.js#L317-L335)와 [예약한 콜백을 실행할 때](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/client.js#L168-L176) 하는 일을 바꿔 세 가지를 비교했다. 여러 종목을 구독할 때는 종목별로 마지막 체결을 따로 보관했다.
 
 | 구현 | 체결 집계            | 화면 갱신 요청 | 가격이나 거래량이 틀린 봉 |
 | ---- | -------------------- | -------------- | ------------------------: |
@@ -229,14 +229,14 @@ React 19.2.8에서도 한 가지 조건을 더 확인했다. 한 종목에 초�
 
 4회차에서 현재가가 72,000원으로 바뀌는 순간을 놓쳤더라도, 나중에 ‘그 1분 동안 72,000원에 거래된 적이 있나?’ 하고 차트를 열어 보면 7번째 체결이 윗꼬리로 남아 있어야 한다.
 
-[^input]: Rust 서버에서 생성한 체결 80,000건을 [저장](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/sample.mjs)했다. 그중 가격과 수량을 가져와 회차와 종목마다 시작 위치를 바꾸고, 발행 계획에 맞춰 체결 시각과 누적값을 다시 만들었다. [재생기](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/run.mjs#L31-L61)는 로컬에서 Node.js로 실행했다. 발행 간격은 목표값이고, 실행마다 목표 시각과 실제 발행 시각의 차이를 [기록](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/runs.csv)했다.
+[^input]: Rust 서버에서 생성한 체결 80,000건을 [저장](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/sample.mjs)했다. 그중 가격과 수량을 가져와 회차와 종목마다 시작 위치를 바꾸고, 발행 계획에 맞춰 체결 시각과 누적값을 다시 만들었다. [재생기](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/run.mjs#L31-L61)는 로컬에서 Node.js로 실행했다. 발행 간격은 목표값이고, 실행마다 목표 시각과 실제 발행 시각의 차이를 [기록](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/runs.csv)했다.
 
-[^bars]: [분봉별 원본과 집계값](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/bars.csv), [윗꼬리와 방향 변화](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/changes.csv). 각 구현에서 단일 종목 80회, 20종목 20회, React 단일 종목 5회다. 한 번에 종목마다 봉 2개를 완성했으므로 160개, 800개, 10개를 더해 970개다. 종가와 시가의 차이가 양수에서 음수로 또는 그 반대로 바뀐 경우만 방향이 바뀌었다고 셌다.
+[^bars]: [분봉별 원본과 집계값](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/bars.csv), [윗꼬리와 방향 변화](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/changes.csv). 각 구현에서 단일 종목 80회, 20종목 20회, React 단일 종목 5회다. 한 번에 종목마다 봉 2개를 완성했으므로 160개, 800개, 10개를 더해 970개다. 종가와 시가의 차이가 양수에서 음수로 또는 그 반대로 바뀐 경우만 방향이 바뀌었다고 셌다.
 
-[^frames]: [Chromium 트레이스와 프레임별 기록](https://github.com/yceffort/blog-experiments/tree/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/trace). [분석 코드](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/traces.py)에서 `AnimationFrame`의 시작과 끝을 같은 ID로 연결하고 `AnimationFrame::Presentation`과 `Display::FrameDisplayed`의 시각이 일치하는지 확인했다. 헤드리스 브라우저 내부의 표시 이벤트를 센 값이다. 이 8초 측정은 조건별로 한 번씩만 했다.
+[^frames]: [Chromium 트레이스와 프레임별 기록](https://github.com/yceffort/blog-experiments/tree/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/trace). [분석 코드](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/traces.py)에서 `AnimationFrame`의 시작과 끝을 같은 ID로 연결하고 `AnimationFrame::Presentation`과 `Display::FrameDisplayed`의 시각이 일치하는지 확인했다. 헤드리스 브라우저 내부의 표시 이벤트를 센 값이다. 이 8초 측정은 조건별로 한 번씩만 했다.
 
-[^task]: Chrome DevTools Protocol의 [`Emulation.setCPUThrottlingRate`](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setCPUThrottlingRate)로 감속하고 10초간 준비한 뒤, 120초 측정 전후에 [`Performance.getMetrics`](https://chromedevtools.github.io/devtools-protocol/tot/Performance/#method-getMetrics)로 읽은 `TaskDuration`의 차이를 사용했다. 스크립트는 `ScriptDuration`, 레이아웃은 `LayoutDuration`이다. 20종목일 때 현재가는 20개를 표시했고, 차트와 체결 목록은 첫 번째 종목만 그렸다. 목록은 최근 100건을 DOM에 유지했고 그중 약 20건이 화면에 보인다. 각 체결이 화면에 한 번씩 나타났는지는 검사하지 않았다. [조건별 중앙값](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/summary.csv)과 [회차별 차이](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/paired.csv)를 함께 남겼다.
+[^task]: Chrome DevTools Protocol의 [`Emulation.setCPUThrottlingRate`](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setCPUThrottlingRate)로 감속하고 10초간 준비한 뒤, 120초 측정 전후에 [`Performance.getMetrics`](https://chromedevtools.github.io/devtools-protocol/tot/Performance/#method-getMetrics)로 읽은 `TaskDuration`의 차이를 사용했다. 스크립트는 `ScriptDuration`, 레이아웃은 `LayoutDuration`이다. 20종목일 때 현재가는 20개를 표시했고, 차트와 체결 목록은 첫 번째 종목만 그렸다. 목록은 최근 100건을 DOM에 유지했고 그중 약 20건이 화면에 보인다. 각 체결이 화면에 한 번씩 나타났는지는 검사하지 않았다. [조건별 중앙값](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/summary.csv)과 [회차별 차이](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/paired.csv)를 함께 남겼다.
 
-[^react]: [React 측정 코드](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/react.jsx). 프로덕션 빌드에서 [`createRoot`](https://react.dev/reference/react-dom/client/createRoot)로 루트를 만들고 [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect)에서 차트를 그릴 때 커밋 수를 셌다.
+[^react]: [React 측정 코드](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/react.jsx). 프로덕션 빌드에서 [`createRoot`](https://react.dev/reference/react-dom/client/createRoot)로 루트를 만들고 [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect)에서 차트를 그릴 때 커밋 수를 셌다.
 
-[^time]: [분별 집계와 복귀 시간](https://github.com/yceffort/blog-experiments/blob/5fb96a7238c2d8218e82ce26d46f08c2aab993cd/websocket-trade-candles/results/recovery.csv). 각 구현에서 감속 없이 5회, 6배 감속으로 5회씩 각각의 시간 기준을 측정했다. 앞뒤 두 구간 모두 1분을 채우지 않았으므로 앞의 970개에는 넣지 않았다.
+[^time]: [분별 집계와 복귀 시간](https://github.com/yceffort/blog-experiments/blob/6c0f68ce318f75952e4e4f4725b113e2e406593b/websocket-trade-candles/results/recovery.csv). 각 구현에서 감속 없이 5회, 6배 감속으로 5회씩 각각의 시간 기준을 측정했다. 앞뒤 두 구간 모두 1분을 채우지 않았으므로 앞의 970개에는 넣지 않았다.
