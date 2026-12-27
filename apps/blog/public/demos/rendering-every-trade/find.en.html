@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many shares was trade No. 4,000?</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfc;--ink:#142135;--muted:#596474;--rule:#d9e0e9;--accent:#075e55;--col:#f0f3f6;--hit:#ffe3a8}
+@media(prefers-color-scheme:dark){:root{--bg:#11151c;--ink:#e5edf6;--muted:#aebccd;--rule:#344155;--accent:#80e9ca;--col:#1a232e;--hit:#6b4a12}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:720px;margin:auto}
+h2{font-size:18px;margin:0}
+#guide{margin:4px 0 10px;color:var(--muted);min-height:44px}
+button{font:inherit;font-weight:600;color:inherit;border:1px solid var(--rule);border-radius:7px;background:var(--bg);padding:5px 12px;min-height:36px;cursor:pointer}
+button.main{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;gap:7px;align-items:center;min-height:36px}
+#state{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:10px 0 4px}
+#rows{display:grid;grid-template-rows:repeat(24,1fr);grid-auto-flow:column;grid-auto-columns:1fr;height:408px;column-gap:8px;font:12px/1 ui-monospace,monospace;border-block:1px solid var(--rule)}
+#rows div{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+#rows div:nth-child(odd){background:var(--col)}
+#rows span{color:var(--muted)}
+#rows .hit{background:var(--hit)}
+#rows .hit *{color:var(--ink);font-weight:700}
+#answers{margin-top:10px}
+#answers button{flex:1;padding-inline:4px}
+@media(max-width:480px){body{padding:9px;font-size:14px}#rows{font-size:10.5px;column-gap:4px}#rows b{display:none}#rows div{padding:0 2px}.bar{gap:5px}button{padding-inline:8px}}
+</style>
+</head>
+<body>
+<main>
+<h2 id="title"></h2>
+<p id="guide" aria-live="polite"></p>
+<div class="bar" id="controls"></div>
+<div id="state"><span id="left"></span><span id="right"></span></div>
+<div id="rows"></div>
+<div class="bar" id="answers"></div>
+</main>
+<script>
+const frames=[[29.166,10],[45.832,40],[62.498,60],[79.164,100],[95.829,140],[112.496,160],[129.162,200],[145.827,240],[162.494,260],[179.16,300],[195.826,340],[212.492,360],[229.157,400],[245.823,440],[262.49,460],[279.154,500],[295.822,540],[312.486,560],[329.152,600],[345.819,640],[362.485,660],[379.151,700],[395.817,740],[412.483,760],[429.149,800],[445.815,840],[462.481,860],[479.147,900],[495.812,940],[512.479,960],[529.145,1000],[545.81,1040],[562.475,1060],[579.143,1100],[595.808,1140],[612.475,1160],[629.141,1200],[645.807,1240],[662.472,1260],[679.138,1300],[695.804,1340],[712.47,1360],[729.137,1400],[745.802,1440],[762.469,1460],[779.134,1500],[795.801,1540],[812.466,1560],[829.132,1600],[845.798,1640],[862.464,1660],[879.13,1700],[895.796,1740],[912.462,1760],[929.128,1800],[945.794,1840],[962.46,1860],[979.126,1900],[995.792,1940],[1012.458,1960],[1029.124,2000],[1045.789,2040],[1062.456,2060],[1079.121,2100],[1095.787,2140],[1112.454,2160],[1129.12,2200],[1145.786,2240],[1162.451,2260],[1179.117,2300],[1195.783,2340],[1212.449,2360],[1229.115,2400],[1245.781,2440],[1262.447,2460],[1279.113,2500],[1295.779,2540],[1312.445,2560],[1329.111,2600],[1345.777,2640],[1362.443,2660],[1379.109,2700],[1395.774,2740],[1412.44,2760],[1429.107,2800],[1445.773,2840],[1462.439,2860],[1479.104,2900],[1495.771,2940],[1512.436,2960],[1529.102,3000],[1545.768,3040],[1562.435,3060],[1579.101,3100],[1595.766,3140],[1612.432,3160],[1629.099,3200],[1645.764,3240],[1662.43,3260],[1679.096,3300],[1695.762,3340],[1712.428,3360],[1729.094,3400],[1745.76,3440],[1762.426,3460],[1779.092,3500],[1795.758,3540],[1812.424,3560],[1829.09,3600],[1845.756,3640],[1862.422,3660],[1879.088,3700],[1895.753,3740],[1912.419,3760],[1929.086,3800],[1945.752,3840],[1962.417,3860],[1979.084,3900],[1995.749,3940],[2012.415,3960],[2029.08,4000],[2045.748,4040],[2062.414,4060],[2079.08,4100],[2095.744,4140],[2112.412,4160],[2129.077,4200],[2145.743,4240],[2162.409,4260],[2179.075,4300],[2195.741,4340],[2212.406,4360],[2229.073,4400],[2245.739,4440],[2262.404,4460],[2279.07,4500],[2295.737,4540],[2312.403,4560],[2329.069,4600],[2345.735,4640],[2362.401,4660],[2379.067,4700],[2395.732,4740],[2412.399,4760],[2429.064,4800],[2445.73,4840],[2462.397,4860],[2479.063,4900],[2495.728,4940],[2512.394,4960],[2529.061,5000],[2545.727,5040],[2562.392,5060],[2579.058,5100],[2595.725,5140],[2612.389,5160],[2629.055,5200],[2645.721,5240],[2662.388,5260],[2679.054,5300],[2695.719,5340],[2712.386,5360],[2729.052,5400],[2745.718,5440],[2762.384,5460],[2779.05,5500],[2795.716,5540],[2812.381,5560],[2829.048,5600],[2845.713,5640],[2862.379,5660],[2879.046,5700],[2895.711,5740],[2912.377,5760],[2929.044,5800],[2945.709,5840],[2962.375,5860],[2979.042,5900],[2995.708,5940],[3012.373,5960],[3029.038,6000],[3045.705,6040],[3062.371,6060],[3079.037,6100],[3095.702,6140],[3112.369,6160],[3129.035,6200],[3145.701,6240],[3162.367,6260],[3179.033,6300],[3195.699,6340],[3212.364,6360],[3229.031,6400],[3245.696,6440],[3262.362,6460],[3279.029,6500],[3295.695,6540],[3312.36,6560],[3329.026,6600],[3345.693,6640],[3362.358,6660],[3379.023,6700],[3395.69,6740],[3412.357,6760],[3429.022,6800],[3445.689,6840],[3462.354,6860],[3479.019,6900],[3495.686,6940],[3512.352,6960],[3529.018,7000],[3545.684,7040],[3562.349,7060],[3579.016,7100],[3595.682,7140],[3612.348,7160],[3629.014,7200],[3645.678,7240],[3662.345,7260],[3679.012,7300],[3695.677,7340],[3712.343,7360],[3729.009,7400],[3745.675,7440],[3762.341,7460],[3779.008,7500],[3795.673,7540],[3812.339,7560],[3829.006,7600],[3845.671,7640],[3862.337,7660],[3879.003,7700],[3895.669,7740],[3912.335,7760],[3929.001,7800],[3945.667,7840],[3962.333,7860],[3978.999,7900],[3995.665,7940],[4012.33,7960],[4028.997,8000]]
+const TARGET=4000,FROM=1500,UNTIL=2500,END=4029
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US')
+const size=n=>1+((n-1)*17)%29
+const price=n=>70000+100*(((n-1)*7+Math.floor((n-1)/9))%6)
+const cells=Array.from({length:96},()=>$('rows').appendChild(document.createElement('div')))
+let round=1,mode='ready',shown=0,received=0,t=FROM,started=0,raf=0,picked=null,pausedAt=0
+const at=ms=>frames.findLast(f=>f[0]<=ms)?.[1]??0
+function paint(end,mark){
+  shown=end
+  cells.forEach((cell,i)=>{
+    const n=end-i
+    cell.className=mark&&n===TARGET?'hit':''
+    cell.innerHTML=n>0?'<span>#'+n+'</span><b>'+price(n)+'</b><em style="font-style:normal">'+size(n)+'</em>':''
+  })
+}
+function button(text,action,main,disabled){
+  const b=document.createElement('button')
+  b.textContent=text;b.onclick=action;b.className=main?'main':'';b.disabled=!!disabled
+  return b
+}
+function screen(){
+  $('title').textContent=(round===1?'1. Just watch':'2. Pause and look')
+  $('guide').textContent={
+    ready:round===1?'2,000 trades go by in one second, at real speed. The numbers flicker fast. Find how many shares No. 4,000 was.':'The same trades again. This time you can pause the list and go back to earlier trades.',
+    live:round===1?'Find No. 4,000.':'Pause when you think No. 4,000 has gone by. Pausing late is fine.',
+    paused:'Trades keep arriving while paused. Press Earlier to find No. 4,000.',
+    ask:'How many shares was No. 4,000?',
+    done:picked===null?'No. 4,000 was '+size(TARGET)+' shares. In this recording it was in the list for only 50ms.':
+      (picked===size(TARGET)?'Correct. ':'Not quite. ')+'No. 4,000 was '+size(TARGET)+' shares. '+(round===1?'In this recording it was in the list for only 50ms.':'With the same data, being able to pause lets you check.')
+  }[mode]
+  const c=[]
+  if(mode==='ready')c.push(button('Start',play,true))
+  if(mode==='live'&&round===2)c.push(button('Pause',pause,true))
+  if(mode==='paused')c.push(
+    button('Earlier',()=>{paint(Math.max(96,shown-96));screen()},true,shown<=96),
+    button('Later',()=>{paint(Math.min(pausedAt,shown+96));screen()},false,shown>=pausedAt),
+    button('Back to live',resume,false))
+  if(mode==='done')c.push(round===1?button('Now try with pause',()=>reset(2),true):button('Start over',()=>reset(1),true))
+  $('controls').replaceChildren(...c)
+  const ask=mode==='ask'||mode==='paused'
+  $('answers').replaceChildren(...(ask?[3,8,15,26].map(n=>button(n+' shares',()=>answer(n))).concat(button('No idea',()=>answer(null))):[]))
+  labels()
+}
+function labels(){
+  const idle=mode==='ask'||mode==='ready'
+  $('left').textContent=idle?'':'List: No. '+fmt(shown)+' to '+fmt(Math.max(1,shown-95))
+  $('right').textContent=mode==='paused'?'Received since pause: '+fmt(received-pausedAt):mode==='live'?'Received: '+fmt(received):''
+}
+function tick(now){
+  t=Math.min(started+now,END)
+  const end=at(t)
+  received=end
+  if(mode==='live'&&end!==shown)paint(end)
+  if(round===1&&t>=UNTIL){mode='ask';blank();screen();return}
+  if(t>=END){
+    if(mode==='live'){pausedAt=end;mode='paused';screen()}
+    else labels()
+    return
+  }
+  labels()
+  raf=requestAnimationFrame(tick)
+}
+function blank(){for(const c of cells){c.className='';c.replaceChildren()}}
+function play(){mode='live';started=FROM-performance.now();paint(at(FROM));screen();raf=requestAnimationFrame(tick)}
+function pause(){mode='paused';pausedAt=shown;screen()}
+function resume(){paint(received);if(t>=END){pausedAt=received;mode='paused'}else mode='live';screen()}
+function answer(n){cancelAnimationFrame(raf);picked=n;mode='done';paint(TARGET+10,true);screen()}
+function reset(next){cancelAnimationFrame(raf);round=next;mode='ready';picked=null;t=FROM;blank();screen()}
+reset(1)
+</script>
+</body>
+</html>

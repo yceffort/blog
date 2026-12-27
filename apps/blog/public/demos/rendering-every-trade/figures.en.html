@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How trade messages reach the list</title>
+<style>
+:root{
+  color-scheme:light dark;--bg:#fbfaf7;--ink:#252338;--ink2:#55526a;--muted:#696579;--axis:#c9c5d3;--chip:#efedf4;
+  --a:#1e60bb;--a-bg:#e3ecfa;--b:#ad4717;--b-bg:#fbe6dc;--k:#7250b4;--k-bg:#ece6f8;--g:#0f7755;--g-bg:#dff1ea;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#181820;--ink:#f0eef8;--ink2:#c9c5d8;--muted:#b0abc2;--axis:#504e64;--chip:#282735;
+    --a:#8ebafa;--a-bg:#1f2f4a;--b:#ff996d;--b-bg:#43281f;--k:#bfa6ff;--k-bg:#32284d;--g:#5fd6ab;--g-bg:#1a3a31}
+}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+section{max-width:680px;margin:auto;display:none}
+section.on{display:block}
+h2,p{margin:0}
+h2{font-size:14px;line-height:1.5}
+p,small{color:var(--ink2);font-size:12px}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--axis);padding:6px 10px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:hover,select:hover{border-color:var(--ink)}
+input{margin:0;accent-color:var(--a);cursor:pointer}
+input[type=range]{width:100%;min-width:40px}
+label{cursor:pointer}
+.flex,.controls{display:flex;align-items:center;gap:6px}
+.flex{justify-content:space-between;flex-wrap:wrap}
+.controls{white-space:nowrap}
+.sep{border-top:1px solid var(--axis);padding-top:10px;margin-top:10px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.caption{margin-top:10px}
+.blue{background:var(--a-bg);color:var(--a)}
+.violet{background:var(--k-bg);color:var(--k)}
+.green{background:var(--g-bg);color:var(--g)}
+.orange{background:var(--b-bg);color:var(--b)}
+.gray{background:var(--chip);color:var(--ink2)}
+.arrow{width:1.5px;height:19px;background:var(--axis);position:relative;margin:auto}
+.arrow:after{content:"";position:absolute;left:-3.25px;bottom:0;border:4px solid transparent;border-top:6px solid var(--axis);border-bottom:none}
+#packet .head,#packet .block{display:grid;gap:4px;text-align:center}
+.head{grid-template-columns:1fr 1fr 1.5fr}
+.head b,.block b{border-radius:6px;padding:6px 2px;font-size:12px}
+#box{padding:9px;border-radius:10px;border:1.5px solid var(--a);margin-top:10px}
+#box h2{margin-bottom:7px;color:var(--a);font-size:13px}
+#blocks{display:grid;grid-template-columns:repeat(22,1fr);gap:3px;margin:9px 0 5px}
+#blocks i{background:var(--chip);height:14px;border-radius:3px}
+#blocks i.used{background:var(--a)}
+#blocks i:first-child{outline:1.5px solid var(--a);outline-offset:1px}
+#packet .block{grid-template-columns:1fr 2fr}
+#packet .block b{border:1px solid currentColor}
+#packet .slider{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:12px 0 0}
+#packet output{min-width:58px;color:var(--a);text-align:right;font-weight:700}
+#speed{font-size:20px;line-height:1.45;font-weight:700;color:var(--g);letter-spacing:-.4px}
+#packet .speed{display:flex;gap:6px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+#burst .times{display:grid;grid-template-columns:3fr 1fr;gap:4px;text-align:center}
+#burst .times div{border-radius:8px;padding:6px 0;font-weight:600}
+#burst .times small{display:block;color:inherit}
+#burst .tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:10px 0}
+.tiles b{text-align:center;border-radius:4px;height:27px;line-height:27px;font:600 13px/27px ui-monospace,Menlo,monospace}
+.tiles .orange{text-decoration:line-through}
+.tiles .violet{border:1px dashed;line-height:25px}
+#burst .controls button{flex:1}
+#burst .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:center}
+#burst .summary div{border-radius:6px;padding:5px 0;font-weight:600}
+#burst .summary b{font-size:17px;display:block}
+#hold .line{display:grid;grid-template-columns:66px repeat(3,1fr);align-items:center;gap:4px;text-align:center;margin:8px 0}
+#hold .line b{border-radius:6px;padding:11px 0;font:600 12px/1.4 ui-monospace,Menlo,monospace}
+#hold .line span{color:var(--ink2);font-size:12px}
+#hold .line .empty{background:transparent;outline:1px dashed var(--axis);outline-offset:-1px;color:var(--axis)}
+#hold .line.skip{opacity:.64;position:relative}
+#hold .line.skip:after{content:"";position:absolute;inset:50% 0 auto 68px;border-top:2px dashed var(--b)}
+#hold .summary{border-top:1px solid var(--axis);margin-top:13px;padding-top:3px}
+#hold label{display:flex;align-items:center;gap:5px;font-size:12px}
+#hold .line .gap{border:1px dashed var(--b);padding:10px 0}
+#hold .caption{min-height:35px}
+#trace .key{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}
+#trace .key:before{content:"";height:10px;width:10px;border-radius:2px;background:var(--a)}
+#trace .key.commit:before{background:var(--k);border-radius:50%}
+#trace .key.paint:before{background:var(--g);transform:rotate(45deg);border-radius:1px}
+#trace h2{margin-top:13px}
+#trace .chart{position:relative;height:123px;margin:3px 12px 0;border-bottom:1px solid var(--axis)}
+#trace .tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--axis)}
+#trace .tick small{position:absolute;bottom:2px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap}
+#trace .event{height:30px;position:absolute;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:600}
+#trace .event.back{flex-direction:row-reverse}
+#trace .event span{background:var(--bg);line-height:1.25}
+#trace .event i{height:10px;width:10px;background:currentColor;flex:none;transform:translateX(-50%);margin-right:-5px;border-radius:2px}
+#trace .event.back i{transform:translateX(50%);margin-right:0;margin-left:-5px}
+#trace .event.commit i{border-radius:50%}
+#trace .event.paint i{transform:translateX(-50%) rotate(45deg);border-radius:1px}
+#trace .event.paint.back i{transform:translateX(50%) rotate(45deg)}
+#trace .event.set{color:var(--a);top:3px}
+#trace .event.commit{color:var(--k);top:36px}
+#trace .event.paint{color:var(--g);top:69px}
+#trace .event small{font-weight:400;font-size:11px;color:inherit}
+#trace .event.back span{text-align:right}
+@media(max-width:440px){
+  body{padding:11px 9px;font-size:12px}
+  h2{font-size:13px}
+  .mono,small,p{font-size:11.5px}
+  button,select{padding:6px 7px}
+  .controls{gap:4px}
+  #blocks{gap:2px}
+  #burst .tiles{gap:3px}
+  .tiles b{font-size:11px}
+  #hold .line{grid-template-columns:54px repeat(3,1fr);gap:3px}
+  #hold .line b{font-size:10px;letter-spacing:-.6px}
+  #hold .line.skip:after{left:57px}
+  #trace .event{font-size:11px}
+  #trace .event small{font-size:10px}
+  #trace .chart{margin-inline:8px}
+  #trace .tick small{font-size:10px}
+  #trace .key{font-size:11px}
+}
+#server .controls{margin-bottom:12px}
+#server .controls button{flex:1}
+#server .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#server .legend small::before{display:inline-block;content:"";width:11px;height:10px;border-radius:2px;background:var(--a);margin-right:5px}
+#server .legend small:first-child::before{background:var(--b)}
+#server .legend small.dim{opacity:.5;text-decoration:line-through}
+#server .scale{position:relative;height:20px;margin-top:10px;color:var(--muted);font:11px/1.4 ui-monospace,monospace}
+#server .scale span{position:absolute;transform:translateX(-50%)}
+#server .scale span:first-child{transform:none}
+#server .scale span:last-child{transform:translateX(-100%)}
+#server .rail{display:flex;height:16px;margin:5px 0 4px;border-radius:4px;overflow:hidden;background:var(--chip)}
+#server .rail i{background:var(--b)}
+#server .rail i+i{background:var(--a)}
+#server .series{margin-bottom:10px}
+#server strong{font:700 14px ui-monospace,Menlo,monospace}
+#server p{min-height:34px}
+</style>
+</head>
+<body>
+<section id="packet" aria-label="Nasdaq trade messages and packet size">
+  <div class="flex"><div class="controls" id="kind"><button data-value="31" aria-pressed="true">E Executed</button><button data-value="36" aria-pressed="false">C With price</button></div><strong>10 Gbit/s</strong></div>
+  <div id="box">
+    <div class="flex"><h2>IPv4 packet</h2><h2 id="ip"></h2></div>
+    <div class="head"><b class="gray">IPv4 20 B</b><b class="gray">UDP 8 B</b><b class="violet">MoldUDP64 20 B</b></div>
+    <div id="blocks" aria-hidden="true"></div>
+    <div class="flex"><small id="count"></small><small id="free"></small></div>
+  </div>
+  <div class="arrow"></div>
+  <div class="block"><b class="violet">Length 2 B</b><b id="body" class="blue"></b></div>
+  <div class="slider"><label for="size">Messages/packet</label><input type="range" min="1" max="44" value="44" id="size"><output for="size" id="amount"></output></div>
+  <div class="sep" aria-live="polite">
+    <div class="speed"><b>Theoretical line rate</b><strong id="speed"></strong></div>
+    <p id="math" class="mono"></p>
+  </div>
+  <p class="caption">Adds the time for 38 bytes per IP packet: Ethernet header, checksum, preamble, and interframe gap.</p>
+</section>
+<section id="burst" aria-label="Three ways to put 44 Apple trades into the list">
+  <div class="times">
+    <div class="blue">43 at the same instant<small>No. 1 to 43</small></div>
+    <div class="violet">+96.88μs<small>No. 44</small></div>
+  </div>
+  <div class="arrow"></div>
+  <div class="controls" id="policy">
+    <button data-value="tail" aria-pressed="true">Latest 24</button>
+    <button data-value="queue" aria-pressed="false">24 in order</button>
+    <button data-value="all" aria-pressed="false">Latest 48</button>
+  </div>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+  <div class="summary" aria-live="polite">
+    <div class="green">Shown first<b id="shown"></b></div>
+    <div class="violet">Shown next<b id="waiting"></b></div>
+    <div class="orange">Skipped<b id="lost"></b></div>
+  </div>
+  <p class="caption" id="burst-note"></p>
+</section>
+<section id="hold" aria-label="Trades you can still find after missing the middle screen">
+  <div class="flex"><div class="controls" id="capacity"><button data-value="48" aria-pressed="false">48 rows</button><button data-value="96" aria-pressed="true">96 rows</button></div>
+    <label><input type="checkbox" id="skip" checked>Miss the 2nd screen</label></div>
+  <div class="line"><span>Added</span><span>First 48</span><span>Next 48</span><span>Last 48</span></div>
+  <div id="matrix"></div>
+  <div class="summary">
+    <div id="union"></div>
+    <div class="flex"><small>Seen on at least one screen</small><h2 id="unique" aria-live="polite"></h2></div>
+  </div>
+  <p class="caption" id="hold-note"></p>
+</section>
+<section id="trace" aria-label="Two state updates in a Chrome trace">
+  <div class="flex"><span class="key">Update requested</span><span class="key commit">Commit mark</span><span class="key paint">First Paint after it</span></div>
+  <h2>Normal update</h2>
+  <div class="chart" id="normal"></div>
+  <h2>Update with flushSync</h2>
+  <div class="chart" id="sync"></div>
+  <p class="caption">The waiting screen was painted before connecting. The first update request is at 0ms, and the first Paint after it is marked. Both painted up to No. 5. flushSync painted right after the first callback, at 2.562ms. The normal update had not changed the DOM by then, so it painted in the next frame, at 11.870ms.</p>
+</section>
+<section id="server" aria-label="With and without the time spent waiting on the server">
+  <div id="origin" class="controls"><button data-value="born" aria-pressed="true">From server arrival</button><button data-value="send" aria-pressed="false">From WebSocket send</button></div>
+  <div class="legend"><small id="before">Waiting on the server</small><small>Send to first shown</small></div>
+  <div class="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:20%">100</span><span style="left:40%">200</span><span style="left:60%">300</span><span style="left:80%">400</span><span style="left:100%">500ms</span></div>
+  <div id="bars" aria-live="polite"></div>
+  <p id="server-note"></p>
+</section>
+<script>
+const $=id=>document.getElementById(id)
+const show=(id,text)=>$(id).textContent=text
+const view=new URLSearchParams(location.search).get('view')
+const current=['packet','burst','hold','trace','server'].includes(view)?view:'burst'
+$(current).classList.add('on')
+document.title=$(current).getAttribute('aria-label')
+const fmt=n=>n.toLocaleString('ko-KR')
+function options(id,update){
+  const buttons=Array.from($(id).querySelectorAll('button'))
+  for(const b of buttons)b.onclick=()=>{
+    for(const other of buttons)other.setAttribute('aria-pressed',String(b===other))
+    update(b.dataset.value)
+  }
+  update(buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.value)
+}
+if(current==='packet'){
+  const slider=$('size')
+  let bytes
+  function redraw(){
+    const max=Number(slider.max), n=Number(slider.value), ip=48+(bytes+2)*n
+    show('ip',fmt(ip)+' / 1,500 B')
+    show('count','Message blocks '+n+' × '+(bytes+2)+' B')
+    show('free',fmt(1500-ip)+' B left')
+    show('body','ITCH '+(bytes===31?'E':'C')+' body '+bytes+' B')
+    show('amount',n+' / '+max)
+    $('blocks').style.gridTemplateColumns='repeat('+max/2+',1fr)'
+    $('blocks').replaceChildren(...Array.from({length:max},(_,i)=>{
+      const cell=document.createElement('i')
+      if(i<n)cell.className='used'
+      return cell
+    }))
+    show('speed',fmt(Math.floor(1e10*n/(8*(ip+38))))+'/s')
+    show('math','10¹⁰ × '+n+' ÷ [8 × ('+fmt(ip)+' + 38)]')
+  }
+  options('kind',v=>{
+    const wasFull=slider.value===slider.max
+    bytes=Number(v)
+    slider.max=Math.floor((1500-48)/(bytes+2))
+    if(wasFull)slider.value=slider.max
+    redraw()
+  })
+  slider.oninput=redraw
+}
+if(current==='burst'){
+  options('policy',policy=>{
+    const counts={green:0,violet:0,orange:0}
+    $('tiles').replaceChildren(...Array.from({length:44},(_,i)=>{
+      const cell=document.createElement('b')
+      cell.textContent=i+1
+      const state=policy==='tail'&&i<20?'orange':policy==='queue'&&i>=24?'violet':'green'
+      cell.className=state
+      counts[state]++
+      return cell
+    }))
+    show('shown',counts.green)
+    show('waiting',counts.violet)
+    show('lost',counts.orange)
+    show('burst-note',{
+      tail:'No. 21 to 44 go in. The first 20 never appear, even when you next take from the end of the array.',
+      queue:'No. 1 to 24 go in first. The next update adds the other 20, No. 25 to 44.',
+      all:'All 44 fit on one screen. The four spare cells can keep earlier trades.'
+    }[policy])
+  })
+}
+if(current==='hold'){
+  let capacity
+  function row(label,styles,skip=false){
+    const line=document.createElement('div')
+    line.className='line'+(skip?' skip':'')
+    const title=document.createElement('span')
+    title.textContent=label
+    line.append(title)
+    styles.forEach((state,i)=>{
+      const cell=document.createElement('b')
+      cell.textContent=state==='empty'?'':(i*48+1)+'~'+((i+1)*48)
+      cell.className=state
+      line.append(cell)
+    })
+    return line
+  }
+  function draw(){
+    const skip=$('skip').checked
+    const seen=new Set()
+    const lines=[0,1,2].map(index=>{
+      const ignore=skip&&index===1
+      const styles=[0,1,2].map(i=>{
+        if(i>index||index-i>=capacity/48)return 'empty'
+        if(!ignore)seen.add(i)
+        return i===index?'blue':'violet'
+      })
+      return row(['1st','2nd','3rd'][index],styles,ignore)
+    })
+    $('matrix').replaceChildren(...lines)
+    $('union').replaceChildren(row('Seen',[0,1,2].map(i=>seen.has(i)?'green':'orange gap')))
+    show('unique',seen.size*48+' / 144')
+    show('hold-note',seen.size<3?'No. 49 to 96 were only on the 2nd screen. By the 3rd, new trades had replaced them.':
+      skip?'Even if you miss the 2nd screen, No. 49 to 96 remain on the 3rd. Violet marks trades carried over.':
+      'Seeing all three screens covers all 144 trades. Each update adds 48 new ones.')
+  }
+  $('skip').onchange=draw
+  options('capacity',n=>{capacity=Number(n);draw()})
+}
+if(current==='trace'){
+  function chart(id,events){
+    for(const ms of [0,5,10,15]){
+      const tick=document.createElement('div')
+      tick.className='tick'
+      tick.style.left=ms/15*100+'%'
+      tick.innerHTML='<small>'+ms+(ms===15?'ms':'')+'</small>'
+      $(id).append(tick)
+    }
+    for(const [stage,us,end] of events){
+      const el=document.createElement('div')
+      const back=us>=8000
+      el.className='event '+stage+(back?' back':'')
+      el.style[back?'right':'left']=(back?15000-us:us)/150+'%'
+      const title=stage==='paint'?'First Paint':'to No. '+end
+      el.innerHTML='<i></i><span>'+title+'<br><small>'+(us/1000).toFixed(3)+'ms</small></span>'
+      $(id).append(el)
+    }
+  }
+  chart('normal',[['set',0,5],['commit',1250,5],['set',10882,32],['paint',11870],['commit',12897,32]])
+  chart('sync',[['set',0,5],['commit',1129,5],['paint',2562],['set',8391,20],['commit',9215,20]])
+}
+if(current==='server'){
+  // First burst, sequence 1,000, first run. Times are in milliseconds.
+  const runs=[["One by one, right away", 14, 379.112, 62.458], ["All 1,000 at once", 0, 361.687, 28.367], ["25 every 10ms or more", 447, 492.022, 492.022], ["50 every 10ms or more", 215, 361.497, 261.501]]
+  options('origin',key=>{
+    const include=key==='born'
+    $('before').classList.toggle('dim',!include)
+    $('bars').replaceChildren(...runs.map(([label,wait,elapsed,quote])=>{
+      const before=include?wait:0, after=elapsed-wait
+      const box=document.createElement('div')
+      box.className='series'
+      box.innerHTML='<div class="flex"><b>'+label+'</b><strong>'+(before+after).toFixed(1)+'ms</strong></div>'+
+        '<div class="rail"><i style="width:'+before/5+'%"></i><i style="width:'+after/5+'%"></i></div>'+
+        '<small>'+(include?'server wait '+wait+'ms + ':'')+'after send '+after.toFixed(1)+'ms</small><br><small>current price '+(quote-(include?0:wait)).toFixed(1)+'ms</small>'
+      return box
+    }))
+    show('server-note',include?'Sending 25 at a time is slower than the list can take them. In this burst, sending 50 at a time finished the list about when sending all at once did, but 22 of the 24 bursts were about a frame later. The current price waits for the last send in every burst.':'Timed only from the send, 25 at a time looks fastest. Try switching the start to when the server received them.')
+  })
+}
+</script>
+</body>
+</html>

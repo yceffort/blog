@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepping through the trade list after a 300ms freeze</title>
+<style>
+  :root { color-scheme: dark; background: #101a2b; color: #eef4fc; font: 15px/1.4 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  main { flex: 1; min-height: 0; cursor: pointer; }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  footer { padding: 8px 12px 12px; border-top: 1px solid #32415a; background: #142137; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: center; }
+  .row + .row { margin-top: 8px; }
+  button { background: #21344f; border: 1px solid #405573; border-radius: 7px; font: inherit; font-weight: 600; color: inherit; padding: 6px 12px; cursor: pointer; white-space: nowrap; min-height: 36px; }
+  button:hover { background: #304966; }
+  button:disabled { opacity: .4; cursor: default; }
+  button[aria-pressed=true] { background: #b8d3ff; color: #101a2b; border-color: transparent; }
+  :focus-visible { outline: 2px solid #ffbd88; outline-offset: 2px; }
+  #play { background: #b8d3ff; color: #101a2b; border-color: transparent; min-width: 6em; }
+  output { min-width: 4.5em; text-align: center; color: #d3e2f8; font-variant-numeric: tabular-nums; }
+  #error { text-align: center; color: #ffce9a; margin: 4px; }
+  @media (max-width: 400px) { :root { font-size: 13px; } .row { gap: 5px; } button { padding-inline: 8px; } }
+</style>
+</head>
+<body>
+<main><video controls playsinline muted preload="none" poster="poster.en.webp" src="comparison.en.mp4" aria-label="After a 300ms freeze, the list replaced with the latest 96 trades loses 521 of them, while the list adding 48 at a time in order falls behind the current price and then catches up."></video></main>
+<p id="error" role="alert" hidden>Playback failed. Try the MP4 link in the post.</p>
+<footer hidden>
+  <div class="row">
+    <button id="prev">Previous</button>
+    <button id="play">Play</button>
+    <button id="next">Next</button>
+    <output aria-live="off"></output>
+  </div>
+  <div class="row">
+    <button data-chapter="0">Latest 96</button>
+    <button data-chapter="1">48 in order</button>
+    <button data-chapter="2">Result</button>
+  </div>
+</footer>
+<script>
+  const steps = [0,2,4,5.4,6.8,8.2,11.2,16.2,19.4,21.4,23.4,25.4,28.4,33.4,34.6,35.8,37,38.2,41.4]
+  const chapters = [0,8,18]
+  const get = selector => document.querySelector(selector)
+  const video = get('video')
+  let pending = null
+  const current = () => {
+    const at = (pending ?? video.currentTime) + 0.02
+    return Math.max(0, steps.findLastIndex(t => t <= at))
+  }
+  function update() {
+    const i = current()
+    get('output').textContent = i + 1 + ' / ' + steps.length
+    get('#prev').disabled = i === 0
+    get('#next').disabled = i === steps.length - 1
+    get('#play').textContent = video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause'
+    const chapter = chapters.findLastIndex(first => first <= i)
+    for (const button of document.querySelectorAll('[data-chapter]')) button.setAttribute('aria-pressed', Number(button.dataset.chapter) === chapter)
+  }
+  function start() {
+    get('#error').hidden = true
+    video.play().catch(e => { if (e.name !== 'AbortError') get('#error').hidden = false })
+  }
+  function toggle() { video.paused ? start() : video.pause() }
+  function go(i) {
+    video.pause()
+    const at = steps[i] + 0.01
+    if (video.readyState) video.currentTime = at
+    else {
+      pending = at
+      if (video.networkState !== video.NETWORK_LOADING) video.load()
+    }
+    update()
+  }
+  video.addEventListener('loadeddata', () => {
+    if (pending !== null) video.currentTime = pending
+    pending = null
+    update()
+  })
+  video.addEventListener('error', () => { get('#error').hidden = false })
+  for (const event of ['play', 'pause', 'ended', 'seeked', 'timeupdate']) video.addEventListener(event, update)
+  get('#play').onclick = toggle
+  video.onclick = toggle
+  get('#prev').onclick = () => go(current() - 1)
+  get('#next').onclick = () => go(current() + 1)
+  for (const button of document.querySelectorAll('[data-chapter]')) button.onclick = () => go(chapters[button.dataset.chapter])
+  video.controls = false
+  get('footer').hidden = false
+  update()
+</script>
+</body>
+</html>
