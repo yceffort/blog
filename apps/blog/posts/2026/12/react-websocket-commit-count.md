@@ -2,14 +2,17 @@
 title: '웹소켓 메시지 4,000건에 <em>React</em>는 몇 번 커밋할까'
 tags:
   - react
-  - websocket
+  - web-performance
   - browser
-  - performance
-published: false
-date: 2026-12-26 12:50:00
+  - debugging
+  - async
+published: true
+date: 2026-12-27 19:32:00
 description: '메시지마다 setState를 4,000번 불렀는데 커밋은 602번이었다. requestAnimationFrame으로 121번까지 줄이자 체결은 오히려 한 프레임 늦게 보였다. react-dom 19.2.8의 예약 코드에 카운터를 넣고 크롬 트레이스와 맞춰 보며 두 결과의 이유를 확인했다.'
 series: '증권 체결 화면 만들기'
 seriesOrder: 5
+art:
+  undraw: react
 ---
 
 `setView`를 4,000번 불렀는데 React는 602번만 커밋했다. 웹소켓으로 체결(주식 거래가 성립한 기록) 4,000건을 2초 동안 받으면서 메시지가 올 때마다 상태를 바꾸고, 변경을 DOM에 반영한 횟수(커밋)를 목록 컴포넌트의 `useLayoutEffect`에서 센 결과다. 나는 배치를 켜거나 간격을 정한 적이 없다. 같은 코드를 두 번 더 실행하니 이번에는 572번과 573번이었다.
