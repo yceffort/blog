@@ -3,7 +3,6 @@ title: '<em>Rails</em>가 왜 좋았는지는, 만든 사람이 내려놓고 나
 tags:
   - essay
   - oss
-  - ai
 published: true
 date: 2026-09-28 10:49:47
 description: '10년쯤 전 카카오에서 Rails를 쓰던 주니어가 DHH의 Rails World 2026 키노트를 보고 정리한 생각. Rails의 무대와 DHH의 행보, 손코딩 은퇴 선언이 불편하게 남은 이유, 아직 판단을 배우는 사람에게 빠져 있던 것을 키노트 원문을 근거로 따라가보기'

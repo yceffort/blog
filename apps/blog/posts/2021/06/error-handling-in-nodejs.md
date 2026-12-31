@@ -3,9 +3,7 @@ title: 'Nodejs에서 올바르게 <em>에러 처리</em>하기'
 tags:
   - error-handling
   - nodejs
-  - backend
   - async
-  - javascript
 published: true
 date: 2021-06-05 20:56:10
 updated: 2021-07-05 22:59:09

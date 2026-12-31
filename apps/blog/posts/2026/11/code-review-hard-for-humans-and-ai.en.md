@@ -2,10 +2,8 @@
 title: 'Code Review Is Hard. For People, and <em>for AI Too</em>'
 tags:
   - code-review
-  - software-engineering
-  - essay
   - ai
-  - career
+  - essay
 published: true
 date: 2026-11-10 19:38:00
 description: 'Code review is still hard'

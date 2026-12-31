@@ -4,8 +4,6 @@ tags:
   - memory
   - debugging
   - browser
-  - web-performance
-  - react
 published: true
 date: 2026-11-17 16:39:00
 description: '아이폰에서 긴 글 두 편을 몇 번 오가면 탭이 종료됐다. WebKit이 끝난 View Transition의 스냅샷을 해제하지 않고, React가 넘긴 업데이트 콜백이 그 스냅샷을 가진 객체를 붙잡아 GC로도 회수되지 않는 과정을 측정과 소스로 확인한다'

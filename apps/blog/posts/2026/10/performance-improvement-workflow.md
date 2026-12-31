@@ -3,7 +3,6 @@ title: '성능 개선에서 <em>기법</em>은 짧았고 판단은 길었다: �
 tags:
   - web-performance
   - software-engineering
-  - essay
 published: true
 date: 2026-10-26 17:59:00
 updated: 2026-10-26 20:07:02

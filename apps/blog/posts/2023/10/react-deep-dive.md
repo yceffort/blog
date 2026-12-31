@@ -2,8 +2,6 @@
 title: '<em>모던 리액트 Deep dive</em>가 출간되었습니다.'
 tags:
   - book
-  - essay
-  - career
   - react
 published: true
 date: 2023-10-31 22:38:46

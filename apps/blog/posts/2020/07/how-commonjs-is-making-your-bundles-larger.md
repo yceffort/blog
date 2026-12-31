@@ -3,7 +3,6 @@ title: '왜 <em>CommonJS</em>는 번들사이즈를 크게 하는가?'
 tags:
   - bundler
   - web-performance
-  - javascript
 published: true
 date: 2020-07-05 09:23:12
 updated: 2023-05-30 23:05:21

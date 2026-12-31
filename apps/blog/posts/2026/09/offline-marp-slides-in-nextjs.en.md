@@ -2,10 +2,8 @@
 title: 'Saving Marp Slides from a Next.js App for <em>Offline Use</em>'
 tags:
   - pwa
-  - caching
   - service-worker
-  - browser
-  - nextjs
+  - caching
 published: true
 date: 2026-09-30 11:23:00
 updated: 2026-11-13 10:54:08

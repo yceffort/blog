@@ -3,6 +3,7 @@ title: '그래도 나는 공부를 해야 한다'
 tags:
   - career
   - essay
+  - ai
 art:
   undraw: studying
 published: true

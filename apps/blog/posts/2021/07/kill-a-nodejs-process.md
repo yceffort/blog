@@ -3,8 +3,6 @@ title: 'Nodejs <em>프로세스를 종료</em>시키는 방법'
 tags:
   - nodejs
   - error-handling
-  - backend
-  - javascript
 published: true
 date: 2021-07-16 17:28:35
 updated: 2021-08-31 21:57:41

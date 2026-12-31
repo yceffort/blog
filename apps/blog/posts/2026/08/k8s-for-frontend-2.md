@@ -3,7 +3,6 @@ title: '내 Next.js 앱은 어떻게 <em>파드</em>가 되는가: 컨테이너�
 tags:
   - kubernetes
   - docker
-  - devops
 published: true
 date: 2026-08-05 21:00:00
 updated: 2026-12-16 16:23:28

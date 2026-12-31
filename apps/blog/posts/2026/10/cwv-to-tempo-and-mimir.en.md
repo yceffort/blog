@@ -3,9 +3,7 @@ title: 'Sending the <em>Core Web Vitals</em> of an App Webview to a Shared Obser
 tags:
   - web-performance
   - devops
-  - debugging
   - browser
-  - backend
 published: true
 date: 2026-10-22 11:27:00
 updated: 2026-10-23 13:57:31

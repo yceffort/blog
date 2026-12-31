@@ -2,9 +2,6 @@
 title: '<em>Github actions</em> 요약'
 tags:
   - ci-cd
-  - git
-  - devops
-  - software-engineering
 published: true
 date: 2020-07-23 10:13:11
 updated: 2020-09-29 14:18:46

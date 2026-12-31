@@ -3,7 +3,6 @@ title: 'JSX에서 && 대신에 <em>3항 연산자</em>를 더 선호하는 이�
 tags:
   - react
   - javascript
-  - essay
 published: true
 date: 2020-10-30 23:51:20
 updated: 2022-04-02 10:57:29

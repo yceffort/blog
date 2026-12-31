@@ -3,7 +3,6 @@ title: '블로그를 고친 뒤 <em>첫 화면</em>을 다시 재봤다'
 tags:
   - web-performance
   - blogging
-  - debugging
   - css
 published: true
 date: 2026-09-14 19:00:00

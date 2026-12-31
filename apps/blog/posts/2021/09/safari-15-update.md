@@ -3,7 +3,6 @@ title: '웹 개발자가 본 <em>사파리 15</em>의 변화와 대응'
 tags:
   - browser
   - css
-  - debugging
 published: true
 date: 2021-09-19 17:46:41
 updated: 2021-09-25 17:02:10

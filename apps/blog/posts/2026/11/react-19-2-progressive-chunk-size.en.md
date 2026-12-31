@@ -4,8 +4,6 @@ tags:
   - react
   - debugging
   - nextjs
-  - blogging
-  - html
 published: true
 date: 2026-11-09 19:27:00
 updated: 2026-11-09 19:39:31

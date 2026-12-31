@@ -1,11 +1,9 @@
 ---
 title: '탭 인디케이터를 <em>left</em>로 움직이면 목록을 렌더링하는 0.3초 동안 멈춘다'
 tags:
-  - browser
-  - web-performance
   - animation
   - css
-  - debugging
+  - web-performance
 published: true
 date: 2026-12-01 10:59:00
 description: '목록 렌더링이 메인 스레드를 300ms 잡는 동안에도 탭 인디케이터가 끝까지 움직이게 구현하는 방법. left와 width 전환이 멈추는 이유, transform 전환과 그 전제, 레이어 힌트가 바꾸지 못하는 것, 탭 위치를 읽는 시점과 ResizeObserver'

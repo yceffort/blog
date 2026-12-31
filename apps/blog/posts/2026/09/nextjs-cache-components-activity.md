@@ -3,7 +3,6 @@ title: '떠난 페이지는 죽지 않고 숨는다: Next.js <em>cacheComponents
 tags:
   - nextjs
   - react
-  - debugging
   - caching
 published: true
 date: 2026-09-26 22:00:00

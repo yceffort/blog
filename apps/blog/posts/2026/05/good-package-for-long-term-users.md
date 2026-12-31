@@ -2,7 +2,6 @@
 title: '<em>오래 쓸 수 있는 패키지</em>는 무엇이 다른가'
 tags:
   - npm
-  - essay
   - oss
   - software-engineering
 published: true

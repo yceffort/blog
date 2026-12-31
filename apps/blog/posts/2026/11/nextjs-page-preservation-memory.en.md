@@ -3,9 +3,7 @@ title: "Why Did Next.js's <em>Last Three</em> Leave Nine Posts Behind?"
 tags:
   - nextjs
   - memory
-  - web-performance
   - caching
-  - debugging
 published: true
 date: 2026-11-14 18:29:00
 series: 'Page Preservation in Next.js'

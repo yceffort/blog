@@ -1,11 +1,9 @@
 ---
 title: 'Animating a Tab Indicator with <em>left</em> Stalls It for the 0.3s the List Takes to Render'
 tags:
-  - browser
-  - web-performance
   - animation
   - css
-  - debugging
+  - web-performance
 published: true
 date: 2026-12-01 10:59:00
 description: 'How to build a tab indicator that keeps moving while list rendering holds the main thread for 300ms. Why left and width transitions stall, the transform transition and its precondition, what layer hints cannot change, and when to read tab positions and add a ResizeObserver'

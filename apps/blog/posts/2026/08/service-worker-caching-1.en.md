@@ -3,8 +3,6 @@ title: 'How <em>Service Worker</em> Caching Works: The Proxy, the Lifecycle, and
 tags:
   - service-worker
   - caching
-  - browser
-  - web-performance
   - pwa
 published: true
 date: 2026-08-12 20:00:00

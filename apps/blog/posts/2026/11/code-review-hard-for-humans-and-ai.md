@@ -2,10 +2,8 @@
 title: '코드 리뷰는 어렵다. 사람에게도, <em>AI에게도</em>'
 tags:
   - code-review
-  - software-engineering
-  - essay
   - ai
-  - career
+  - essay
 published: true
 date: 2026-11-10 19:38:00
 description: '코드 리뷰는 여전히 어려워'

@@ -4,7 +4,6 @@ tags:
   - web-performance
   - browser
   - debugging
-  - oss
 published: true
 series: 'Improving number-flow'
 seriesOrder: 3

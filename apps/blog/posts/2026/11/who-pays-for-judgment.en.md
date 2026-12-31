@@ -4,7 +4,6 @@ tags:
   - essay
   - ai
   - career
-  - software-engineering
 published: true
 date: 2026-12-03 11:34:00
 description: 'I said in a talk that judgment remains, yet job postings for the role that made its living from that judgment have fallen 85% since 2021. This essay works out when judgment gets paid for, and what choices are left to people whose judgment does not.'

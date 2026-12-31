@@ -4,8 +4,6 @@ tags:
   - ai
   - essay
   - software-engineering
-  - career
-  - code-review
 published: true
 date: 2026-02-14 12:00:00
 description: 'How does the work of a frontend developer change once AI coding tools arrive? Thoughts centered on writing specs, code review, cognitive debt, decision speed, and the role of senior engineers.'

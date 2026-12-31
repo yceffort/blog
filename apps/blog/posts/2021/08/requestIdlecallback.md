@@ -1,10 +1,8 @@
 ---
 title: '<em>requestIdleCallback</em>으로 최적화하기'
 tags:
-  - web-performance
   - browser
-  - javascript
-  - async
+  - web-performance
 published: true
 date: 2021-08-15 17:24:10
 updated: 2021-09-19 10:57:29

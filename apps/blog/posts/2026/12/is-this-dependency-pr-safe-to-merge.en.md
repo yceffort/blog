@@ -3,8 +3,6 @@ title: 'A Tool for Merging a Flood of Security Patches with <em>Minimal Attentio
 tags:
   - npm
   - security
-  - ai
-  - oss
   - code-review
 published: true
 date: 2026-12-23 15:31:00

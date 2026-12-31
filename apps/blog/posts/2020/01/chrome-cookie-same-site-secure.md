@@ -3,7 +3,6 @@ title: 'Chrome <em>Samesite 쿠키</em> 정책'
 tags:
   - security
   - browser
-  - backend
   - networking
 published: true
 date: 2020-01-09 09:09:03

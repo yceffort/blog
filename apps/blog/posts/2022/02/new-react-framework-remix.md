@@ -2,9 +2,8 @@
 title: '<em>Remix</em> nextjs와 비교하면서 살펴보기'
 tags:
   - nextjs
-  - design-patterns
   - react
-  - backend
+  - design-patterns
 published: true
 date: 2022-02-13 14:16:40
 updated: 2022-03-29 16:47:38

@@ -2,7 +2,6 @@
 title: '<em>타입스크립트 성능</em>을 위한 팁'
 tags:
   - typescript
-  - compiler
 published: true
 date: 2021-03-22 23:14:07
 description: '아무튼 스터디 중임'

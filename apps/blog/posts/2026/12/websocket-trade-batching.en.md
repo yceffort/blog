@@ -2,9 +2,6 @@
 title: 'I Sent Trades in Smaller Pieces, and <em>Even the Current Price</em> Got Later'
 tags:
   - web-performance
-  - browser
-  - debugging
-  - backend
   - networking
 published: true
 date: 2026-12-27 19:31:00

@@ -3,7 +3,6 @@ title: 'How My Next.js App Becomes a <em>Pod</em>: A Record of Opening Up Contai
 tags:
   - kubernetes
   - docker
-  - devops
 published: true
 date: 2026-08-05 21:00:00
 updated: 2026-12-16 16:23:28

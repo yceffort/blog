@@ -3,8 +3,7 @@ title: '<em>OG 스크래핑 서버</em>를 Node.js로 짓는다면 (2): SSRF는 
 tags:
   - security
   - nodejs
-  - backend
-  - networking
+  - web-scraping
 published: true
 date: 2026-08-22 14:00:00
 updated: 2026-08-23 22:39:35

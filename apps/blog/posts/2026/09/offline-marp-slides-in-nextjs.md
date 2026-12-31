@@ -2,10 +2,8 @@
 title: 'Next.js 앱의 Marp 슬라이드를 <em>오프라인</em>에 저장하기'
 tags:
   - pwa
-  - caching
   - service-worker
-  - browser
-  - nextjs
+  - caching
 published: true
 date: 2026-09-30 11:23:00
 updated: 2026-11-13 10:54:08

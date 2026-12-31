@@ -2,7 +2,6 @@
 title: '<em>리액트 인터뷰 가이드</em> 번역본이 출간되었습니다.'
 tags:
   - book
-  - career
   - react
 published: true
 date: 2025-03-21 22:38:46

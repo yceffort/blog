@@ -2,10 +2,8 @@
 title: 'What Web Developers Need to Do About <em>Post-Quantum Cryptography</em>'
 tags:
   - security
-  - devops
-  - backend
   - networking
-  - nodejs
+  - devops
 published: true
 date: 2026-12-06 18:40:00
 description: 'Post-quantum cryptography is back in the spotlight after the December 2026 NSA advisory and announcements from AI companies. This post first explains, in plain terms, what the problem is and what is being debated right now. Then, for web developers who build servers with Node.js and run Linux servers behind Cloudflare or AWS, it separates what everyone should do from what depends on your setup, backed by measurements.'

@@ -2,9 +2,8 @@
 title: 'How Do Pods <em>Terminate</em>? Measuring the Causes and Fixes of Deploy-Time Errors'
 tags:
   - kubernetes
-  - devops
-  - debugging
   - networking
+  - debugging
 published: true
 date: 2026-08-08 23:00:00
 updated: 2026-12-16 16:23:29

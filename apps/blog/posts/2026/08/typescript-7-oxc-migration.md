@@ -2,10 +2,8 @@
 title: '<em>typescript@7</em>을 설치하면 벌어지는 일들: 블로그 모노레포 마이그레이션 기록'
 tags:
   - typescript
-  - blogging
-  - npm
+  - monorepo
   - eslint
-  - debugging
 published: true
 date: 2026-08-10 22:00:00
 description: 'pnpm lint가 12분 32초 걸리던 모노레포에 typescript 7.0.2 넣어보기. 타입체크는 통과했지만 next build가 깨지고 lint가 크래시해서 하루 동안 eslint와 prettier를 oxlint와 oxfmt로 바꾼 결과, 타입 인식을 켜도 1.9초에 끝나는 lint와 그대로인 빌드 시간'

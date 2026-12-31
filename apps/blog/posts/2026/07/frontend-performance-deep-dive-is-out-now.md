@@ -3,9 +3,6 @@ title: '『<em>프런트엔드 성능 최적화 Deep Dive</em>』가 출간되�
 tags:
   - web-performance
   - book
-  - browser
-  - networking
-  - caching
 published: true
 date: 2026-07-22 12:00:00
 description: '🙇🏻‍♂️'

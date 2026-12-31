@@ -3,9 +3,6 @@ title: '더 나은 압축 알고리즘, <em>Brotli</em>'
 tags:
   - web-performance
   - networking
-  - algorithm
-  - devops
-  - backend
 published: true
 date: 2021-01-07 23:57:07
 updated: 2021-01-17 10:57:29

@@ -3,6 +3,7 @@ title: 'I Still Have to Study'
 tags:
   - career
   - essay
+  - ai
 art:
   undraw: studying
 published: true

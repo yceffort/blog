@@ -4,8 +4,6 @@ tags:
   - web-performance
   - animation
   - browser
-  - oss
-  - css
 published: true
 date: 2026-10-07 16:05:00
 updated: 2026-11-02 20:01:38

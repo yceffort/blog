@@ -2,7 +2,6 @@
 title: '<em>Typescript 4.0</em> 릴리즈 노트 '
 tags:
   - typescript
-  - compiler
 published: true
 date: 2020-09-21 13:33:17
 updated: 2020-10-07 14:03:45

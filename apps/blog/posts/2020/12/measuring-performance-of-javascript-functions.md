@@ -2,7 +2,6 @@
 title: '자바스크립트 함수의 <em>성능 측정</em>하기'
 tags:
   - web-performance
-  - browser
   - javascript
 published: true
 date: 2020-12-02 20:44:19

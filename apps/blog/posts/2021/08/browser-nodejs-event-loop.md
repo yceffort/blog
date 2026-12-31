@@ -4,8 +4,6 @@ tags:
   - javascript
   - async
   - nodejs
-  - browser
-  - backend
 published: true
 date: 2021-08-10 22:22:37
 updated: 2026-10-04 15:59:01

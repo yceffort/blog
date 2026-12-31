@@ -3,8 +3,6 @@ title: '오토스케일링은 자동이지만 <em>즉시가 아니다</em>: HPA�
 tags:
   - kubernetes
   - devops
-  - web-performance
-  - backend
 published: true
 date: 2026-08-10 12:00:00
 updated: 2026-12-16 16:23:30

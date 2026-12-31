@@ -2,7 +2,6 @@
 title: 'What makes a <em>package you can keep using for years</em> different'
 tags:
   - npm
-  - essay
   - oss
   - software-engineering
 published: true

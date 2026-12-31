@@ -1,11 +1,9 @@
 ---
 title: '<em>Nodejs 성능 최적화</em>를 위한 방법'
 tags:
-  - memory
-  - web-performance
-  - javascript
   - nodejs
-  - v8
+  - web-performance
+  - memory
 published: true
 date: 2020-11-19 23:22:28
 updated: 2020-11-26 15:55:21

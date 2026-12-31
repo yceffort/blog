@@ -5,9 +5,6 @@ updated: 2021-04-01 00:36:29
 tags:
   - web-performance
   - ci-cd
-  - devops
-  - git
-  - testing
 published: true
 description: '점수의 노예가 되버린 나'
 ---

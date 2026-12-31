@@ -2,10 +2,7 @@
 title: 'nextjs 서버사이드에서 <em>absolute url</em> 가져오기'
 tags:
   - nextjs
-  - backend
   - networking
-  - nodejs
-  - debugging
 published: true
 date: 2021-10-29 17:57:02
 updated: 2021-11-19 10:57:29

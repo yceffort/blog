@@ -3,9 +3,7 @@ title: '<em>코드를 읽거나 설명할 줄 몰라도</em>, 스펙을 만족�
 tags:
   - ai
   - essay
-  - career
   - code-review
-  - software-engineering
 published: true
 date: 2026-06-12
 updated: 2026-10-19 13:52:52

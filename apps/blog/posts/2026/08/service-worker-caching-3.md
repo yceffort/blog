@@ -2,10 +2,8 @@
 title: '<em>서비스 워커</em> 경유 비용 실측: GA4가 답하지 못한 대조군을 랩에서 만들기'
 tags:
   - service-worker
-  - web-performance
   - caching
   - debugging
-  - browser
 published: true
 date: 2026-08-28 20:00:00
 updated: 2026-09-02 19:40:28

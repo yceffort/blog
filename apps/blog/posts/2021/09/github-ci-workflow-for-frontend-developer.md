@@ -2,9 +2,6 @@
 title: '프론트엔드 프로젝트를 위한 <em>github CI workflow</em>'
 tags:
   - ci-cd
-  - git
-  - software-engineering
-  - devops
 published: true
 date: 2021-09-28 21:21:56
 updated: 2021-10-09 21:49:08

@@ -2,10 +2,8 @@
 title: 'Building a <em>Bundle Analyzer</em> with V8 Coverage and Source Maps'
 tags:
   - web-performance
-  - bundler
-  - debugging
-  - algorithm
   - v8
+  - algorithm
 published: true
 date: 2026-09-22 18:00:00
 updated: 2026-11-02 20:01:38

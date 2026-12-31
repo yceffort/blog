@@ -4,8 +4,6 @@ tags:
   - memory
   - nodejs
   - kubernetes
-  - devops
-  - v8
 published: true
 date: 2026-08-03 21:00:00
 updated: 2026-12-16 16:23:30

@@ -4,7 +4,6 @@ tags:
   - essay
   - ai
   - career
-  - software-engineering
 published: true
 date: 2026-12-03 11:34:00
 description: '판단은 남는다고 발표했는데, 그 판단을 직업으로 삼던 직군의 채용 공고는 2021년 이후 85% 줄었다. 판단에 값이 붙는 조건과, 값이 붙지 않는 판단을 가진 사람의 선택을 따져보기'

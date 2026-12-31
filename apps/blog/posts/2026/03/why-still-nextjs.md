@@ -3,8 +3,6 @@ title: '왜 여전히 <em>Next.js</em>를 쓰는가'
 tags:
   - nextjs
   - essay
-  - serverless
-  - oss
 published: true
 date: 2026-03-23 22:00:00
 updated: 2026-03-25 09:29:27

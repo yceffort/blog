@@ -3,7 +3,6 @@ title: '<em>실행하지 않는 JavaScript</em>를 10MiB까지 늘려봤다'
 tags:
   - web-performance
   - javascript
-  - browser
   - bundler
 published: true
 date: 2026-09-16 18:00:00

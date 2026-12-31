@@ -3,7 +3,6 @@ title: '왜 Nodejs <em>ORM</em>을 쓰지 말아야 할까'
 tags:
   - backend
   - nodejs
-  - essay
 published: true
 date: 2021-07-02 19:29:54
 updated: 2021-07-04 10:57:29

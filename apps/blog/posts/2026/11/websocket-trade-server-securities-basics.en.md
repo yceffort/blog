@@ -1,7 +1,6 @@
 ---
 title: 'Where the <em>Fields</em> in a Stock Trade Frame Come From'
 tags:
-  - backend
   - finance
 published: true
 date: 2026-11-21 16:14:00

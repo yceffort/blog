@@ -4,8 +4,6 @@ tags:
   - react
   - nextjs
   - networking
-  - backend
-  - compiler
 published: true
 date: 2026-03-09 22:02:05
 updated: 2026-05-01 16:19:58

@@ -3,8 +3,7 @@ title: 'Self-Hosting <em>Core Web Vitals</em> Collection for a Quiet Blog'
 tags:
   - web-performance
   - devops
-  - debugging
-  - backend
+  - blogging
 published: true
 date: 2026-10-23 13:31:00
 updated: 2026-10-23 20:34:50

@@ -2,7 +2,6 @@
 title: '(함수형으로) 자바스크립트로 HTML 버튼 <em>중복 클릭 방지</em>하기'
 tags:
   - javascript
-  - design-patterns
 published: true
 date: 2020-10-22 23:04:23
 updated: 2020-11-29 18:11:43

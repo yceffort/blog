@@ -3,8 +3,7 @@ title: '방문이 드문 블로그의 <em>핵심 웹 지표</em>를 직접 수�
 tags:
   - web-performance
   - devops
-  - debugging
-  - backend
+  - blogging
 published: true
 date: 2026-10-23 13:31:00
 updated: 2026-10-23 20:34:50

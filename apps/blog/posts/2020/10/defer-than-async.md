@@ -4,7 +4,6 @@ tags:
   - web-performance
   - browser
   - html
-  - javascript
 published: true
 date: 2020-10-20 23:32:39
 updated: 2023-09-05 13:45:23

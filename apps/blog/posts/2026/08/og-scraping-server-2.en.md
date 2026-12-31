@@ -3,8 +3,7 @@ title: 'Building an <em>OG Scraping Server</em> in Node.js (2): How SSRF Gets Th
 tags:
   - security
   - nodejs
-  - backend
-  - networking
+  - web-scraping
 published: true
 date: 2026-08-22 14:00:00
 description: 'A feature where the server opens a URL the user handed it is, by itself, the textbook setup for SSRF. I ran six whitelist bypasses and the five defensive principles that block them on Node. Strip IPv4-mapped by hand and hex notation gets through, and undici lookup hook is never called when the host is an IP literal.'

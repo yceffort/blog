@@ -3,9 +3,7 @@ title: 'AI 시대에 나는 <em>왜 책을 썼을까</em>'
 tags:
   - book
   - essay
-  - career
   - ai
-  - npm
 published: true
 date: 2025-05-30 12:00:02
 description: '🤔'

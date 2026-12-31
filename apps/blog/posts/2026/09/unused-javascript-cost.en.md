@@ -3,7 +3,6 @@ title: 'I Grew <em>Never-Executed JavaScript</em> to 10MiB'
 tags:
   - web-performance
   - javascript
-  - browser
   - bundler
 published: true
 date: 2026-09-16 18:00:00

@@ -3,8 +3,6 @@ title: '<em>2021년 회고</em>'
 tags:
   - career
   - essay
-  - nextjs
-  - software-engineering
 published: true
 date: 2022-01-01 19:32:36
 updated: 2022-01-10 20:54:53

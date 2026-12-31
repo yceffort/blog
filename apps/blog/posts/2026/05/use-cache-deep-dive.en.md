@@ -1,11 +1,9 @@
 ---
 title: "<em>'use cache'</em> Directive Deep Dive: To the End of Cache Boundaries"
 tags:
-  - react
   - nextjs
   - caching
-  - web-performance
-  - backend
+  - react
 published: true
 date: 2026-05-01 19:47:36
 updated: 2026-09-04 23:41:59

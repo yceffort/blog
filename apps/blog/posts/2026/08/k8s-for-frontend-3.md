@@ -3,7 +3,6 @@ title: '<em>트래픽</em>은 어떻게 내 파드에 도착하는가: ClusterIP
 tags:
   - kubernetes
   - networking
-  - devops
   - debugging
 published: true
 date: 2026-08-06 23:00:00

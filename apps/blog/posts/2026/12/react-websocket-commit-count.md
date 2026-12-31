@@ -3,9 +3,7 @@ title: '웹소켓 메시지 4,000건에 <em>React</em>는 몇 번 커밋할까'
 tags:
   - react
   - web-performance
-  - browser
   - debugging
-  - async
 published: true
 date: 2026-12-27 19:32:00
 description: '메시지마다 setState를 4,000번 불렀는데 커밋은 602번이었다. requestAnimationFrame으로 121번까지 줄이자 체결은 오히려 한 프레임 늦게 보였다. react-dom 19.2.8의 예약 코드에 카운터를 넣고 크롬 트레이스와 맞춰 보며 두 결과의 이유를 확인했다.'

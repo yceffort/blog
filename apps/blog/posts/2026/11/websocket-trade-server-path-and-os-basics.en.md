@@ -3,8 +3,6 @@ title: 'The Path a Single Trade Takes to Reach the <em>Browser</em>'
 tags:
   - networking
   - backend
-  - browser
-  - rust
 published: true
 date: 2026-11-23 13:14:00
 updated: 2026-12-27 18:28:42

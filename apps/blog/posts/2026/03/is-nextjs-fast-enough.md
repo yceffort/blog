@@ -3,8 +3,6 @@ title: '<em>Next.js</em>의 성능은 충분히 빠른가'
 tags:
   - nextjs
   - web-performance
-  - react
-  - backend
 published: true
 date: 2026-03-21 22:00:00
 updated: 2026-03-22 21:23:54

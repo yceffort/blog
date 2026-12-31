@@ -2,8 +2,6 @@
 title: '<em>서버 사이드 이벤트</em> (Server Side Events, SSE)'
 tags:
   - networking
-  - backend
-  - async
   - browser
 published: true
 date: 2020-11-17 23:41:26

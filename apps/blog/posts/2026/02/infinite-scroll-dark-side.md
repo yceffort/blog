@@ -3,7 +3,6 @@ title: '<em>Infinite Scroll</em>의 몰락 — Google은 왜 무한 스크롤을
 tags:
   - accessibility
   - web-performance
-  - design-patterns
   - essay
 published: true
 date: 2026-02-21 10:00:00

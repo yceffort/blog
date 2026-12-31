@@ -3,8 +3,6 @@ title: '쏟아지는 보안 패치를 <em>최소한의 주의</em>로 병합하�
 tags:
   - npm
   - security
-  - ai
-  - oss
   - code-review
 published: true
 date: 2026-12-23 15:31:00

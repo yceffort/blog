@@ -3,9 +3,6 @@ title: 'nodejs의 멀티쓰레딩과 <em>worker threads</em>'
 tags:
   - nodejs
   - async
-  - backend
-  - javascript
-  - web-performance
 published: true
 date: 2021-04-15 17:09:10
 updated: 2021-08-31 21:57:41

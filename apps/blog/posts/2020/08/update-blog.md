@@ -2,8 +2,7 @@
 title: '<em>블로그 업데이트</em>에 대한 회고'
 tags:
   - blogging
-  - devops
-  - git
+  - ci-cd
 published: true
 date: 2020-08-31 13:47:56
 updated: 2026-12-24 18:49:41

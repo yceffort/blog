@@ -3,9 +3,7 @@ title: '<em>Rust</em>로 만든 체결 서버: 공유 메모리에서 소켓까�
 tags:
   - backend
   - rust
-  - finance
   - networking
-  - design-patterns
 published: true
 date: 2026-12-03 16:02:00
 series: '증권 체결 웹소켓 서버 만들기'

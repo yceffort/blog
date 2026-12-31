@@ -4,7 +4,6 @@ tags:
   - ai
   - essay
   - software-engineering
-  - career
 published: true
 date: 2026-06-12
 updated: 2026-12-03 11:34:36

@@ -3,7 +3,6 @@ title: '<em>HTTP1 vs HTTP2</em>'
 tags:
   - networking
   - web-performance
-  - backend
 published: true
 date: 2021-05-12 21:04:16
 updated: 2021-05-14 10:57:29

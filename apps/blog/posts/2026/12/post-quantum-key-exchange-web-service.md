@@ -2,10 +2,8 @@
 title: '<em>양자 내성 암호</em>, 웹 개발자가 대응해야 하는 것'
 tags:
   - security
-  - devops
-  - backend
   - networking
-  - nodejs
+  - devops
 published: true
 date: 2026-12-06 18:40:00
 description: '2026년 12월 NSA 권고와 AI 기업들의 발표로 다시 주목받는 양자 내성 암호를, 무엇이 문제이고 지금 무엇이 논란인지부터 쉽게 정리한다. 이어서 Node.js로 서버를 만들고 Cloudflare나 AWS 뒤에 리눅스 서버를 두는 웹 개발자가 누구나 할 일과 구성에 따라 할 일을 실측과 함께 나눠 정리한다.'

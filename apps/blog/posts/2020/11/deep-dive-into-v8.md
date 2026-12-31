@@ -3,9 +3,7 @@ title: '<em>V8 엔진</em>에 대해 가볍게 살펴보기'
 tags:
   - v8
   - compiler
-  - javascript
   - memory
-  - web-performance
 published: true
 date: 2020-11-27 10:57:07
 updated: 2020-12-17 16:12:42

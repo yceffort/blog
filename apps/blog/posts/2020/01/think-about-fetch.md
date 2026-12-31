@@ -3,7 +3,6 @@ title: '자바스크립트에서 http 요청하기 - <em>fetch</em>에 대한 �
 tags:
   - networking
   - async
-  - javascript
   - browser
 published: true
 date: 2020-01-22 03:57:45

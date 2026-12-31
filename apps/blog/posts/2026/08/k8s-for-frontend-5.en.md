@@ -3,8 +3,6 @@ title: "Autoscaling Is Automatic but <em>Not Instant</em>: HPA's Timeline, Measu
 tags:
   - kubernetes
   - devops
-  - web-performance
-  - backend
 published: true
 date: 2026-08-10 12:00:00
 updated: 2026-12-16 16:23:30

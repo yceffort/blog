@@ -3,7 +3,6 @@ title: 'In Performance Work, the <em>Techniques</em> Were Short and the Judgment
 tags:
   - web-performance
   - software-engineering
-  - essay
 published: true
 date: 2026-10-26 17:59:00
 updated: 2026-10-26 20:07:02

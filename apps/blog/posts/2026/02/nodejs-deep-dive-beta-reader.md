@@ -3,9 +3,6 @@ title: '<em>Node.js Deep Dive</em> (가제) 베타 리더를 모십니다.'
 tags:
   - nodejs
   - book
-  - backend
-  - async
-  - v8
 published: true
 featured: true
 date: 2026-02-19 22:00:00

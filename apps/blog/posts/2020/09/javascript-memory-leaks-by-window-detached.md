@@ -2,9 +2,8 @@
 title: '<em>detached window</em>로 인한 자바스크립트 메모리 누수'
 tags:
   - memory
-  - javascript
   - browser
-  - debugging
+  - javascript
 published: true
 date: 2020-09-29 23:43:18
 updated: 2022-06-27 23:03:06

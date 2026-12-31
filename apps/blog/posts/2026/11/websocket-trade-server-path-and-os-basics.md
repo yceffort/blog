@@ -3,8 +3,6 @@ title: '체결 한 건은 어떤 길로 <em>브라우저</em>까지 오는가'
 tags:
   - networking
   - backend
-  - browser
-  - rust
 published: true
 date: 2026-11-23 13:14:00
 updated: 2026-12-27 18:28:42

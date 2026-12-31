@@ -3,9 +3,7 @@ title: 'Which Element Caused This Blog''s <em>CLS</em>'
 tags:
   - web-performance
   - debugging
-  - blogging
   - browser
-  - css
 published: true
 date: 2026-11-16 22:15:00
 description: 'Two causes found through the shifted elements recorded alongside CLS values: a decorative element that follows the cursor and was counted as a layout shift, and a home page list that pushed the footer down while the overall p75 stayed at 0.000. Both were confirmed with field data and lab reproductions.'

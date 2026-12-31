@@ -4,8 +4,6 @@ tags:
   - nextjs
   - serverless
   - oss
-  - devops
-  - backend
 published: true
 date: 2026-03-17 20:07:31
 description: 'What question does vinext really ask?'

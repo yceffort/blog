@@ -3,7 +3,6 @@ title: 'Nodejs에서 <em>로깅</em>하기'
 tags:
   - nodejs
   - backend
-  - devops
 published: true
 date: 2021-02-26 19:56:41
 description: '어쩌다 보니 nodejs도 하고 있🤣'

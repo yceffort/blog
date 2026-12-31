@@ -1,11 +1,9 @@
 ---
 title: '현재가는 맞는데, <em>1분봉</em>의 윗꼬리는 어디로 갔을까'
 tags:
-  - debugging
-  - browser
-  - web-performance
   - finance
   - algorithm
+  - web-performance
 published: true
 date: 2026-12-27 19:29:00
 description: '웹소켓으로 초당 30건씩 같은 체결을 보냈는데 발행 간격에 따라 음봉이 양봉으로 바뀌었다. 체결을 집계하는 시점과 화면을 갱신하는 시점을 바꿔 가며 차트의 정확도와 브라우저의 작업 시간을 측정했다.'

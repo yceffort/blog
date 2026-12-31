@@ -3,9 +3,7 @@ title: '블로그의 JavaScript가 <em>언제 실행되는지</em> 추적해보�
 tags:
   - web-performance
   - bundler
-  - blogging
   - debugging
-  - rust
 published: true
 date: 2026-09-22 18:00:00
 updated: 2026-09-26 22:03:16

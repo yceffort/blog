@@ -3,7 +3,6 @@ title: '<em>리액트 서버 컴포넌트</em>의 동작 방식'
 tags:
   - react
   - design-patterns
-  - web-performance
   - nextjs
 published: true
 date: 2022-01-29 18:42:50

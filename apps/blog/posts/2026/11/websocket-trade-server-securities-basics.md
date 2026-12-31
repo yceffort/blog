@@ -1,7 +1,6 @@
 ---
 title: '주식 체결 프레임의 <em>필드</em>는 어디서 오는가'
 tags:
-  - backend
   - finance
 published: true
 date: 2026-11-21 16:14:00

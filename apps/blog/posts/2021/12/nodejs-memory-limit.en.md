@@ -4,8 +4,6 @@ tags:
   - memory
   - nodejs
   - v8
-  - debugging
-  - backend
 published: true
 date: 2021-12-13 19:21:45
 description: "A look at V8's generational garbage collection, adjusting heap memory limits, and practical ways to diagnose memory leaks."

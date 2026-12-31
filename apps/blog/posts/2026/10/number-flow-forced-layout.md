@@ -4,7 +4,6 @@ tags:
   - web-performance
   - browser
   - debugging
-  - oss
 published: true
 series: 'number-flow 개선기'
 seriesOrder: 3

@@ -2,7 +2,6 @@
 title: '<em>애플 단축어</em>와 GCP로 내 건강정보 업로드하기'
 tags:
   - serverless
-  - backend
 published: true
 date: 2021-03-17 23:19:59
 updated: 2021-03-19 19:26:08

@@ -3,7 +3,6 @@ title: 'Porting <em>number-flow</em> to Old Browsers: Five Decisions and Two Rev
 tags:
   - browser
   - animation
-  - oss
   - css
 published: true
 series: 'Improving number-flow'

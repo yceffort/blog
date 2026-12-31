@@ -3,7 +3,6 @@ title: '<em>reduce에 spread</em> 를 쓰면 안되는 이유'
 tags:
   - javascript
   - web-performance
-  - algorithm
 published: true
 date: 2021-06-22 17:35:37
 updated: 2022-08-17 21:09:20

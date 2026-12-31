@@ -3,9 +3,7 @@ title: "If the Code Meets Spec and the Bugs Get Fixed, Does It Matter That <em>Y
 tags:
   - ai
   - essay
-  - career
   - code-review
-  - software-engineering
 published: true
 date: 2026-06-12
 description: 'If the spec is satisfied and the bugs get fixed, do you still need to be able to read the code? This essay weighs the argument that you do not and the weak points in its premises, then lays out what you need to understand when you stop reading code directly and what juniors should aim for.'

@@ -3,8 +3,6 @@ title: '비동기 리소스 (async resources)와 비동기 훅 (<em>async hooks<
 tags:
   - nodejs
   - async
-  - backend
-  - javascript
   - debugging
 published: true
 date: 2021-08-14 00:20:56

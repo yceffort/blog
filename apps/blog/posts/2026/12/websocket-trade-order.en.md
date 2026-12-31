@@ -1,7 +1,6 @@
 ---
 title: 'Is the Last Trade You Receive over WebSocket the <em>Most Recent Trade</em>?'
 tags:
-  - debugging
   - networking
   - finance
   - algorithm

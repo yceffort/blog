@@ -3,7 +3,6 @@ title: 'Showing 2,000 <em>Trades</em> per Second on Screen Without Skipping One'
 tags:
   - browser
   - web-performance
-  - debugging
 published: true
 date: 2026-12-27 19:30:00
 description: 'I stored all 8,000 trades received over WebSocket, but found only 5,116 of them in the screen recording. I counted how many trades can land in one frame using a sample of Apple trades on Nasdaq, and checked which trades drop out of the list when the browser freezes for 300ms and starts drawing again.'

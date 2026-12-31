@@ -3,7 +3,6 @@ title: '<em>프론트엔드</em>는 어디서 왔고, 에이전트 이후 어디
 tags:
   - essay
   - ai
-  - design-patterns
   - career
 published: true
 date: 2026-07-22 10:00:00

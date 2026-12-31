@@ -2,8 +2,6 @@
 title: '<em>nextjs</em>를 적용하면서 알게 된 사실들'
 tags:
   - nextjs
-  - debugging
-  - react
 published: true
 date: 2021-12-20 16:55:17
 updated: 2022-03-29 16:47:38

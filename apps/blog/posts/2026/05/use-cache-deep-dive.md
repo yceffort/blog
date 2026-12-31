@@ -1,11 +1,9 @@
 ---
 title: "<em>'use cache'</em> 디렉티브 딥다이브: 캐시 경계의 끝까지"
 tags:
-  - react
   - nextjs
   - caching
-  - web-performance
-  - backend
+  - react
 published: true
 date: 2026-05-01 19:47:20
 updated: 2026-09-04 23:41:59

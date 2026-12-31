@@ -3,7 +3,6 @@ title: '리액트 18에서 변경될 새로운 <em>SSR 아키텍쳐</em>'
 tags:
   - react
   - web-performance
-  - design-patterns
   - async
 published: true
 date: 2021-09-25 17:24:06

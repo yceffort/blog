@@ -3,8 +3,6 @@ title: 'How to Efficiently Process <em>Massive JSON Responses</em>'
 tags:
   - web-performance
   - memory
-  - async
-  - backend
   - javascript
 published: true
 date: 2026-01-11 15:00:00

@@ -4,8 +4,6 @@ tags:
   - service-worker
   - caching
   - nextjs
-  - pwa
-  - web-performance
 published: true
 date: 2026-08-27 20:00:00
 updated: 2026-09-02 18:48:34

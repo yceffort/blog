@@ -4,8 +4,6 @@ tags:
   - oss
   - ai
   - essay
-  - software-engineering
-  - rust
 published: true
 date: 2026-05-15 02:00:00
 updated: 2026-05-19 17:01:44

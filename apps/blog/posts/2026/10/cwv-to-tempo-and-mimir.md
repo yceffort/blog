@@ -3,9 +3,7 @@ title: '앱 웹뷰의 <em>핵심 웹 지표</em>를 공용 관측 인프라로 �
 tags:
   - web-performance
   - devops
-  - debugging
   - browser
-  - backend
 published: true
 date: 2026-10-22 11:27:00
 updated: 2026-10-23 13:57:31

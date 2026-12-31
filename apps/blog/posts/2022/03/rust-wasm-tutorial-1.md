@@ -3,8 +3,6 @@ title: 'Rust로 <em>web assembly</em> 만들어보기 (1) - Web Assembly란 무�
 tags:
   - webassembly
   - rust
-  - web-performance
-  - browser
 published: true
 date: 2022-03-07 19:27:19
 updated: 2022-04-07 23:28:49

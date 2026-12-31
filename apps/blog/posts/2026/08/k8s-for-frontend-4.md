@@ -2,9 +2,8 @@
 title: '파드는 어떻게 <em>종료</em>되는가: 배포 중 에러의 원인과 해결을 실측한 기록'
 tags:
   - kubernetes
-  - devops
-  - debugging
   - networking
+  - debugging
 published: true
 date: 2026-08-08 23:00:00
 updated: 2026-12-16 16:23:29

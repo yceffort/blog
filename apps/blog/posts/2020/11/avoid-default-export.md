@@ -2,7 +2,6 @@
 title: '<em>export default</em>를 쓰지 말아야 할 이유'
 tags:
   - javascript
-  - bundler
 published: true
 date: 2020-11-09 23:05:08
 updated: 2022-04-07 23:31:46

@@ -3,7 +3,8 @@ title: 'typescript <em>debounce</em>'
 date: 2019-10-14 06:17:00
 published: true
 tags:
-  - web-performance
+  - typescript
+  - javascript
 description: '> Creates a debounced function that delays invoking func until
   after wait milliseconds have elapsed since the last time the debounced
   function was invoked. The debounced function comes with a cancel m...'

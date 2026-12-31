@@ -4,8 +4,6 @@ tags:
   - essay
   - ai
   - career
-  - software-engineering
-  - code-review
 published: true
 date: 2026-06-21 11:00:00
 updated: 2026-10-19 13:52:52

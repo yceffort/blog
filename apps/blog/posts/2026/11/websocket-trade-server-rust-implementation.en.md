@@ -3,9 +3,7 @@ title: 'A Trade Server Built in <em>Rust</em>: From Shared Memory to the Socket'
 tags:
   - backend
   - rust
-  - finance
   - networking
-  - design-patterns
 published: true
 date: 2026-12-03 16:02:00
 series: 'Building a Stock Trade WebSocket Server'

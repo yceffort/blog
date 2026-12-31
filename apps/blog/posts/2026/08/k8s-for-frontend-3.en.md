@@ -3,7 +3,6 @@ title: 'How Does <em>Traffic</em> Reach My Pod? From ClusterIP to port-forward'
 tags:
   - kubernetes
   - networking
-  - devops
   - debugging
 published: true
 date: 2026-08-06 23:00:00

@@ -2,9 +2,6 @@
 title: '체결을 나눠 보냈더니 <em>현재가까지</em> 늦어졌다'
 tags:
   - web-performance
-  - browser
-  - debugging
-  - backend
   - networking
 published: true
 date: 2026-12-27 19:31:00

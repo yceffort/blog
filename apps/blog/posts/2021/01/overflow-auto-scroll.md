@@ -3,7 +3,6 @@ title: '<em>overflow: auto vs overflow: scroll</em> 왜 윈도우에서만 쓸�
 tags:
   - css
   - browser
-  - debugging
 published: true
 date: 2021-01-14 22:40:55
 updated: 2021-01-15 23:20:35

@@ -2,7 +2,6 @@
 title: '자바스크립트의 <em>비용</em>'
 tags:
   - web-performance
-  - javascript
   - browser
   - v8
 published: true

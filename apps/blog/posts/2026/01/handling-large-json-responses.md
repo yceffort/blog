@@ -3,8 +3,6 @@ title: '<em>거대한 JSON 응답</em>을 효율적으로 처리하는 방법'
 tags:
   - web-performance
   - memory
-  - async
-  - backend
   - javascript
 published: true
 date: 2026-01-11 15:00:00

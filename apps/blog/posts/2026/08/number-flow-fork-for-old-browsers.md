@@ -3,7 +3,6 @@ title: '<em>number-flow</em>를 구형 브라우저로 이식하기: 다섯 가�
 tags:
   - browser
   - animation
-  - oss
   - css
 published: true
 series: 'number-flow 개선기'

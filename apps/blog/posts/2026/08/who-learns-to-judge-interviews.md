@@ -1,11 +1,7 @@
 ---
 title: '책을 쓰고 있습니다: 『<em>남은 판단은 누가 배우는가</em>』 인터뷰와 베타리더 모집이 마감되었습니다'
 tags:
-  - ai
   - book
-  - career
-  - software-engineering
-  - essay
 published: true
 featured: false
 date: 2026-08-10 13:00:00

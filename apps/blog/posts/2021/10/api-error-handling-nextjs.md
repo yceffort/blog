@@ -3,8 +3,6 @@ title: '클라이언트 서버 모두에서 nextjs에서 <em>api에러 핸들링
 tags:
   - error-handling
   - nextjs
-  - design-patterns
-  - react
 published: true
 date: 2021-10-22 18:30:22
 updated: 2021-10-25 10:57:29

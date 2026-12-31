@@ -2,10 +2,8 @@
 title: 'What Happens When You Install <em>typescript@7</em>: A Blog Monorepo Migration Log'
 tags:
   - typescript
-  - blogging
-  - npm
+  - monorepo
   - eslint
-  - debugging
 published: true
 date: 2026-08-10 22:00:00
 description: 'I dropped typescript 7.0.2 into a monorepo where pnpm lint took 12 minutes 32 seconds. Type checking passed, but next build broke and lint crashed, so I spent a day swapping eslint and prettier for oxlint and oxfmt. Lint now finishes in 1.9 seconds even with type-aware rules, and the build takes as long as before.'

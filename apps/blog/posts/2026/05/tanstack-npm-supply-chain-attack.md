@@ -2,10 +2,8 @@
 title: '<em>TanStack</em> npm 공급망 공격 분석: pull_request_target은 왜 위험한가'
 tags:
   - security
-  - ci-cd
   - npm
-  - oss
-  - git
+  - ci-cd
 published: true
 date: 2026-05-16 12:00:00
 updated: 2026-05-17 00:30:39

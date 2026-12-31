@@ -4,8 +4,6 @@ tags:
   - nextjs
   - caching
   - web-performance
-  - react
-  - design-patterns
 published: true
 date: 2025-12-24 10:00:00
 description: 'Exploring the four cache layers of the Next.js App Router'

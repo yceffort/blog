@@ -4,7 +4,6 @@ tags:
   - animation
   - web-performance
   - debugging
-  - browser
 published: true
 date: 2026-08-15 20:00:00
 updated: 2026-08-22 22:03:23

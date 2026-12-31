@@ -3,9 +3,7 @@ title: '블로그의 마크다운 파이프라인을 <em>Rust/WASM</em>으로 �
 tags:
   - rust
   - markdown
-  - blogging
   - webassembly
-  - web-performance
 published: true
 date: 2026-09-14 15:00:00
 updated: 2026-10-07 18:20:51

@@ -1,7 +1,6 @@
 ---
 title: '웹소켓에서 마지막으로 받은 체결이 <em>가장 최근 체결</em>일까'
 tags:
-  - debugging
   - networking
   - finance
   - algorithm

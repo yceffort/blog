@@ -2,7 +2,6 @@
 title: '<em>https://research.yceffort.kr/</em> 를 오픈했습니다'
 tags:
   - blogging
-  - markdown
 published: true
 date: 2025-03-26 10:12:30
 updated: 2025-03-28 12:12:27

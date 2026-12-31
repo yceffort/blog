@@ -4,7 +4,6 @@ tags:
   - browser
   - caching
   - web-performance
-  - javascript
 published: true
 date: 2020-11-26 13:09:01
 description: '항상 브라우저에 감사하십시오 frontend developers.'

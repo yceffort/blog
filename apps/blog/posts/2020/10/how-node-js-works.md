@@ -4,8 +4,6 @@ category: nodejs
 tags:
   - nodejs
   - async
-  - backend
-  - design-patterns
 published: true
 date: 2020-10-06 21:35:47
 updated: 2020-10-07 14:03:45

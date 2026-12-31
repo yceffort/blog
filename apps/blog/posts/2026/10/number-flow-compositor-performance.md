@@ -4,8 +4,6 @@ tags:
   - web-performance
   - animation
   - browser
-  - oss
-  - css
 published: true
 date: 2026-10-07 16:05:00
 description: '구형 브라우저를 지원하려고 만든 number-flow 포크에서, 모던 브라우저에서도 매 프레임 스타일을 다시 계산하던 애니메이션. 0.2.0에서 가산 합성으로 만들던 움직임을 transform과 opacity 키프레임으로 옮긴 과정과, 마스크와 인터럽트에 남은 비용'

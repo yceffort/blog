@@ -3,7 +3,6 @@ title: 'The Downfall of <em>Infinite Scroll</em> — Why Google Removed Infinite
 tags:
   - accessibility
   - web-performance
-  - design-patterns
   - essay
 published: true
 date: 2026-02-21 10:00:00

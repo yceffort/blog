@@ -2,10 +2,6 @@
 title: '『<em>남은 판단은 누가 배우는가</em>』 베타리더 모집이 마감되었습니다'
 tags:
   - book
-  - ai
-  - career
-  - essay
-  - software-engineering
 published: true
 featured: false
 date: 2026-09-09 19:00:00

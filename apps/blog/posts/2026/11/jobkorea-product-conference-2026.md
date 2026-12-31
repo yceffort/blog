@@ -1,7 +1,6 @@
 ---
 title: '<em>잡코리아 프로덕트 컨퍼런스</em>에서 발표합니다'
 tags:
-  - ai
   - career
 published: true
 date: 2026-11-11 12:35:00

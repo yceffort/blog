@@ -3,9 +3,6 @@ title: 'Seeking Beta Readers for <em>Node.js Deep Dive</em> (Working Title)'
 tags:
   - nodejs
   - book
-  - backend
-  - async
-  - v8
 published: true
 featured: true
 date: 2026-02-19 22:00:00

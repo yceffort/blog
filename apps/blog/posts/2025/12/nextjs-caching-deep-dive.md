@@ -4,8 +4,6 @@ tags:
   - nextjs
   - caching
   - web-performance
-  - react
-  - design-patterns
 published: true
 date: 2025-12-24 10:00:00
 updated: 2026-05-01 20:57:04

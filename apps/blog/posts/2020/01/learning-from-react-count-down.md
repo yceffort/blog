@@ -3,9 +3,7 @@ title: 'React count down에서 배운 <em>event-emitter 와 requestAnimationFram
 tags:
   - javascript
   - browser
-  - web-performance
   - async
-  - react
 published: true
 date: 2020-01-15 04:32:32
 description:

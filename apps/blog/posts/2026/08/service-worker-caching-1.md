@@ -3,8 +3,6 @@ title: '<em>서비스 워커</em> 캐싱의 동작 원리: 프록시, 라이프�
 tags:
   - service-worker
   - caching
-  - browser
-  - web-performance
   - pwa
 published: true
 date: 2026-08-12 20:00:00

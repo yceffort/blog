@@ -3,7 +3,6 @@ title: "Pages You Leave Don't Die, They Hide: Next.js <em>cacheComponents</em> a
 tags:
   - nextjs
   - react
-  - debugging
   - caching
 published: true
 date: 2026-09-26 22:00:00

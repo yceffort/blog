@@ -3,8 +3,6 @@ title: 'Is <em>Next.js</em> Fast Enough?'
 tags:
   - nextjs
   - web-performance
-  - react
-  - backend
 published: true
 date: 2026-03-21 22:00:00
 description: 'The uncomfortable truth benchmarks reveal'

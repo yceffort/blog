@@ -2,7 +2,6 @@
 title: '새로 바뀐 <em>네이버 메인</em> 훔쳐보기'
 tags:
   - debugging
-  - react
 published: true
 date: 2023-05-30 14:51:26
 updated: 2023-07-05 21:11:46

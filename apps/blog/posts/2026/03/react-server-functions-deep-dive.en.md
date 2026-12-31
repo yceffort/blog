@@ -4,8 +4,6 @@ tags:
   - react
   - nextjs
   - networking
-  - backend
-  - compiler
 published: true
 date: 2026-03-09 22:02:05
 description: 'What happens behind a single line of "use server"?'

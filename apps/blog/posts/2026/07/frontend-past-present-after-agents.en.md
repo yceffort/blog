@@ -3,7 +3,6 @@ title: 'Where <em>Frontend</em> Came From, and Where It Goes After Agents'
 tags:
   - essay
   - ai
-  - design-patterns
   - career
 published: true
 date: 2026-07-22 10:00:00

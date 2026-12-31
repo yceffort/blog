@@ -3,9 +3,6 @@ title: 'The Rise and Fall of Next.js <em>Edge Runtime</em>'
 tags:
   - nextjs
   - serverless
-  - backend
-  - essay
-  - web-performance
 published: true
 date: 2026-03-16 16:24:02
 description: 'Hey Edge Middleware, how have you been?'

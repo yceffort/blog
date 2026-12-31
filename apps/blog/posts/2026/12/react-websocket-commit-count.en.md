@@ -3,9 +3,7 @@ title: 'How Many Times Does <em>React</em> Commit for 4,000 WebSocket Messages?'
 tags:
   - react
   - web-performance
-  - browser
   - debugging
-  - async
 published: true
 date: 2026-12-27 19:32:00
 description: 'I called setState 4,000 times, once per message, and there were 602 commits. When I cut that to 121 with requestAnimationFrame, trades actually appeared one frame later. I put counters in the scheduling code of react-dom 19.2.8 and matched them against a Chrome trace to find the reason for both results.'

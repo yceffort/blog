@@ -3,9 +3,7 @@ title: 'Next.js의 <em>최근 3개</em>는 왜 글 9개를 남겼을까'
 tags:
   - nextjs
   - memory
-  - web-performance
   - caching
-  - debugging
 published: true
 date: 2026-11-14 18:29:00
 series: 'Next.js의 페이지 보존'

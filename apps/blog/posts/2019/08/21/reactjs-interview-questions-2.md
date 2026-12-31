@@ -6,7 +6,6 @@ published: true
 tags:
   - react
   - career
-  - testing
   - state-management
 description: '[목차](/2019/08/13/reactjs-interview-questions/) # table of
   contents  ```toc tight: true, from-heading: 2 to-heading: 3 ```  ## React

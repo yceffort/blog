@@ -3,9 +3,7 @@ title: 'Whose <em>React</em> Is It?'
 tags:
   - oss
   - react
-  - software-engineering
   - essay
-  - nextjs
 published: true
 date: 2026-03-19 23:30:00
 description: 'The questions React Foundation must answer'

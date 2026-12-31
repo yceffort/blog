@@ -3,8 +3,6 @@ title: '<em>z-index: 1</em>이 Chrome의 레이어 합치기를 느리게 만드
 tags:
   - browser
   - web-performance
-  - debugging
-  - algorithm
   - css
 published: true
 date: 2026-11-21 22:15:00

@@ -3,9 +3,7 @@ title: '<em>드롭인 호환</em>의 진짜 비용: markdownlint-cli2를 Rust로
 tags:
   - rust
   - markdown
-  - oss
   - compiler
-  - eslint
 published: true
 date: 2026-09-08 21:00:00
 description: 'markdownlint-cli2를 Rust로 옮겨 블로그 저장소의 진단 264,114건을 바이트 단위로 맞추기. 규칙 51개를 하루 만에 옮긴 뒤 실제로 바꿔 쓸 수 있는 도구가 되기까지 걸린 보름. 그 사이 37배 빠른 파서를 포기한 이유, 잘못 해석했던 성능 측정, 적대 리뷰로 더 찾은 호환 차이 11건'

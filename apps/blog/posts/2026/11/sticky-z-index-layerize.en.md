@@ -3,8 +3,6 @@ title: 'When <em>z-index: 1</em> Slows Down Layer Merging in Chrome'
 tags:
   - browser
   - web-performance
-  - debugging
-  - algorithm
   - css
 published: true
 date: 2026-11-21 22:15:00

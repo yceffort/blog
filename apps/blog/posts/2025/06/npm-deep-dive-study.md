@@ -1,7 +1,6 @@
 ---
 title: '『<em>npm Deep Dive</em>』 스터디원 모집중입니다!'
 tags:
-  - career
   - book
 published: true
 date: 2025-06-09 11:17:11

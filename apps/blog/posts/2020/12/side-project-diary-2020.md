@@ -1,10 +1,8 @@
 ---
 title: '2020년 <em>사이드 프로젝트</em> 회고'
 tags:
+  - essay
   - nextjs
-  - backend
-  - serverless
-  - react
 published: true
 date: 2020-12-15 23:24:36
 updated: 2020-12-17 16:12:42

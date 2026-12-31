@@ -4,8 +4,6 @@ tags:
   - security
   - npm
   - oss
-  - essay
-  - software-engineering
 published: true
 date: 2022-01-17 08:09:50
 description: '다이나믹하게 시작하는 2022년'

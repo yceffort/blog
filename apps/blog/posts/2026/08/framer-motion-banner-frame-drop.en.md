@@ -4,7 +4,6 @@ tags:
   - animation
   - web-performance
   - debugging
-  - browser
 published: true
 date: 2026-08-15 20:00:00
 description: 'A banner built with framer-motion made the entire home screen stutter for the 0.6 seconds it took to open. My guess at the cause from reading the code was overturned twice by measurement, and in the end a single easing function removed the reflow.'

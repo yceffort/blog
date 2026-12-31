@@ -1,11 +1,9 @@
 ---
 title: 'The Current Price Is Right, So Where Did the <em>One-Minute Candle</em> Lose Its Upper Wick?'
 tags:
-  - debugging
-  - browser
-  - web-performance
   - finance
   - algorithm
+  - web-performance
 published: true
 date: 2026-12-27 19:29:00
 description: 'I sent the same trades over WebSocket at 30 per second, and depending on the publishing interval a down candle turned into an up candle. I changed when trades are aggregated and when the screen is updated, and measured the accuracy of the chart and how long the browser worked.'

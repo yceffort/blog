@@ -2,10 +2,8 @@
 title: '<em>OG 스크래핑 서버</em>를 Node.js로 짓는다면 (1): 런타임 선택부터 에러율과 지연까지'
 tags:
   - web-scraping
-  - backend
   - nodejs
-  - networking
-  - error-handling
+  - backend
 published: true
 date: 2026-08-22 13:30:00
 updated: 2026-08-23 22:39:35

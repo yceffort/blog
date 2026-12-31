@@ -1,10 +1,8 @@
 ---
 title: '3부) 왜 <em>esmodule</em> 이어야 하는가?'
 tags:
-  - npm
   - nodejs
   - javascript
-  - essay
 published: true
 date: 2023-06-02 14:23:28
 updated: 2023-06-14 18:34:38

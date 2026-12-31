@@ -2,10 +2,8 @@
 title: 'V8 커버리지와 소스맵으로 <em>번들 분석기</em> 만들기'
 tags:
   - web-performance
-  - bundler
-  - debugging
-  - algorithm
   - v8
+  - algorithm
 published: true
 date: 2026-09-22 18:00:00
 description: '추석맞이 뻘짓 대작전 2탄: 여러차례 삽질에 막힌 V8 커버리지 분석기 제작기.'

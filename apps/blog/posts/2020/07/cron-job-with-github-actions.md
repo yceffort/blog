@@ -1,9 +1,7 @@
 ---
 title: '<em>Github 액션</em>으로 스케쥴링 작업하기'
 tags:
-  - git
   - ci-cd
-  - devops
 published: true
 date: 2020-07-16 04:55:31
 description:

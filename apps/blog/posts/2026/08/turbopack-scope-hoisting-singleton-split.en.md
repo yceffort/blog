@@ -4,8 +4,6 @@ tags:
   - debugging
   - bundler
   - nextjs
-  - compiler
-  - javascript
 published: true
 date: 2026-08-19 12:00:00
 description: 'In a Next.js 16 Turbopack production build, a module-scope singleton became two live instances at runtime. Inside the same synchronous block, one condition contradicted the other, and responses that arrived in 30ms still timed out. I found the cause by following a partial scope hoisting merge and a circular import through the bundle output, and confirmed the same bug had already been fixed upstream.'

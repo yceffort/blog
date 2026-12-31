@@ -2,10 +2,8 @@
 title: 'Measuring the Cost of Going Through a <em>Service Worker</em>: Building in the Lab the Control Group GA4 Could Not Give Me'
 tags:
   - service-worker
-  - web-performance
   - caching
   - debugging
-  - browser
 published: true
 date: 2026-08-28 20:00:00
 updated: 2026-09-02 19:40:28

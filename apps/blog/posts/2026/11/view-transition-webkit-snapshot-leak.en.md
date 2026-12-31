@@ -4,8 +4,6 @@ tags:
   - memory
   - debugging
   - browser
-  - web-performance
-  - react
 published: true
 date: 2026-11-17 16:39:00
 description: 'On an iPhone, the tab crashed after going back and forth between two long posts a few times. Using measurements and source code, this post traces how WebKit keeps the snapshots of a finished View Transition, and how the update callback passed by React holds on to the object that owns them so that even GC cannot reclaim them.'

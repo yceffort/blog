@@ -3,8 +3,6 @@ title: '<em>number-flow</em>를 에이전트에게 맡기면 어디까지 고칠
 tags:
   - web-performance
   - animation
-  - debugging
-  - browser
   - ai
 published: true
 series: 'number-flow 개선기'

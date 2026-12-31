@@ -3,8 +3,6 @@ title: 'How Far Will Agents Fix <em>number-flow</em>?'
 tags:
   - web-performance
   - animation
-  - debugging
-  - browser
   - ai
 published: true
 series: 'Improving number-flow'

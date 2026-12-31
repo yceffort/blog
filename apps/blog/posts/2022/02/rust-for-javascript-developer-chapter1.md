@@ -2,7 +2,6 @@
 title: '[Rust] <em>자바스크립트에서 러스트로</em> (1) - rustup, hello world, 그리고 소유권과 빌림'
 tags:
   - rust
-  - career
 published: true
 date: 2022-02-26 13:40:28
 updated: 2022-05-29 10:57:29

@@ -3,9 +3,7 @@ title: "Tracing When This Blog's JavaScript <em>Actually Runs</em>"
 tags:
   - web-performance
   - bundler
-  - blogging
   - debugging
-  - rust
 published: true
 date: 2026-09-22 18:00:00
 description: 'Chuseok side quest, part 1: starting with my own blog'

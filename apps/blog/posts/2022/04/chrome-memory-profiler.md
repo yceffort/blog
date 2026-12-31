@@ -3,9 +3,7 @@ title: '크롬 <em>메모리 프로파일러</em> 사용하는 방법'
 tags:
   - memory
   - debugging
-  - web-performance
   - browser
-  - javascript
 published: true
 date: 2022-04-28 20:18:04
 updated: 2023-05-03 20:12:18
