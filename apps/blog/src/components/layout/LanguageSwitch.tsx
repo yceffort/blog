@@ -24,6 +24,7 @@ export default function LanguageSwitch({enSlugs}: {enSlugs: string[]}) {
     locale === 'en' ||
     pathname === '/' ||
     pathname === '/about' ||
+    pathname === '/tags' ||
     pathname === '/resume' ||
     pathname.startsWith('/pages') ||
     pathname.startsWith('/series') ||

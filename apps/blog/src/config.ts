@@ -24,6 +24,10 @@ export const SiteConfig = {
       path: '/series',
     },
     {
+      label: 'Tags',
+      path: '/tags',
+    },
+    {
       label: 'About',
       path: '/about',
     },

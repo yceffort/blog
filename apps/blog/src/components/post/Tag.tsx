@@ -1,6 +1,14 @@
 import * as stylex from '@stylexjs/stylex'
+import Link from 'next/link'
+
+import * as listStyles from './list.styles'
 
 const sx = stylex.create({
+  link: {
+    position: 'relative',
+    zIndex: 4,
+    textDecorationLine: {default: 'none', ':hover': 'underline'},
+  },
   tagClassName: {
     '@layer utilities': {
       borderRadius: 'calc(infinity * 1px)',
@@ -21,8 +29,30 @@ const sx = stylex.create({
     },
   },
 })
-const tagClassName = stylex.props(sx.tagClassName).className
-const Tag = ({text}: {text: string}) => (
-  <span className={tagClassName}>{text.split(' ').join('-')}</span>
-)
-export default Tag
+export default function Tag({
+  text,
+  pathPrefix,
+  variant = 'detail',
+}: {
+  text: string
+  pathPrefix: string
+  variant?: 'chip' | 'plain' | 'detail'
+}) {
+  const link = stylex.props(
+    sx.link,
+    variant === 'detail' && sx.tagClassName,
+  ).className
+  return (
+    <Link
+      href={pathPrefix + '/tags#' + encodeURIComponent(text)}
+      prefetch={false}
+      className={
+        variant === 'chip'
+          ? 'tag-chip ' + listStyles.tag_chip + ' ' + link
+          : link
+      }
+    >
+      {variant === 'detail' ? text.replaceAll(' ', '-') : '#' + text}
+    </Link>
+  )
+}

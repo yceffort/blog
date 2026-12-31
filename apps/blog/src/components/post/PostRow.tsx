@@ -7,6 +7,7 @@ import {EmphasizedTitle} from '@/components/post/EmphasizedTitle'
 import LinkPendingHint from '@/components/post/LinkPendingHint'
 import * as listStyles from '@/components/post/list.styles'
 import PostDate from '@/components/post/PostDate'
+import Tag from '@/components/post/Tag'
 import type {Post} from '@/type'
 const sx = stylex.create({
   article: {
@@ -63,9 +64,12 @@ export default function PostRow({
           <ViewTransition name={`${transitionName}-tags`} share="morph">
             <div className={`post-row-tags ${listStyles.post_row_tags}`}>
               {tags.slice(0, 3).map((tag) => (
-                <span key={tag} className={`tag-chip ${listStyles.tag_chip}`}>
-                  #{tag}
-                </span>
+                <Tag
+                  key={tag}
+                  text={tag}
+                  pathPrefix={pathPrefix}
+                  variant="chip"
+                />
               ))}
             </div>
           </ViewTransition>

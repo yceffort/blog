@@ -7,6 +7,7 @@ import {EmphasizedTitle} from '@/components/post/EmphasizedTitle'
 import LinkPendingHint from '@/components/post/LinkPendingHint'
 import * as listStyles from '@/components/post/list.styles'
 import PostDate from '@/components/post/PostDate'
+import Tag from '@/components/post/Tag'
 import type {Post} from '@/type'
 const ROW_CLASS = {
   default: recentStyles.rec_row,
@@ -56,7 +57,7 @@ export default function RecentRow({
         <ViewTransition name={`${transitionName}-tags`} share="morph">
           <div className={`rtags ${recentStyles.rtags}`}>
             {tags.slice(0, 3).map((t) => (
-              <span key={t}>#{t}</span>
+              <Tag key={t} text={t} pathPrefix={pathPrefix} variant="plain" />
             ))}
           </div>
         </ViewTransition>

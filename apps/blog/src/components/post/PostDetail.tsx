@@ -362,7 +362,7 @@ async function PostBody({year, slug, locale}: PostParams & {locale: Locale}) {
                 className={`post-tags-row ${readingProgressStyles.post_tags_row}`}
               >
                 {tags.slice(0, 5).map((tag) => (
-                  <Tag key={tag} text={tag} />
+                  <Tag key={tag} text={tag} pathPrefix={pathPrefix} />
                 ))}
               </div>
             </ViewTransition>

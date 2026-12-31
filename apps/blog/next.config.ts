@@ -156,8 +156,8 @@ const config: NextConfig = {
         destination: '/pages/:no',
         permanent: true,
       },
-      // 태그 화면은 2026-12에 없앴다. 옛 주소는 글 목록으로 보낸다
-      ...['/tags/:path*', '/tag/:path*', '/category/:path*', '/categories'].map(
+      // 이전 태그 상세 주소는 목록으로 보낸다
+      ...['/tags/:path+', '/tag/:path*', '/category/:path*', '/categories'].map(
         (source) => ({
           source,
           destination: '/pages/1',
@@ -165,7 +165,7 @@ const config: NextConfig = {
         }),
       ),
       {
-        source: '/en/tags/:path*',
+        source: '/en/tags/:path+',
         destination: '/en/pages/1',
         permanent: true,
       },

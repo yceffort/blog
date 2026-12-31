@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: 'https://yceffort.kr',
       lastModified: new Date(),
     },
-    ...['about', 'resume'].flatMap((page) =>
+    ...['about', 'resume', 'tags'].flatMap((page) =>
       ['', '/en'].map((prefix) => ({
         url: `https://yceffort.kr${prefix}/${page}`,
         lastModified: new Date(),
