@@ -272,6 +272,40 @@
         "score": 0.2
       }
     ],
+    "2026/12/i-still-have-to-study": [
+      {
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.48
+      },
+      {
+        "slug": "2025/05/breaking-growth-plateaus-in-frontend-teams",
+        "score": 0.38
+      },
+      {
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.28
+      },
+      {
+        "slug": "2026/06/do-you-need-to-read-code",
+        "score": 0.28
+      },
+      {
+        "slug": "2022/01/2021-retrospective",
+        "score": 0.28
+      },
+      {
+        "slug": "2026/07/frontend-past-present-after-agents",
+        "score": 0.24
+      },
+      {
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
+        "score": 0.24
+      },
+      {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.23
+      }
+    ],
     "2026/12/composited-follower-animation": [
       {
         "slug": "2026/11/tab-indicator-transform-transition",
@@ -3040,10 +3074,6 @@
         "score": 0.23
       },
       {
-        "slug": "2026/12/rendering-every-trade",
-        "score": 0.22
-      },
-      {
         "slug": "2026/10/web-vitals-report-timing",
         "score": 0.22
       },
@@ -3057,6 +3087,10 @@
       },
       {
         "slug": "2026/12/composited-follower-animation",
+        "score": 0.15
+      },
+      {
+        "slug": "2020/10/defer-than-async",
         "score": 0.15
       }
     ],
@@ -3770,8 +3804,8 @@
         "score": 0.11
       },
       {
-        "slug": "2020/05/10-javascript-quiz",
-        "score": 0.11
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
+        "score": 0.1
       }
     ],
     "2025/06/fixing-nextjs-rendered-more-hooks-error": [
@@ -4072,11 +4106,11 @@
         "score": 0.34
       },
       {
-        "slug": "2026/08/who-learns-to-judge-interviews",
-        "score": 0.29
+        "slug": "2026/12/i-still-have-to-study",
+        "score": 0.33
       },
       {
-        "slug": "2026/02/frontend-engineering-in-ai-era",
+        "slug": "2026/08/who-learns-to-judge-interviews",
         "score": 0.29
       }
     ],
@@ -5620,10 +5654,6 @@
         "score": 0.2
       },
       {
-        "slug": "2026/03/nextjs-edge-runtime-rise-and-fall",
-        "score": 0.19
-      },
-      {
         "slug": "2026/07/frontend-past-present-after-agents",
         "score": 0.16
       },
@@ -5642,6 +5672,10 @@
       {
         "slug": "2026/10/performance-improvement-workflow",
         "score": 0.13
+      },
+      {
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.12
       }
     ],
     "2021/12/nodejs-memory-limit": [
@@ -5794,6 +5828,10 @@
         "score": 0.78
       },
       {
+        "slug": "2021/02/css-and-webpage-performance",
+        "score": 0.66
+      },
+      {
         "slug": "2021/11/journey-from-server-to-client",
         "score": 0.54
       },
@@ -5808,10 +5846,6 @@
       {
         "slug": "2021/09/critical-request-and-prioritise-requests",
         "score": 0.4
-      },
-      {
-        "slug": "2026/12/composited-follower-animation",
-        "score": 0.19
       }
     ],
     "2021/11/array-arraylike-promise-promiselike": [
@@ -7074,6 +7108,10 @@
     ],
     "2021/05/compress-all-images-in-directory": [
       {
+        "slug": "2022/06/optimize-LCP",
+        "score": 0.33
+      },
+      {
         "slug": "2021/08/core-web-vital",
         "score": 0.28
       },
@@ -7100,10 +7138,6 @@
       {
         "slug": "2020/07/make-use-of-long-term-caching",
         "score": 0.18
-      },
-      {
-        "slug": "2026/09/tailwind-to-stylex-migration",
-        "score": 0.17
       }
     ],
     "2021/05/bad-habits-of-typescript": [
@@ -8488,16 +8522,16 @@
         "score": 0.08
       },
       {
-        "slug": "2026/09/nextjs-cache-components-activity",
-        "score": 0.08
-      },
-      {
         "slug": "2021/06/reduce-spread-anti-pattern",
         "score": 0.08
       },
       {
         "slug": "2026/02/react-compiler-deep-dive",
         "score": 0.08
+      },
+      {
+        "slug": "2023/10/react-deep-dive",
+        "score": 0.07
       }
     ],
     "2020/10/think-about-useEffect": [
@@ -10814,6 +10848,40 @@
         "score": 0.09
       }
     ],
+    "2026/12/i-still-have-to-study": [
+      {
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.59
+      },
+      {
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.4
+      },
+      {
+        "slug": "2026/06/do-you-need-to-read-code",
+        "score": 0.4
+      },
+      {
+        "slug": "2026/11/who-pays-for-judgment",
+        "score": 0.33
+      },
+      {
+        "slug": "2026/06/when-job-titles-blur",
+        "score": 0.26
+      },
+      {
+        "slug": "2026/11/how-attention-disappears",
+        "score": 0.25
+      },
+      {
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
+        "score": 0.24
+      },
+      {
+        "slug": "2026/02/frontend-engineering-in-ai-era",
+        "score": 0.23
+      }
+    ],
     "2026/12/composited-follower-animation": [
       {
         "slug": "2026/11/tab-indicator-transform-transition",
@@ -10862,6 +10930,10 @@
         "score": 0.38
       },
       {
+        "slug": "2026/12/i-still-have-to-study",
+        "score": 0.29
+      },
+      {
         "slug": "2026/11/code-review-hard-for-humans-and-ai",
         "score": 0.28
       },
@@ -10876,10 +10948,6 @@
       {
         "slug": "2026/05/bun-rust-rewrite-real-story",
         "score": 0.15
-      },
-      {
-        "slug": "2026/10/model-swap-experiment-retrospective",
-        "score": 0.14
       }
     ],
     "2026/11/which-element-caused-cls": [
@@ -11232,10 +11300,6 @@
         "score": 0.55
       },
       {
-        "slug": "2026/10/in-house-swe-bench-from-merged-prs",
-        "score": 0.54
-      },
-      {
         "slug": "2026/06/learning-what-ai-cant-do",
         "score": 0.4
       },
@@ -11253,6 +11317,10 @@
       },
       {
         "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.31
+      },
+      {
+        "slug": "2026/10/claude-code-model-swap-results",
         "score": 0.31
       }
     ],
@@ -12578,8 +12646,8 @@
         "score": 0.25
       },
       {
-        "slug": "2026/10/model-swap-experiment-retrospective",
-        "score": 0.14
+        "slug": "2026/12/i-still-have-to-study",
+        "score": 0.25
       }
     ],
     "2026/06/learning-what-ai-cant-do": [
@@ -12608,12 +12676,12 @@
         "score": 0.29
       },
       {
-        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
-        "score": 0.2
+        "slug": "2026/12/i-still-have-to-study",
+        "score": 0.26
       },
       {
-        "slug": "2026/07/frontend-past-present-after-agents",
-        "score": 0.19
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
+        "score": 0.2
       }
     ],
     "2026/06/do-you-need-to-read-code": [
@@ -12918,8 +12986,8 @@
         "score": 0.41
       },
       {
-        "slug": "2026/10/model-swap-experiment-retrospective",
-        "score": 0.38
+        "slug": "2026/12/i-still-have-to-study",
+        "score": 0.41
       }
     ],
     "2026/03/why-still-nextjs": [
