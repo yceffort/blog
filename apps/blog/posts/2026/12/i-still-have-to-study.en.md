@@ -7,6 +7,7 @@ art:
   undraw: studying
 published: true
 date: 2026-12-31 14:20:00
+updated: 2026-12-31 14:46:13
 description: 'I still spend my evenings studying, even though I can no longer bring myself to tell other developers to do the same.'
 ---
 
@@ -192,7 +193,7 @@ That's the sort of thing I'm curious about. Nobody's going to give me a raise fo
 
 Rereading [my 2021 year in review](/2022/01/2021-retrospective) for this post, I stopped scrolling just below the screenshot of my GitHub contribution graph.
 
-![My GitHub contribution graph from my 2021 year in review. Nearly every square from January through December is green.](./../../2022/01/images/git-contribution-graph.png)
+![My GitHub contribution graph from my 2021 year in review. Nearly every square from January through December is green.](./images/git-contribution-graph.png)
 
 In the middle of complaining about the pointless commits I'd made to keep the streak alive, I'd written this:
 
