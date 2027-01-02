@@ -11,7 +11,7 @@ const rows = fs
   .map((l) => JSON.parse(l))
 
 const p = (a, q) => {
-  const s = a.filter((x) => x != null).sort((x, y) => x - y)
+  const s = a.filter((x) => x != null).toSorted((x, y) => x - y)
   if (!s.length) return null
   return Math.round(s[Math.floor(s.length * q)] * 10) / 10
 }
@@ -73,7 +73,7 @@ for (const c of cells) {
       ),
     ).padStart(5),
     '| 높은봉',
-    String(hi + '/' + rs.length).padStart(6),
+    (hi + '/' + rs.length).padStart(6),
     '(' + Math.round((hi / rs.length) * 100) + '%)',
   )
 }
@@ -204,7 +204,7 @@ for (const c of cells) {
     rows
       .filter((r) => r.cell === c && ok(r))
       .map((r) => Math.round(r.lcp))
-      .sort((a, b) => a - b)
+      .toSorted((a, b) => a - b)
       .join(' '),
   )
 }

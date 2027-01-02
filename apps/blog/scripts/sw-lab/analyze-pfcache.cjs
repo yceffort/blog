@@ -13,7 +13,7 @@ const rows = fs
 
 // 기존 스크립트와 같은 방식의 분위수
 const p = (a, q) => {
-  const s = a.filter((x) => x != null).sort((x, y) => x - y)
+  const s = a.filter((x) => x != null).toSorted((x, y) => x - y)
   if (!s.length) return null
   return Math.round(s[Math.floor(s.length * q)] * 10) / 10
 }
@@ -79,14 +79,14 @@ for (const c of conds) {
     'mean',
     String(mean(lcp)).padStart(6),
     '| LCP>=' + SPLIT,
-    String(hi + '/' + rs.length).padStart(6),
+    (hi + '/' + rs.length).padStart(6),
     '(' + Math.round((hi / rs.length) * 100) + '%)',
   )
 }
 
 console.log()
 console.log('=== 프리페치 실제 처리 (sw 조건, 측정 내비게이션 구간의 델타) ===')
-for (const c of conds.filter((c) => c.startsWith('sw'))) {
+for (const c of conds.filter((cond) => cond.startsWith('sw'))) {
   const rs = rows.filter((r) => r.cond === c && ok(r))
   console.log(
     c.padEnd(11),
@@ -169,7 +169,7 @@ for (const c of conds) {
   const rs = rows
     .filter((r) => r.cond === c && ok(r))
     .map((r) => Math.round(r.lcp))
-    .sort((a, b) => a - b)
+    .toSorted((a, b) => a - b)
   console.log(c.padEnd(11), rs.join(' '))
 }
 
@@ -190,9 +190,9 @@ for (const c of conds) {
   console.log(
     c.padEnd(11),
     '중간 SPAN 후보 있는 회차',
-    String(withMid.length + '/' + rs.length).padStart(6),
+    (withMid.length + '/' + rs.length).padStart(6),
     '| LCP>=' + SPLIT,
-    String(hi.length + '/' + rs.length).padStart(6),
+    (hi.length + '/' + rs.length).padStart(6),
     '| 둘 다',
     both.length,
   )

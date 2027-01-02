@@ -292,7 +292,7 @@ async function postFirstWeek() {
   )
   return {
     name: 'postFirstWeek',
-    rows: rows.sort((a, b) =>
+    rows: rows.toSorted((a, b) =>
       (a.firstDay || '').localeCompare(b.firstDay || ''),
     ),
   }

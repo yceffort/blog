@@ -61,7 +61,7 @@ describe('recordSeen', () => {
       ['https://new.com/b'],
       NOW,
     )
-    expect(Object.keys(seen).sort()).toEqual([
+    expect(Object.keys(seen).toSorted()).toEqual([
       'https://new.com/b',
       'https://old.com/a',
     ])

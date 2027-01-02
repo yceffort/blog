@@ -8,7 +8,7 @@ const rows = fs
   .map((l) => JSON.parse(l))
 
 const p = (a, q) => {
-  const s = a.filter((x) => x != null).sort((x, y) => x - y)
+  const s = a.filter((x) => x != null).toSorted((x, y) => x - y)
   if (!s.length) return null
   return Math.round(s[Math.floor(s.length * q)] * 10) / 10
 }

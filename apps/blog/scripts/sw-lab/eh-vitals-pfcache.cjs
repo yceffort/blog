@@ -233,7 +233,10 @@ async function waitControlled(page) {
     navigator.serviceWorker.ready.then(
       () =>
         new Promise((r) => {
-          if (navigator.serviceWorker.controller) return r()
+          if (navigator.serviceWorker.controller) {
+            r()
+            return
+          }
           navigator.serviceWorker.addEventListener(
             'controllerchange',
             () => r(),
@@ -243,6 +246,8 @@ async function waitControlled(page) {
     ),
   )
 }
+
+const format = (x) => (x == null ? '-' : Math.round(x))
 
 async function once(cond, i) {
   const isSw = cond.startsWith('sw')
@@ -305,7 +310,6 @@ async function once(cond, i) {
       cache: docs.at(-1) ? docs.at(-1).cache : null,
     }
     fs.appendFileSync(OUT, JSON.stringify(rec) + '\n')
-    const f = (x) => (x == null ? '-' : Math.round(x))
     console.log(
       cond.padEnd(10),
       i,
@@ -314,16 +318,16 @@ async function once(cond, i) {
       rec.controlled,
       rec.patched ?? '-',
       '| fcp',
-      f(rec.fcp),
+      format(rec.fcp),
       'lcp',
-      f(rec.lcp),
+      format(rec.lcp),
       rec.lcpEl,
       '| rsc',
       rec.rscCount,
       'durTot',
       rec.rscDurTotal,
       'lastEnd',
-      f(rec.rscLastEnd),
+      format(rec.rscLastEnd),
       '| pf h/m/n',
       [rec.pfHit, rec.pfMiss, rec.pfNet].join('/'),
       '| rscKeys',

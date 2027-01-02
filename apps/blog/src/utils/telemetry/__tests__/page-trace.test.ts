@@ -1,4 +1,4 @@
-import type {ExportResult} from '@opentelemetry/core'
+import {ExportResultCode, type ExportResult} from '@opentelemetry/core'
 import {
   BasicTracerProvider,
   BatchSpanProcessor,
@@ -16,7 +16,7 @@ class BatchRecorder implements SpanExporter {
   batches: ReadableSpan[][] = []
   export(spans: ReadableSpan[], done: (result: ExportResult) => void) {
     this.batches.push(spans)
-    done({code: 0})
+    done({code: ExportResultCode.SUCCESS})
   }
   async shutdown() {}
 }
@@ -41,7 +41,7 @@ describe('createPageTrace', () => {
     await provider.forceFlush()
 
     expect(exporter.batches).toHaveLength(1)
-    expect(exporter.batches[0].map((s) => s.name).sort()).toEqual([
+    expect(exporter.batches[0].map((s) => s.name).toSorted()).toEqual([
       'cwv.fcp',
       'cwv.page',
     ])

@@ -89,4 +89,6 @@ export function toAttributes(metric: MetricWithAttribution): Attributes {
       }
     }
   }
+
+  return common
 }

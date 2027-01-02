@@ -73,6 +73,8 @@ async function settle(page) {
   return page.evaluate(collect)
 }
 
+const format = (x) => (x == null ? '-' : Math.round(x))
+
 async function once(cond, i) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ehv-'))
   let {ctx, page, docs} = await open(cond, dir)
@@ -84,7 +86,10 @@ async function once(cond, i) {
         navigator.serviceWorker.ready.then(
           () =>
             new Promise((r) => {
-              if (navigator.serviceWorker.controller) return r()
+              if (navigator.serviceWorker.controller) {
+                r()
+                return
+              }
               navigator.serviceWorker.addEventListener(
                 'controllerchange',
                 () => r(),
@@ -110,7 +115,6 @@ async function once(cond, i) {
     rec.coldDoc = docs.at(-1) ?? null
 
     fs.appendFileSync(OUT, JSON.stringify(rec) + '\n')
-    const f = (x) => (x == null ? '-' : Math.round(x))
     console.log(
       cond,
       i,
@@ -118,21 +122,21 @@ async function once(cond, i) {
       rec.warm.controlled,
       rec.warmDoc && rec.warmDoc.cache,
       'ttfb',
-      f(rec.warm.responseStart),
+      format(rec.warm.responseStart),
       'fcp',
-      f(rec.warm.fcp),
+      format(rec.warm.fcp),
       'lcp',
-      f(rec.warm.lcp),
+      format(rec.warm.lcp),
       rec.warm.lcpEl,
       '| cold ctrl',
       rec.cold.controlled,
       rec.coldDoc && rec.coldDoc.cache,
       'ttfb',
-      f(rec.cold.responseStart),
+      format(rec.cold.responseStart),
       'fcp',
-      f(rec.cold.fcp),
+      format(rec.cold.fcp),
       'lcp',
-      f(rec.cold.lcp),
+      format(rec.cold.lcp),
       rec.cold.lcpEl,
     )
   } finally {

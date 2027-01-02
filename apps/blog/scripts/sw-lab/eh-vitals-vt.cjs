@@ -179,7 +179,10 @@ async function waitControlled(page) {
     navigator.serviceWorker.ready.then(
       () =>
         new Promise((r) => {
-          if (navigator.serviceWorker.controller) return r()
+          if (navigator.serviceWorker.controller) {
+            r()
+            return
+          }
           navigator.serviceWorker.addEventListener(
             'controllerchange',
             () => r(),
@@ -189,6 +192,8 @@ async function waitControlled(page) {
     ),
   )
 }
+
+const format = (x) => (x == null ? '-' : Math.round(x))
 
 async function once(cell, i) {
   const [cond, vt] = cell.split('/')
@@ -225,7 +230,6 @@ async function once(cell, i) {
       cache: docs.at(-1) ? docs.at(-1).cache : null,
     }
     fs.appendFileSync(OUT, JSON.stringify(rec) + '\n')
-    const f = (x) => (x == null ? '-' : Math.round(x))
     console.log(
       cell.padEnd(11),
       i,
@@ -233,12 +237,12 @@ async function once(cell, i) {
       'ctrl',
       rec.controlled,
       '| fcp',
-      String(f(rec.fcp)).padStart(4),
+      String(format(rec.fcp)).padStart(4),
       'lcp',
-      String(f(rec.lcp)).padStart(4),
+      String(format(rec.lcp)).padStart(4),
       rec.lcpEl,
       '| lcp-fcp',
-      String(f(rec.lcp - rec.fcp)).padStart(4),
+      String(format(rec.lcp - rec.fcp)).padStart(4),
       '| vtCalls',
       JSON.stringify(rec.vtCalls),
       '| style',

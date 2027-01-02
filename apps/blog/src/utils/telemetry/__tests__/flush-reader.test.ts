@@ -1,3 +1,4 @@
+import {ExportResultCode} from '@opentelemetry/core'
 import {
   AggregationTemporality,
   MeterProvider,
@@ -24,7 +25,7 @@ function stalledExporter() {
           ),
         ])
       exports.push(Object.fromEntries(counts))
-      pending.push(() => done({code: 0}))
+      pending.push(() => done({code: ExportResultCode.SUCCESS}))
     },
     forceFlush: async () => {},
     shutdown: async () => {},

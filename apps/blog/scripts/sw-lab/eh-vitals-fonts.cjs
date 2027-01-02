@@ -70,6 +70,8 @@ async function open(cond, dir) {
   return {ctx, page, docs}
 }
 
+const format = (x) => (x == null ? '-' : Math.round(x))
+
 async function once(cond, i) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ehvf-'))
   const {ctx, page, docs} = await open(cond, dir)
@@ -80,7 +82,10 @@ async function once(cond, i) {
         navigator.serviceWorker.ready.then(
           () =>
             new Promise((r) => {
-              if (navigator.serviceWorker.controller) return r()
+              if (navigator.serviceWorker.controller) {
+                r()
+                return
+              }
               navigator.serviceWorker.addEventListener(
                 'controllerchange',
                 () => r(),
@@ -103,7 +108,6 @@ async function once(cond, i) {
       cache: docs.at(-1) ? docs.at(-1).cache : null,
     }
     fs.appendFileSync(OUT, JSON.stringify(rec) + '\n')
-    const f = (x) => (x == null ? '-' : Math.round(x))
     console.log(
       cond,
       i,
@@ -111,16 +115,16 @@ async function once(cond, i) {
       'ctrl',
       rec.controlled,
       '| ttfb',
-      f(rec.responseStart),
+      format(rec.responseStart),
       'fcp',
-      f(rec.fcp),
+      format(rec.fcp),
       'lcp',
-      f(rec.lcp),
+      format(rec.lcp),
       rec.lcpEl,
       '| fonts',
       rec.fontCount,
       'lastFontEnd',
-      f(rec.lastFontEnd),
+      format(rec.lastFontEnd),
       'viaSW',
       rec.fonts.filter((x) => x.workerStart > 0).length,
       'fetched',

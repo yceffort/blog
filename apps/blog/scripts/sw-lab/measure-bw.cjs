@@ -28,7 +28,10 @@ void (async () => {
           navigator.serviceWorker.ready.then(
             () =>
               new Promise((r) => {
-                if (navigator.serviceWorker.controller) return r()
+                if (navigator.serviceWorker.controller) {
+                  r()
+                  return
+                }
                 navigator.serviceWorker.addEventListener(
                   'controllerchange',
                   () => r(),

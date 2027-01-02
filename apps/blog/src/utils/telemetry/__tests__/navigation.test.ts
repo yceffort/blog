@@ -12,6 +12,9 @@ const metric = (fields: Partial<MetricWithAttribution>) =>
     ...fields,
   }) as MetricWithAttribution
 
+const restored = (navigationStartTime: number) =>
+  metric({navigationType: 'back-forward-cache', navigationStartTime})
+
 describe('createNavigationTracker', () => {
   it('첫 로드는 하나의 키로 모은다', () => {
     const tracker = createNavigationTracker('/')
@@ -43,8 +46,6 @@ describe('createNavigationTracker', () => {
 
   it('bfcache 복원은 navigationStartTime 으로 가르고 경로는 pageshow 에서 저장한 값을 쓴다', () => {
     const tracker = createNavigationTracker('/')
-    const restored = (navigationStartTime: number) =>
-      metric({navigationType: 'back-forward-cache', navigationStartTime})
 
     tracker.restored(9000, '/tags')
     tracker.restored(15000, '/series')

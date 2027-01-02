@@ -10,6 +10,21 @@ import {
   referrerTypeOf,
 } from '../context'
 
+function stubBrowser() {
+  vi.stubGlobal('window', {
+    location: {pathname: '/en/2026/10/post', hostname: 'yceffort.kr'},
+    innerWidth: 390,
+  })
+  vi.stubGlobal('document', {referrer: 'https://www.google.com/'})
+  vi.stubGlobal('navigator', {
+    userAgent: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/156.0',
+    hardwareConcurrency: 6,
+  })
+  vi.stubGlobal('performance', {
+    getEntriesByType: () => [{workerStart: 12}],
+  })
+}
+
 describe('langOf', () => {
   it.each([
     ['/', 'ko'],
@@ -88,21 +103,6 @@ describe('referrerTypeOf', () => {
 
 describe('pageContextFor', () => {
   afterEach(() => vi.unstubAllGlobals())
-
-  function stubBrowser() {
-    vi.stubGlobal('window', {
-      location: {pathname: '/en/2026/10/post', hostname: 'yceffort.kr'},
-      innerWidth: 390,
-    })
-    vi.stubGlobal('document', {referrer: 'https://www.google.com/'})
-    vi.stubGlobal('navigator', {
-      userAgent: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/156.0',
-      hardwareConcurrency: 6,
-    })
-    vi.stubGlobal('performance', {
-      getEntriesByType: () => [{workerStart: 12}],
-    })
-  }
 
   it('글 경로처럼 값이 끝없이 늘어나는 것은 메트릭 라벨에 넣지 않는다', () => {
     stubBrowser()

@@ -36,7 +36,10 @@ async function waitControlled(page) {
     navigator.serviceWorker.ready.then(
       () =>
         new Promise((r) => {
-          if (navigator.serviceWorker.controller) return r()
+          if (navigator.serviceWorker.controller) {
+            r()
+            return
+          }
           navigator.serviceWorker.addEventListener(
             'controllerchange',
             () => r(),

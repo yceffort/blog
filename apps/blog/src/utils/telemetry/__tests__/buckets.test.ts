@@ -28,6 +28,6 @@ describe('BUCKETS', () => {
   )
 
   it.each(Object.entries(BUCKETS))('%s 경계는 오름차순이다', (_, bounds) => {
-    expect(bounds).toEqual([...bounds].sort((a, b) => a - b))
+    expect(bounds).toEqual(bounds.toSorted((a, b) => a - b))
   })
 })
