@@ -165,7 +165,7 @@ export class RatingsComponent {
 
 DOM 요소의 속성에 값을 준다는 것은 기본적으로 두 프레임워크 모두 동일하지만, 기본적인 메커니즘에서 차이가 있다.
 
-### Angular
+### Angular의 변경 감지 구현
 
 컴파일러가 템플릿을 분석하면, DOM 요소와 관련된 property를 식별한다. 여기서 연결된 구성마다, 컴파일러는 일종의 명령의 형태로 바인딩을 만든다. 바인딩은 앵귤러에서 변화를 감지하는 핵심요소다. 컴포넌트의 속성과 DOM 요소 속성 사이에 연관관계를 정의한다.
 
@@ -214,7 +214,7 @@ if (changeDetection) {
 
 더티체크를 수행하고, DOM의 관련된 부분을 업데이트 하는 바인딩을 처리하는 것이 앵귤러의 Change Detection의 핵심 작업이다.
 
-### React
+### React의 변경 감지 구현
 
 앞서 얘기했던 것 처럼, 리액트는 전혀 다른 접근 법을 사용한다. 리액트는 바인딩을 사용하지 않는다. 리액트에서 가장 중요한 변경 감지 매커니즘은 가상 DOM 비교다.
 
@@ -294,7 +294,7 @@ Change Detection에 대한 이해를 하기 위해서는, React의 렌더 함수
 
 생각해보면, 변화를 감지하는 방법엔 두가지가 있다. 먼저 프레임워크에 변화가 있거나 혹은 변화가 있을 수 있는 것들을 알려서, Change Detection을 실행해야 한다는 것을 알리는 것이다.
 
-### React
+### React가 변경을 감지하는 시점
 
 리액트에서는 change detection을 수동으로 해야 한다. 그것은 바로 `setState`다.
 
@@ -309,7 +309,7 @@ export class RatingComponent extends React.Component {
 
 리액트에서는 이를 자동으로 하는 방법이 없다. 모든 변경감지 사이클은 `setState`로 부터 시작된다.
 
-### Angular
+### Angular가 변경을 감지하는 시점
 
 앵귤러에서는 두가지 옵션이 다 있다. changeDetector 서비스를 활용해서 수동으로 트리거할 수도 있다.
 

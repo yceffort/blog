@@ -204,7 +204,7 @@ CLS is a key metric that measures the visual stability of a web page. It quantif
 
 I confirmed that the element affecting CLS in this service is also `/webp/part1/time.webp`. Therefore, fixing the issues related to this image will naturally improve the CLS score as well.
 
-## Solutions
+## How to Reduce Layout Shifts
 
 ### The Preload Scanner and Image Dimensions
 

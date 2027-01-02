@@ -131,7 +131,7 @@ console.log(regex.test('fear'))
 // return false
 ```
 
-#### `[^xyz]`
+#### 문자를 제외하는 `[^xyz]`
 
 괄호안에 있는 것과 일치하지 않는 것만 확인한다.
 

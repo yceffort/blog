@@ -122,7 +122,7 @@ Reaction은 Compute Values와 비슷하지만 값을 계산하는 대신 콘솔,
 
 #### React Components
 
-만약 리액트를 사용하고 있다면, `mobx-react` 패키지에 있는 [observer](http://mobxjs.github.io/mobx/refguide/observer-component.html) 함수/데코레이터를 추가하여 반응형 컴포넌트를 만들 수 있다.
+만약 리액트를 사용하고 있다면, `mobx-react` 패키지에 있는 [observer](https://mobx.js.org/react-integration.html) 함수/데코레이터를 추가하여 반응형 컴포넌트를 만들 수 있다.
 
 ```javascript
 import React, {Component} from 'react'
@@ -167,7 +167,7 @@ ReactDOM.render(
 
 #### Custom Reaction
 
-사용자정의 Reaction은 상황에 맞게 [autorun](http://mobxjs.github.io/mobx/refguide/autorun.html) [reaction](http://mobxjs.github.io/mobx/refguide/reaction.html) when를 사용하면 간단하게 만들 수 있다.
+사용자정의 Reaction은 상황에 맞게 [autorun](https://mobx.js.org/reactions.html) [reaction](https://mobx.js.org/reactions.html) when를 사용하면 간단하게 만들 수 있다.
 
 예를 들어 `autorun`을 아래와 같이 활용하면, `unfinishedTodoCount`값이 바뀔 때마다 로그를 찍는다.
 

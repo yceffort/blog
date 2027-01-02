@@ -18,7 +18,7 @@ https://nextjs.org/blog/next-11
 
 ## CHANGELOG
 
-### [Conformance](http://web.dev/conformance)
+### [Conformance](https://developer.chrome.com/blog/conformance)
 
 Conformance (한글로는 일치,부합,적합성이라고 하는데 딱히 뭐라고 번역해야 할지 모르겠다. 그냥 Conformance라 부르겠다.) 는 최적의 로딩 및 Core web vital을 지원하기 위해 만들어진 시스템으로, 보안 및 접근성과 같은 여러 품질 측면의 다양한 리소스를 지원하기 위한 기능이 제공된다. 이를 활용하면, 최적의 성능을 내기 위한 다양한 규칙들을 개발자들이 외우고 다닐 필요가 없이, 적합한 옵션을 선택할 수 있다.
 

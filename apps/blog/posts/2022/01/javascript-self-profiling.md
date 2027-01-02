@@ -102,7 +102,7 @@ Document-Policy: js-profiling
 
 이 옵션이 되면, 써드파티 스크립트를 포함해서 모든 자바스크립트가 프로파일링을 시작할 수 있다.
 
-### API
+### `Profiler`로 샘플링 시작하고 멈추기
 
 JS Self-Profiling API는 [Profiler](https://wicg.github.io/js-self-profiling/#the-profiler-interface) 객체를 new로 선언하여 사용할 수 있다.
 

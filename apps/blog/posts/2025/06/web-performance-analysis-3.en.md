@@ -67,11 +67,11 @@ Rather than a definitive answer, I think what matters is seeing which option has
 
 > The following is the write-up delivered to the actual developer. They said everything could be made public, so it's all published without any redaction.
 
-# www.web-memo.site Performance Analysis
+# `www.web-memo.site` Performance Analysis
 
 > **Disclaimer**
 
-> This summary condenses the key points based on the performance analysis report of the www.web-memo.site website (as of June 28, 2025, 12:00). Due to website updates or environmental changes after the time of analysis, the actual state may differ. This analysis referenced not only the bundled output deployed to the browser but also the actual source code, so it could be more accurate than previous analyses.
+> This summary condenses the key points based on the performance analysis report of the `www.web-memo.site` website (as of June 28, 2025, 12:00). Due to website updates or environmental changes after the time of analysis, the actual state may differ. This analysis referenced not only the bundled output deployed to the browser but also the actual source code, so it could be more accurate than previous analyses.
 
 > The performance bottlenecks and improvement suggestions presented are general recommendations, and the actual effect when applied may vary depending on various factors such as the website's specific implementation, server environment, and traffic patterns. This summary is for informational purposes, and the final decision to apply the suggested content and responsibility for its results lie with the website's operator.
 
@@ -756,7 +756,7 @@ For a project like this one where the SSR structure is well organized, **even si
 
 ## 6. Closing
 
-This analysis was an attempt to concretely organize the improvable points from a performance optimization perspective, based on the structure of the http://www.web-memo.site/ project. Hard to call a mere toy project, this website was **impressive in its modern frontend tech stack and structural design**, and in every line of code I could sense the developer's deliberation and high level of polish.
+This analysis was an attempt to concretely organize the improvable points from a performance optimization perspective, based on the structure of the [www.web-memo.site](https://web.archive.org/web/20241005111117/https://www.web-memo.site/) project. Hard to call a mere toy project, this website was **impressive in its modern frontend tech stack and structural design**, and in every line of code I could sense the developer's deliberation and high level of polish.
 
 Next.js App Router, React Query, Supabase, i18n, and the monorepo setup were all well combined, and the separation of roles was clearly done. This project goes beyond a simple experiment and stands as **a good example of modern frontend development**.
 

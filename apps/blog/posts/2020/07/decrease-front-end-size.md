@@ -256,7 +256,7 @@ render()
 
 ## 이미지 크기 줄이기
 
-[이미지는 페이지 크기의 절반 이상을 차지한다.](http://httparchive.org/interesting.php?a=All&l=Oct%2016%202017) 렌더링을 블락하는 자바스크립트 만큼은 치명적이지 않지만, 어쨌든 전체 네트워크 통신에서 많은 부분을 잡아먹는 것은 사실이다. `url-loader` `svg-url-loader` `image-webpack-loader` 등으로 최적화 할 필요가 있다.
+[이미지는 페이지 크기의 절반 이상을 차지한다.](https://httparchive.org/reports/page-weight?start=2017-10&end=2017-10) 렌더링을 블락하는 자바스크립트 만큼은 치명적이지 않지만, 어쨌든 전체 네트워크 통신에서 많은 부분을 잡아먹는 것은 사실이다. `url-loader` `svg-url-loader` `image-webpack-loader` 등으로 최적화 할 필요가 있다.
 
 `url-loader`는 작은 정적 파일을 앱에 삽입한다. 별도의 설정이 없을시 파일을 전달 받았다면, 해당 파일을 번들링하고 번들링된 주소를 리턴한다. 그러나 `limit`가 존재한다면, 해당 이미지를 더 작은 `Base64` 데이터로 인코딩하여 바꿔치기한다.
 
@@ -332,7 +332,7 @@ module.exports = {
 
 절반이상의 자바스크립트 번들 사이즈는 디펜던시에서 오며, 그 중 일부분은 불필요할 수 있다.
 
-`Lodash`의 경우 번들 시에 72kb를 차지하지만, 몇가지 메소드를 사용하지 않는다면 크기를 줄일 수 있다. `Moment.js`는 무려 223KB를 차지하는데, 이는 평균 페이지당 자바스크립트 사이즈를 감안했을때 [452KB](http://httparchive.org/interesting.php?a=All&l=Oct%2016%202017) 엄청나게 큰 비중을 차지한다. 하지만 이중 170kb는 [Locale](https://github.com/moment/moment/tree/4caa268356434f3ae9b5041985d62a0e8c246c78/locale)관련 내용이다. 만약 Moment.js를 가지고 다양한 언어를 지원할 필요가 없다면, 이런 파일은 크기만 차지하게 된다.
+`Lodash`의 경우 번들 시에 72kb를 차지하지만, 몇가지 메소드를 사용하지 않는다면 크기를 줄일 수 있다. `Moment.js`는 무려 223KB를 차지하는데, 이는 평균 페이지당 자바스크립트 사이즈를 감안했을때 [452KB](https://httparchive.org/reports/page-weight?start=2017-10&end=2017-10) 엄청나게 큰 비중을 차지한다. 하지만 이중 170kb는 [Locale](https://github.com/moment/moment/tree/4caa268356434f3ae9b5041985d62a0e8c246c78/locale)관련 내용이다. 만약 Moment.js를 가지고 다양한 언어를 지원할 필요가 없다면, 이런 파일은 크기만 차지하게 된다.
 
 이런 패키지들은 쉽게 최적화가 가능하다. [여기](https://github.com/GoogleChromeLabs/webpack-libs-optimizations)를 참고해보자.
 

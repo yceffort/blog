@@ -127,11 +127,11 @@ Research shows modern LLMs can consistently follow about 150-200 instructions. C
 
 ## 2. Commands / Slash Commands
 
-### Definition
+### What Are Slash Commands?
 
 Commands are **workflows that package frequently used prompts for execution when needed**. Enter a command starting with `/` to execute a predefined prompt.
 
-### Background
+### Why Slash Commands Emerged
 
 Using coding agents leads to repetitive request patterns. Asking for "code reviews," "write tests," or "commit and open PR" in detail every time is inefficient.
 
@@ -235,7 +235,7 @@ Please deploy the current branch to staging.
 - Use only for truly repetitive tasks.
 - Handle workflow orchestration with Skills or Sub-agents, not Commands.
 
-### Official Documentation
+### Official Slash Command Documentation
 
 - [Slash Commands Documentation](https://docs.anthropic.com/en/docs/claude-code/slash-commands)
 
@@ -243,11 +243,11 @@ Please deploy the current branch to staging.
 
 ## 3. MCP Servers (Model Context Protocol)
 
-### Definition
+### What Are MCP Servers?
 
 MCP (Model Context Protocol) is an **open-source standard that provides AI agents access to external tools and data sources**. MCP servers expose tools, prompts, and resources that agents can use.
 
-### Background
+### Why MCP Servers Emerged
 
 Early agents only had basic tools like file read/write and shell command execution. But real development workflows require integration with external systems like reading Slack messages, creating Jira issues, managing GitHub PRs, and querying databases.
 
@@ -351,7 +351,7 @@ Hundreds of MCP servers are available on GitHub.
 
 MCP servers access external services on your behalf. Don't install untrusted servers. Servers that fetch content from the internet pose prompt injection risks.
 
-### Official Documentation
+### Official MCP Documentation
 
 - [Claude Code MCP Documentation](https://docs.anthropic.com/en/docs/claude-code/mcp)
 - [MCP Official Site](https://modelcontextprotocol.io)
@@ -361,11 +361,11 @@ MCP servers access external services on your behalf. Don't install untrusted ser
 
 ## 4. Sub-agents
 
-### Definition
+### What Are Sub-agents?
 
 Sub-agents are **specialized AI assistants that handle specific types of work**. Each sub-agent has its own context window, custom system prompt, specific tool access permissions, and independent permission settings.
 
-### Background
+### Why Sub-agents Emerged
 
 Complex tasks consume significant context. For example, running tests can produce thousands of lines of output, and searching documentation can accumulate content from dozens of files in context. When all this accumulates in the main conversation, the context window gets depleted quickly.
 
@@ -403,7 +403,7 @@ flowchart LR
     D --> E
 ```
 
-### Implementation in Claude Code
+### Configuring Sub-agents in Claude Code
 
 **Built-in Sub-agents:**
 
@@ -466,7 +466,7 @@ User: "Run these in parallel" or "Do some research on this"
 
 **Result Accumulation:** If multiple sub-agents each return detailed results, the main context can be depleted quickly.
 
-### Official Documentation
+### Official Sub-agent Documentation
 
 - [Sub-agents Documentation](https://docs.anthropic.com/en/docs/claude-code/sub-agents)
 
@@ -474,7 +474,7 @@ User: "Run these in parallel" or "Do some research on this"
 
 ## 5. Modes
 
-### Definition
+### What Are Modes?
 
 Modes are **an extension of Sub-agents that include instructions + system prompt modifications + UI changes** to provide agent operation modes optimized for specific tasks.
 
@@ -514,11 +514,11 @@ Even with modes, it's still a **non-deterministic system**. Modes provide more r
 
 ## 6. Hooks
 
-### Definition
+### What Are Hooks?
 
 Hooks are **code that executes 100% deterministically at specific points in the agent lifecycle**. They allow you to inject deterministic behavior into the agent's non-deterministic nature.
 
-### Background
+### Why Hooks Emerged
 
 When you ask an agent to "run lint before committing," it sometimes forgets. When you tell it to "format after modifying files," it's inconsistent.
 
@@ -555,7 +555,7 @@ Hooks enforce these "must-do" tasks. The agent cannot forget or ignore them.
 | `PreCompact`        | Before compaction         | Transcript backup                                       |
 | `Notification`      | When notification occurs  | Custom notification handling                            |
 
-### Implementation in Claude Code
+### Configuring Hooks in Claude Code
 
 **Configuration file locations:**
 
@@ -646,13 +646,13 @@ if tool_name == "Read":
 sys.exit(0)  # Proceed normally
 ```
 
-### Security Considerations
+### Security Considerations for Hooks
 
 - Hooks execute arbitrary shell commands automatically on the system
 - Direct modification of configuration files is only applied after review in the `/hooks` menu
 - Thoroughly implement input validation, path escaping, and sensitive file exclusion
 
-### Official Documentation
+### Official Hooks Documentation
 
 - [Hooks Documentation](https://docs.anthropic.com/en/docs/claude-code/hooks)
 
@@ -660,11 +660,11 @@ sys.exit(0)  # Proceed normally
 
 ## 7. Skills
 
-### Definition
+### What Are Skills?
 
 Skills are **folders that package instructions, scripts, and resources, serving as capability extension units that agents can discover and use when needed**. They combine the advantages of Rules and Commands as dynamic context.
 
-### Background
+### Why Skills Emerged
 
 Rules (static context) and Commands (workflow execution) each have limitations:
 
@@ -782,7 +782,7 @@ Skills are an **open standard**. Developed and open-sourced by Anthropic, adopte
 - VS Code Copilot
 - Other MCP-compatible clients
 
-### Official Documentation
+### Official Skills Documentation
 
 - [Agent Skills Official Site](https://agentskills.io)
 - [Skills Specification](https://agentskills.io/specification)
@@ -792,11 +792,11 @@ Skills are an **open standard**. Developed and open-sourced by Anthropic, adopte
 
 ## 8. Plugins
 
-### Definition
+### What Are Plugins?
 
 Plugins are **an extension system that packages tools, skills, MCP, and hooks for easy installation**. They can be installed from a marketplace and used immediately without complex configuration.
 
-### Background
+### Why Plugins Emerged
 
 Setting up MCP servers or skills directly requires tedious processes like modifying configuration files, setting environment variables, and installing dependencies. Plugins abstract this complex configuration to automatically set up everything with a single installation.
 
@@ -852,7 +852,7 @@ claude plugin marketplace add https://github.com/mixedbread-ai/mgrep
 
 Like MCP, plugins **affect the context window**. Only activate necessary plugins and deactivate unused ones.
 
-### Official Documentation
+### Official Plugin Documentation
 
 - [Plugins Documentation](https://docs.anthropic.com/en/docs/claude-code/plugins)
 

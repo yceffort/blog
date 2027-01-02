@@ -67,7 +67,7 @@ https://developer.mozilla.org/ko/docs/Web/HTTP/Caching
 
 ### 버전 없는 URL에 대해 서버에서 재검증
 
-안타깝게도 모든 URL의 버전이 관리되는 것이 아니다. 예를 들어 www.naver.com/pay.html 에 대해서 URL 버저닝을 한다면 www.naver.com/pay.1cde52.html이 될텐데, 이렇게 하게되면 ...
+안타깝게도 모든 URL의 버전이 관리되는 것이 아니다. 예를 들어 `www.naver.com/pay.html` 에 대해서 URL 버저닝을 한다면 `www.naver.com/pay.1cde52.html`이 될텐데, 이렇게 하게되면 ...
 
 HTTP 캐싱 만으로는 네트워크 요청을 피해가면서 캐싱하기에는 부족하다. 하지만 네트워크 요청을 가장 빠르고 최소화하여 캐싱할 수 있는 방법이 몇가지 있다.
 

@@ -28,13 +28,13 @@ str.equalsOf(str2) 이런 것이 아니라, 두 단어의 비슷한 정도를 �
 그렇다면, 내가 가지고 있는 DB의 단어와 구글이 return한 단어는 어떻게 비교할 수 있을까?
 정확히 말하면, 두개의 String의 유사도는 어떻게 판단할 수 있을까?
 
-- [**Levenshtein Distance**](http://en.wikipedia.org/wiki/Levenshtein_distance) : The minimum number of single-character edits required to change one word into the other. Strings do not have to be the same length  
+- [**Levenshtein Distance**](https://en.wikipedia.org/wiki/Levenshtein_distance) : The minimum number of single-character edits required to change one word into the other. Strings do not have to be the same length
   – 한 글자 글자의 차이(삽입, 삭제, 대체) 를 거리로 계산한다.
-- [**Hamming Distance**](http://en.wikipedia.org/wiki/Hamming_distance) : The number of characters that are different in two equal length strings.  
+- [**Hamming Distance**](https://en.wikipedia.org/wiki/Hamming_distance) : The number of characters that are different in two equal length strings.
   – 길이가 같은 두 단어에서 몇개를 대체하면 같아지는지 계산한다. 근데 이미 길이가 같아야 한다는 전재가 있으므로 글러먹음.
-- [**Smith–Waterman**](http://en.wikipedia.org/wiki/Smith-Waterman_algorithm) : A family of algorithms for computing variable sub-sequence similarities.  
+- [**Smith-Waterman**](https://en.wikipedia.org/wiki/Smith-Waterman_algorithm) : A family of algorithms for computing variable sub-sequence similarities.
   – 배열들의 가능한 모든 길이로 쪼개서 비교하는 방식
-- [**Sørensen–Dice Coefficient**](http://en.wikipedia.org/wiki/Dice%27s_coefficient) : A similarity algorithm that computes difference coefficients of adjacent character pairs.  
+- [**Sørensen-Dice Coefficient**](https://en.wikipedia.org/wiki/Dice%27s_coefficient) : A similarity algorithm that computes difference coefficients of adjacent character pairs.
   – 배열들의 쌍을 묶어보면서 비교하는 방식
 
 정도가 있다.  그중에서 가장 접근하고 이해하기 쉬운 Levenshtein distance 에 대해 알아보고자 한다.

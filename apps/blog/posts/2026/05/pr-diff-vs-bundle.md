@@ -158,7 +158,7 @@ const mod = await import(`./locales/${lang}.json`)
 
 번들러는 `./locales/*` 전체를 하나의 chunk 그룹으로 잡는다. 사용자가 한국어만 쓰는데, 30개 언어 JSON이 모두 production bundle에 chunk로 존재한다.
 
-#### 왜 이렇게 되는가
+#### 번들러가 모든 언어 파일을 포함하는 이유
 
 `import()`의 인자가 정적 문자열이면 번들러는 정확히 한 모듈만 코드 분할한다. 인자가 template literal이나 변수면 번들러는 컴파일 타임에 어떤 모듈이 필요한지 결정할 수 없다. 그래서 "이 패턴에 매칭될 수 있는 모든 모듈"을 후보로 잡고 각각을 별도 chunk로 만들어둔다. 런타임에 어떤 lang이 들어오든 즉시 fetch 가능하게 하려는 보수적 결정이다.
 

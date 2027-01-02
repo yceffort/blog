@@ -158,7 +158,7 @@ const mod = await import(`./locales/${lang}.json`)
 
 The bundler treats all of `./locales/*` as a single chunk group. The user only needs Korean, but JSON for 30 languages is sitting in the production bundle as chunks.
 
-#### Why this happens
+#### Why the Bundler Includes Every Locale
 
 When the argument to `import()` is a static string, the bundler code-splits exactly one module. When it's a template literal or variable, the bundler cannot determine at compile time which module is needed. So it treats "every module that could match this pattern" as a candidate and creates a separate chunk for each. It's a conservative decision so that whatever lang comes in at runtime can be fetched immediately.
 

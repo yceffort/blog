@@ -22,7 +22,7 @@ apt-get install optipng
 find . -iname "*.png" -exec optipng -o7 {} \;
 ```
 
-http://optipng.sourceforge.net/
+https://optipng.sourceforge.net/
 
 PNG의 경우에는 굉장히 오래걸렸다.
 

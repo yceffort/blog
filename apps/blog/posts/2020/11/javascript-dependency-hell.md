@@ -19,7 +19,7 @@ NPM (Node Package Manager)는 세계에서 가장 큰 자바스크립트 패키�
 
 ![Module Count](./images/module-counts.png)
 
-출처: http://www.modulecounts.com/
+출처: https://web.archive.org/web/20241215065746/http://www.modulecounts.com/
 
 정말 많다. 이러한 npm 패키지를 사용하기 위해서는, 프로젝트에 `package.json`을 추가해야 한다.
 
@@ -224,7 +224,7 @@ https://npm.anvaka.com/#/view/2d/eslint-config-yceffort
 
 ![npm-anvaka](./images/npm-anvaka.png)
 
-http://npm.broofa.com/?q=eslint-config-yceffort
+https://web.archive.org/web/20201130193201/http://npm.broofa.com/?q=eslint-config-yceffort
 
 ![npm-broofa](./images/npm-broofa.png)
 

@@ -32,8 +32,8 @@ https://yceffort.kr:443 를 기준으로 비교했을 때,
 | https://fake.kr:443          | `cross-origin` | 도메인이 다르다.                                       |
 | https://www.yceffort.kr:443  | `cross-origin` | 서브도메인이 다르다.                                   |
 | https://blog.yceffort.kr:443 | `cross-origin` | 서브도메인이 다르다.                                   |
-| http://yceffort.kr:443       | `cross-origin` | scheme이 다르다.                                       |
-| http://yceffort.kr:80        | `cross-origin` | port가 다르다.                                         |
+| `http://yceffort.kr:443`     | `cross-origin` | scheme이 다르다.                                       |
+| `http://yceffort.kr:80`      | `cross-origin` | port가 다르다.                                         |
 | https://yceffort.kr:443      | `same-origin`  | 완전히 같다.                                           |
 | https://yceffort.kr          | `same-origin`  | 포트가 없지만, https의 기본포트 443이 있다고 간주한다. |
 
@@ -55,18 +55,18 @@ https://yceffort.kr:443 를 기준으로 비교했을 때,
 | ---------------------------- | ------------ | ------------------------------- |
 | https://fake.kr:443          | `cross-site` | 도메인이 다르다.                |
 | https://blog.yceffort.kr:443 | `same-site`  | 서브도메인이 다르지만 상관없다. |
-| http://yceffort.kr:443       | `same-site`  | scheme이 다르지만 상관없다.     |
+| `http://yceffort.kr:443`     | `same-site`  | scheme이 다르지만 상관없다.     |
 | https://yceffort.kr:80       | `same-site`  | port가 다르지만 상관없다.       |
 | https://yceffort.kr:443      | `same-site`  | 완전히 같다.                    |
 | https://yceffort.kr          | `same-site`  | port가 없지만 상관없다.         |
 
-위에서 보다시피 `same-site`는 scheme를 무시하고 있지만, http의 취약점을 방어하기 위해 조금 더 엄격한 방식으로 구별하는 방식이 있다. 이를 [schemeful same-site](https://github.com/sbingler/schemeful-same-site/)라고 한다. 이 경우 http://yceffort.kr과 https://yceffort.kr 는 스키마가 다르므로 다른 사이트로 취급한다.
+위에서 보다시피 `same-site`는 scheme를 무시하고 있지만, http의 취약점을 방어하기 위해 조금 더 엄격한 방식으로 구별하는 방식이 있다. 이를 [schemeful same-site](https://github.com/sbingler/schemeful-same-site/)라고 한다. 이 경우 `http://yceffort.kr`과 `https://yceffort.kr` 는 스키마가 다르므로 다른 사이트로 취급한다.
 
 | Origin                       | 비교결과              | 이유                            |
 | ---------------------------- | --------------------- | ------------------------------- |
 | https://fake.kr:443          | `cross-site`          | 도메인이 다르다.                |
 | https://blog.yceffort.kr:443 | `schemeful-same-site` | 서브도메인이 다르지만 상관없다. |
-| http://yceffort.kr:443       | `cross-site`          | scheme이 다르다.                |
+| `http://yceffort.kr:443`     | `cross-site`          | scheme이 다르다.                |
 | https://yceffort.kr:80       | `schemeful-same-site` | port가 다르지만 상관없다.       |
 | https://yceffort.kr:443      | `same-site`           | 완전히 같다.                    |
 | https://yceffort.kr          | `schemeful-same-site` | port가 없지만 상관없다.         |

@@ -225,4 +225,4 @@ d: 0x030
 ## 더 읽어보기
 
 - https://www.zhenghao.io/posts/javascript-variables
-- http://www.egocube.pe.kr/lecture/content/html-javascript/202003240001
+- https://web.archive.org/web/20260812052119/https://www.egocube.pe.kr/lecture/content/html-javascript/202003240001

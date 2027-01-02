@@ -213,7 +213,7 @@ new Promise((resolve, reject) => reject(0))
 아무튼 다시 돌아가서, catch가 없는 `PromiseLike`는 왜 존재하는 것일까? 🤔 Promise가 정식 스펙이 되기 전, Promise를 구현하기 위한 다양한 라이브러리가 존재했다.
 
 - https://promisesaplus.com/
-- http://bluebirdjs.com/docs/getting-started.html
+- https://web.archive.org/web/20260608114025/http://bluebirdjs.com/docs/getting-started.html
 
 이들은 표준이전에 태어나 `catch` 구문없이 promise를 처리하고 있었고, 타입스크립트는
 이를 지원하기 위해서 `PromiseLike`를 만든 것이었다.

@@ -400,7 +400,7 @@ fs.createReadStream('huge-array.json')
 
 [`@streamparser/json`](https://www.npmjs.com/package/@streamparser/json) is a streaming parser that works in both browsers and Node.js. It has no dependencies, making the bundle size small.
 
-#### Basic Usage
+#### Getting Started with `@streamparser/json`
 
 ```javascript
 import {JSONParser} from '@streamparser/json'
@@ -862,7 +862,7 @@ async function convertCsvToJson(file, onRecord) {
 | Oboe.js            | Not needed          | O       | O       | Medium | High   | Low        | Medium         |
 | Web Worker         | Not needed          | O       | X       | High   | Low    | Medium     | Difficult      |
 
-### Memory Usage Comparison
+### Memory Use for a 10 MB JSON Array
 
 Approximate memory usage comparison (based on 10MB JSON array):
 

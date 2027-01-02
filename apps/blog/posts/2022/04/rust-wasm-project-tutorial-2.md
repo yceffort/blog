@@ -273,7 +273,7 @@ const renderLoop = () => {
 requestAnimationFrame(renderLoop)
 ```
 
-`npm run start`로 실행하여, http://localhost:8080 에서 무슨일이 일어나는지 확인해보자.
+`npm run start`로 실행하여, `http://localhost:8080` 에서 무슨일이 일어나는지 확인해보자.
 
 ![game-of-life](./images/game-of-life.gif)
 

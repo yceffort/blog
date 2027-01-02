@@ -397,7 +397,7 @@ fs.createReadStream('huge-array.json')
 
 [`@streamparser/json`](https://www.npmjs.com/package/@streamparser/json)은 브라우저와 Node.js 모두에서 사용할 수 있는 스트리밍 파서다. 의존성이 없어서 번들 크기가 작다.
 
-#### 기본 사용법
+#### `@streamparser/json` 기본 사용법
 
 ```javascript
 import {JSONParser} from '@streamparser/json'
@@ -859,7 +859,7 @@ async function convertCsvToJson(file, onRecord) {
 | Oboe.js            | 불필요    | O        | O       | 중간   | 높음 | 낮음   | 중간      |
 | Web Worker         | 불필요    | O        | X       | 높음   | 낮음 | 중간   | 어려움    |
 
-### 메모리 사용량 비교
+### 10MB JSON 배열을 처리할 때의 메모리 사용량
 
 대략적인 메모리 사용량을 비교하면 다음과 같다. (10MB JSON 배열 기준)
 

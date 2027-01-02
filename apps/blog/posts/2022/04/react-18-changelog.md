@@ -447,7 +447,7 @@ Cloudflare, deno와 같이 모던 엣지 런타임 환경에서 스트리밍 지
 
 ## Breaking Change
 
-### React
+### React의 호환성 변경 사항
 
 #### `Automatic batching`
 
@@ -557,7 +557,7 @@ function handleClick() {
 
 ## 눈에 띄는 변화
 
-### React
+### React의 렌더링과 테스트 관련 변경 사항
 
 #### `undefined`도 렌더링 가능
 
@@ -575,7 +575,7 @@ strict 모드에서, 각 컴포넌트를 두번씩 렌더링 하면 예끼치않
 
 리액트는 마운트 해제시에 더 많은 내부 필드를 정리하여, 애플리케이션에 존재할 수 있는 메모리 누수로 인한 영향을 줄여주었다.
 
-### React DOM Server
+### React DOM Server의 문자열 렌더링 변경 사항
 
 #### `renderToString`
 

@@ -155,7 +155,7 @@ pnpm 도 마찬가지 두 가지 방법으로 설치 할 수 있다.
 
 > 이 글에서는 workspaces에 대해서는 다루지 않는다.
 
-### npm
+### npm의 프로젝트 구조
 
 `$npm install` 또는 `$npm i` 명령어를 실행하면, `package-lock.json`이 생성되고 `node_modules` 폴더도 생성된다. 이 외에도 `.npmrc` 설정 파일도 생성될 수 있다.
 
@@ -167,7 +167,7 @@ pnpm 도 마찬가지 두 가지 방법으로 설치 할 수 있다.
 └── package.json
 ```
 
-### yarn classic
+### Yarn Classic의 프로젝트 구조
 
 `$yarn`을 실행하면, `yarn.lock`과 `node_modules` 폴더가 생성된다. 마찬가지로 [`.yarnrc` 파일](https://classic.yarnpkg.com/en/docs/yarnrc)도 옵셔널로 생성할 수 있다. 이에 더해 `.npmrc` 파일이 있으면 이를 이용할 수도 있다. 그리고 캐시 폴더인 `.yarn/cache/`와 현재 yarn classic의 버전을 저장하는 `.yarn/releases/`도 생성될 수 있다. 이처럼 설정에 따라서 다양하게 변경될 수 있다.
 
@@ -235,7 +235,7 @@ PnP 프로젝트에서, `.yarn/` 폴더 내부에는 `release/`외에도 [ide �
 └── yarn.lock
 ```
 
-### pnpm
+### pnpm의 프로젝트 구조
 
 `pnpm`도 다른 패키지 매니저와 마찬가지로 `package.json` 이 필요하다. `$ pnpm i`를 실행하면, `node_modules` 가 생성되는 것 까지는 다른 패키지 관리자와 동일하지만, 앞서 언급한 `content-addressable storage approach`라는 특성 때문에 이후의 구조가 완전히 다르다.
 
@@ -308,7 +308,7 @@ yarn berry에서는 보안상의 이유로 패키지에서 지정한 바이너�
 
 ## 보안
 
-### npm
+### npm의 보안 기능
 
 npm은 그 역사가 오래된 만큼 사건 사고도 많았다. [과거 npm v5.7.0에서 파일시스템 권한을 바꿀 수 있는 버그](https://github.com/npm/npm/issues/19883)가 발견된 적도 있다. `sudo npm` 명령어를 사용하면, 시스템 파일의 소유권을 변경하게 되어 os를 사용할 수 없게된 적이 있었다.
 
@@ -324,7 +324,7 @@ yarn classic, yarn berry 둘다 처음부터 `yarn.lock`에 지정된 체크섬�
 
 yarn berry는 이에 더해 [package.json에서 명시한 의존성의 바이너리 파일만 실행할 수 있다.](https://github.com/yarnpkg/berry/issues/2784#issuecomment-831825366) 이는 pnpm과 유사하다.
 
-### pnpm
+### pnpm의 보안 기능
 
 pnpm 또한 체크섬을 활용하여 패키지의 무결성을 확인한다. pnpm은 [npm과 yarn classic에서 이슈가 되는 패키지 호이스팅](https://www.mo4tech.com/deep-thoughts-on-modern-package-managers-why-do-i-now-recommend-pnpm-over-npm-yarn-2.html)을 하지 않기 때문에 이러한 문제를 피한다. 이 대신, 위험한 dependency 액세스의 위험성을 제거하는 내부에 중첩된 `node_modules`폴더를 생성한다. 즉, dependency가 package.json 에서 명시적으로 선언된 경우에만 다른 dependency에 액세스 할 수 있다.
 

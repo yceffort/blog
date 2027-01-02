@@ -51,11 +51,11 @@ clothes.length = 0
 clothes[0] // ??
 ```
 
-### 정답
+### 문제 2 정답
 
 정답을 알기 위해서는, 배열 객체의 `length`의 동작을 알아야 한다.
 
-http://www.ecma-international.org/ecma-262/6.0/#sec-properties-of-array-instances-length
+https://262.ecma-international.org/6.0/#sec-properties-of-array-instances-length
 
 > The length property of an Array instance is a data property whose value is always numerically greater than the name of every configurable own property whose name is an array index.
 
@@ -79,7 +79,7 @@ for (var i = 0; i < length; i++);
 numbers // ??
 ```
 
-### 정답
+### 문제 3 정답
 
 `;`은 null statement다. null statement란 empty statment 이며, 이는 곧 아무것도 하지 않는 다는 것을 의미한다. 위 코드는 아래와 같다.
 
@@ -110,7 +110,7 @@ function arrayFromValue(item) {
 arrayFromValue(10) // ???
 ```
 
-### 정답
+### 문제 4 정답
 
 단순히 return 뒤애 새줄이 생겼고, 그 뒤에 `[item]`이 존재한다. 이 경우, 자바스크립트는 return 뒤에 자동으로 `;`을 붙여버리게 된다. 따라서 그 뒷줄에 있는 코드는 아무런 역할을 하지 않는다. (물론 lint에 걸리는게 정상이겠지만) 따라서 답은 `undefined`다.
 
@@ -126,7 +126,7 @@ for (i = 0; i < 3; i++) {
 }
 ```
 
-### 정답
+### 문제 5 정답
 
 자바스크립트 인터뷰 문제를 공부해보다보면 수도없이 나오는 클로저 문제다.
 
@@ -151,7 +151,7 @@ for (let i = 0; i < 3; i++) {
 0.1 + 0.2 === 0.3
 ```
 
-### 정답
+### 문제 6 정답
 
 정답은 `false`다 .
 
@@ -173,7 +173,7 @@ var myVar = 'value'
 const myConst = 3.14
 ```
 
-### 정답
+### 문제 7 정답
 
 https://yceffort.kr/2020/05/var-let-const-hoisting/ 에서도 다뤘듯이, `let`과 `const`는 TDZ에 들어가게 된다. 따라서 첫번째 줄에서는 undefined, 2번째 줄에서는 에러가 날 것이다.
 

@@ -21,9 +21,9 @@ String의 물리적인 비교를 해보았을때, 두 비교값은 앞선 나의
 
 그렇다면, 발음 기반으로 비교를 하고 싶으면 어떻게 할 수 있을까?
 
-[아파치 코덱 라이브러리](http://commons.apache.org/proper/commons-codec/download_codec.cgi) 가 그 문제의 해결책을 줄 수 있다.
+[아파치 코덱 라이브러리](https://commons.apache.org/proper/commons-codec/download_codec.cgi) 가 그 문제의 해결책을 줄 수 있다.
 
-그 중에서도 사용할 것은 [SoundEx](http://commons.apache.org/proper/commons-codec/apidocs/org/apache/commons/codec/language/Soundex.html) 다.
+그 중에서도 사용할 것은 [SoundEx](https://commons.apache.org/proper/commons-codec/apidocs/org/apache/commons/codec/language/Soundex.html) 다.
 
 사용법은 다음과 같다.
 
