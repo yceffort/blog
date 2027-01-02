@@ -12,10 +12,10 @@
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
     "fast-xml-parser": "^5.12.1",
-    "jsdom": "^26.0.0"
+    "jsdom": "^31.3.0"
   },
   "devDependencies": {
-    "@types/jsdom": "^21.1.7",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "catalog:",
     "tsx": "^4.19.0",
     "typescript": "catalog:",
