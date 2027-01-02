@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프론트엔드 개발자를 위한 쿠버네티스 입문 | 90분 강의</title>
+<meta name="research-status" content="unlisted">
+<meta name="keywords" content="Kubernetes, Next.js, Docker">
+<meta name="description" content="Next.js 서버 세 개를 운영하는 사례로 쿠버네티스가 웹 서버를 배치하고 복구하는 과정을 배우는 주니어 프론트엔드 개발자용 90분 강의">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === Research Ink 글꼴과 색상 === */
+@font-face { font-family: SUIT; src: url("/fonts/suit/SUIT-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: Plex; src: url("/fonts/ibm-plex/IBMPlexMono-Regular.woff2") format("woff2"); font-display: swap }
+:root {
+  --stage-bg: #121527; --slide-bg: #fbfbfe; --ink: #15172c; --sub: #4a5069;
+  --accent: #5032d9; --soft: #e8e6ff; --rule: #c6c9da; --mono: Plex, SUIT, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { overscroll-behavior-x: none }
+body { color: var(--ink); font: 500 40px/1.45 SUIT, sans-serif; word-break: keep-all; letter-spacing: -.025em }
+a { color: inherit; text-underline-offset: 7px }
+a:focus-visible { outline: 5px solid currentColor; outline-offset: 4px }
+em { font-style: normal; color: var(--accent) }
+b, strong, th { font-weight: 800 }
+.slide { color: var(--ink); padding: 0 112px; border-top: 12px solid var(--accent) }
+header, footer, .index { display: flex; align-items: center; justify-content: space-between }
+header { height: 111px; border-bottom: 2px solid var(--rule); font-size: 30px; font-weight: 700; color: var(--sub) }
+header b { color: var(--accent) }
+footer span, .terminal small { font: 400 27px/1.35 var(--mono); letter-spacing: 0 }
+header > *, footer > div { white-space: nowrap }
+h2 { margin-top: 53px; font-size: 76px; line-height: 1.18; font-weight: 800; letter-spacing: -.055em }
+.content { position: absolute; left: 112px; right: 112px; top: 291px; height: 581px; display: flex; flex-direction: column; justify-content: center }
+.content > * { flex-shrink: 0 }
+footer { position: absolute; bottom: 54px; left: 112px; right: 112px; min-height: 86px; border-top: 2px solid var(--rule); padding-top: 23px; font-size: 34px; font-weight: 600; color: var(--sub) }
+footer a { color: var(--accent); font-weight: 700 }
+footer span { margin-left: 22px }
+footer .index { margin-left: auto; padding-left: 24px; color: var(--accent); white-space: nowrap }
+.track { position: absolute; z-index: 6; left: 0; bottom: 0; height: 8px; background: var(--accent) }
+
+/* === 표지와 마무리 === */
+.cover h1 { font-size: 91px; line-height: 1.2; letter-spacing: -.065em; font-weight: 900; margin-top: 197px }
+.cover p { margin-top: 53px; font-size: 39px; color: var(--sub) }
+.art { position: absolute; right: 92px; top: 139px; width: 680px; height: 720px }
+.end { --slide-bg: #1b1a3d; --ink: white; --sub: #e2e0ff; --accent: #b7ffa9; --rule: #535374 }
+
+.prompt { font-size: 41px; font-weight: 700; margin-top: 49px; color: var(--accent) }
+
+/* === 본문, 표와 코드 === */
+.duo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 68px; align-items: center }
+.duo > div { min-width: 0 }
+.rows > div { display: grid; grid-template-columns: 29% 1fr; align-items: center; gap: 24px; padding: 35px 0; border-top: 2px solid var(--rule) }
+.rows > div:first-child { border-top: 5px solid var(--ink) }
+.rows b, td:first-child { color: var(--accent); font-weight: 800 }
+.duo .rows > div { display: block; padding: 24px 0 }
+.duo .rows span { display: block; font-size: 34px; margin-top: 5px; color: var(--sub) }
+.big strong { display: block; font-size: 122px; line-height: 1.14; letter-spacing: -.055em; color: var(--accent) }
+.big p { margin-top: 28px; font-weight: 700 }
+table { width: 100%; border-collapse: collapse; font-size: 38px; text-align: left }
+th, td { padding: 27px 20px; border-bottom: 2px solid var(--rule) }
+th { color: var(--sub); font-size: 31px; border-bottom: 4px solid var(--ink) }
+td em { font-weight: 800 }
+td code { font: 400 34px var(--mono) }
+.terminal { background: #191b34; color: #f7f6ff; padding: 38px 44px; border-radius: 18px }
+.duo .terminal { padding: 25px 36px }
+.terminal + .terminal { margin-top: 22px }
+.terminal small { display: block; margin-bottom: 23px; color: #c6bdff }
+pre, pre code { font: 400 36px/1.35 var(--mono); letter-spacing: 0; white-space: pre }
+.duo pre, .duo pre code { font-size: 33px }
+mark { background: transparent; color: #baff9e; text-decoration: underline; text-underline-offset: 7px }
+
+/* === 요청 경로, 복제본, 시간 축 === */
+.path, .pods > div, .lanes > div { display: flex; align-items: center }
+.path > div { height: 242px; flex: 1; border-top: 6px solid var(--accent); padding: 44px 0 }
+.path b, .path span { display: block }
+.path b { font-size: 52px; letter-spacing: -.045em }
+.path span { margin-top: 20px; font-size: 36px; color: var(--sub) }
+i { font: 400 53px Plex, SUIT, sans-serif; color: var(--accent); padding: 0 34px }
+.pods > div { min-height: 118px; border-top: 2px solid var(--rule) }
+.pods b { width: 182px; font-size: 36px }
+.pods span { width: 132px; text-align: center; padding: 16px 0; background: var(--soft); color: #342a8c; font-weight: 800; font-size: 35px; margin-right: 16px; border-radius: 13px }
+.content > .pods span { width: 306px; margin-right: 28px }
+.content > .pods b { width: 330px }
+.pods .fresh { background: #aff2cb; color: #094c35 }
+.pods .v2 { background: var(--accent); color: white }
+.pods .gap { color: var(--accent); background: transparent; border: 3px dashed var(--rule) }
+.lanes > div { padding: 44px 0; border-top: 2px solid var(--rule) }
+.lanes b { width: 265px; font-size: 46px }
+.lanes span { width: 385px; text-align: center; background: var(--soft); padding: 27px 0; font-weight: 800 }
+.lanes div + div span { background: var(--ink); color: white }
+
+/* === 전환과 인쇄 === */
+@keyframes lift { from { opacity: 0; transform: translateY(14px) } }
+@keyframes route { to { stroke-dashoffset: -96 } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .active .content, .active .art { animation: lift .25s ease-out }
+  .active .trace { animation: route 1.4s ease-out }
+}
+@page { size: 1920px 1080px; margin: 0 }
+@media print {
+  .track { display: none }
+  .slide { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+}
+.closing .track { background: #b7ffa9 }
+
+.figures { display: flex; gap: 54px; height: 230px }
+.figures > div { flex: 1; font-size: 37px; border-top: 5px solid var(--ink); padding-top: 26px }
+.figures strong { display: block; color: var(--accent); font-size: 104px; line-height: 1.25 }
+.network { font-family: SUIT, sans-serif; letter-spacing: -.02em }
+.content > .terminal:has(+ .terminal), .terminal + .terminal, .content > .terminal:only-child { padding-block: 26px }
+.content > .terminal pre, .content > .terminal code { font-size: 33px }
+.content > .responses pre, .content > .responses pre code { font-size: 52px; line-height: 1.55 }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" aria-label="프론트엔드 개발자를 위한 쿠버네티스 입문">
+<div class="track"></div>
+<section class="slide cover" aria-label="1. 프론트엔드 개발자를 위한 쿠버네티스 입문">
+<header><b>KUBERNETES   /   FRONTEND</b><div>90분 강의</div></header>
+<h1>프론트엔드 개발자를 위한<br><em>쿠버네티스 입문</em></h1><p>Next.js 서버 세 개 중 하나가 사라진다면?</p><svg class="art" viewBox="0 0 700 720" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="2.4" fill="#b6b7df"/></pattern>
+  <g id="box" stroke="#19184b" stroke-width="5" stroke-linejoin="round">
+    <path d="M0 54 100 0 200 54 100 108Z" fill="#efedff"/>
+    <path d="M0 54 100 108V224L0 170Z" fill="#a498ff"/>
+    <path d="M100 108 200 54V170L100 224Z" fill="#5637e8"/>
+    <path d="m32 99 35 19m-35 8 24 13" stroke="#19184b" stroke-width="9"/>
+    <circle cx="174" cy="141" r="8" fill="#b6ffb4" stroke="none"/>
+  </g>
+</defs>
+<rect x="8" y="8" width="684" height="704" fill="url(#dots)"/>
+<g stroke="#19184b" stroke-width="6" stroke-linejoin="round">
+  <path d="M333 196V336H120V460M333 336H570V460M333 336V495"/>
+  <rect x="129" y="55" width="416" height="207" rx="17" fill="#19184b"/>
+  <rect x="113" y="39" width="416" height="207" rx="17" fill="#fff"/>
+  <path d="M113 90H529"/>
+  <path d="m226 139-35 29 35 27m185-56 35 29-35 27m-68-81-50 105" stroke="#5434e5" stroke-width="15"/>
+  <path d="M343 254v82h227v100" stroke="#5537ec" stroke-dasharray="11 13" class="trace"/>
+</g>
+<g fill="#5537ec"><circle cx="150" cy="65" r="8"/><circle cx="178" cy="65" r="8"/><circle cx="206" cy="65" r="8"/><circle cx="333" cy="336" r="17"/></g>
+<use href="#box" x="20" y="386"/><use href="#box" x="470" y="386"/><use href="#box" x="233" y="473"/>
+</svg>
+
+<footer><div>김용찬 <span>yceffort</span></div><span class="index">01 / 58</span></footer>
+</section>
+<section class="slide" aria-label="2. 같은 URL로 요청했는데 왜 다른 서버가 답할까?">
+<header><b>01　운영</b><div>Next.js 서버를 세 개 운영하려면</div></header>
+<h2>같은 URL로 요청했는데 왜 다른 서버가 답할까?</h2>
+<div class="content"><div class="terminal responses"><small>GET http://web/     새 연결로 세 번 요청한 결과 (HTML의 h1 발췌)</small><pre><code>200    v2 / web-5b46d8d9fd-<mark>wxddn</mark>
+200    v2 / web-5b46d8d9fd-<mark>x9n2v</mark>
+200    v2 / web-5b46d8d9fd-<mark>4ks42</mark></code></pre></div><p class="prompt">두 번째 서버가 사라져도 호출하는 코드를 그대로 둘 수 있을까?</p></div>
+<footer><div>v2는 앱 버전이다. 슬래시 오른쪽의 web으로 시작하는 문자열 전체가 요청을 처리한 서버의 식별자다.</div><span class="index">02 / 58</span></footer>
+</section>
+<section class="slide" aria-label="3. 응답에 버전과 서버 식별자를 어떻게 넣었을까?">
+<header><b>01　운영</b><div>Next.js 서버를 세 개 운영하려면</div></header>
+<h2>응답에 버전과 서버 식별자를 어떻게 넣었을까?</h2>
+<div class="content"><div class="terminal"><small>app/page.js</small><pre><code>import {hostname} from &#x27;node:os&#x27;
+import {connection} from &#x27;next/server&#x27;
+
+export default async function Page() {
+  <mark>await connection()</mark>
+  const version = process.env.RELEASE
+  return &lt;h1&gt;{version} / {hostname()}&lt;/h1&gt;
+}</code></pre></div></div>
+<footer><div>실습용 Next.js 서버다. 공개 서비스에서는 내부 호스트 이름 대신 요청 ID와 로그로 추적한다.</div><span class="index">03 / 58</span></footer>
+</section>
+<section class="slide" aria-label="4. Next.js 빌드 결과만 복사하면 실행할 수 있을까?">
+<header><b>02　배포 준비</b><div>같은 앱을 묶고 여러 곳에서 실행하기</div></header>
+<h2>Next.js 빌드 결과만 복사하면 실행할 수 있을까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="Node.js, 패키지, 빌드한 앱과 실행 명령을 한 이미지로 묶는다." viewBox="0 0 1696 534" width="1696" height="534"><rect x="5" y="12" width="683" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="40" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">이 앱을 켜려면</text><rect x="42" y="106" width="608" height="106" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="346.0" y="171.58" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">Node.js와 필요한 패키지</text><rect x="42" y="244" width="608" height="106" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="346.0" y="309.58" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">빌드한 앱과 JS, CSS 파일</text><rect x="42" y="382" width="608" height="106" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="346.0" y="447.58" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">시작할 때 실행하는 명령</text><path d="M690 264 h306" stroke="#4930cd" stroke-width="6"/><path d="M1020 264l-29 -16v32Z" fill="#4930cd"/><text x="854" y="198" font-size="36" font-weight="750" text-anchor="middle" fill="#4930cd">Docker로 묶기</text><rect x="1023" y="152" width="664" height="225" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="1355.0" y="284.56" font-size="59" font-weight="750" text-anchor="middle" fill="white">next-web:v1</text><text x="1355" y="458" font-size="42" font-weight="750" text-anchor="middle" fill="#4930cd">이미지 한 개</text></svg></div>
+<footer><div>실행에 쓸 파일과 설정을 묶은 결과물이 이미지다. Docker로 이 이미지를 만들 수 있다.</div><span class="index">04 / 58</span></footer>
+</section>
+<section class="slide" aria-label="5. Dockerfile에 서버 실행 방법을 적어 둔다">
+<header><b>02　배포 준비</b><div>같은 앱을 묶고 여러 곳에서 실행하기</div></header>
+<h2>Dockerfile에 서버 실행 방법을 적어 둔다</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>Dockerfile   /   실행 단계에서 발췌</small><pre><code>FROM node:24.20.0-alpine
+WORKDIR /app
+
+COPY --from=build \
+  /app/.next/standalone ./
+
+ARG VERSION=v1
+ENV <mark>RELEASE=$VERSION</mark>
+CMD ["node", "<mark>server.js</mark>"]</code></pre></div></div><div><div class="rows"><div><b>FROM과 WORKDIR</b><span>Node.js 이미지에서 /app을 작업 폴더로 쓴다.</span></div><div><b>COPY</b><span>build 단계에서 만든 서버 파일을 가져온다.</span></div><div><b>CMD</b><span>실행할 때 쓸 기본 명령을 정한다.</span></div></div></div></div></div>
+<footer><div>빌드할 때 정한 VERSION을 이미지에 RELEASE로 저장한다. 전체 Dockerfile은 부록 A에 있다.</div><span class="index">05 / 58</span></footer>
+</section>
+<section class="slide" aria-label="6. 같은 이미지를 세 번 실행하면 무엇이 생길까?">
+<header><b>02　배포 준비</b><div>같은 앱을 묶고 여러 곳에서 실행하기</div></header>
+<h2>같은 이미지를 세 번 실행하면 무엇이 생길까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="코드와 패키지를 빌드한 이미지 next-web:v1 하나로 컨테이너 A, B, C를 실행한다" viewBox="0 0 1696 534" width="1696" height="534"><rect x="6" y="12" width="830" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="41" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">빌드 단계</text><rect x="48" y="200" width="290" height="132" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="193.0" y="278.24" font-size="36" font-weight="750" text-anchor="middle" fill="#141a3d">코드와 패키지</text><path d="M339 266 h74" stroke="#4930cd" stroke-width="6"/><path d="M437 266l-29 -16v32Z" fill="#4930cd"/><rect x="438" y="200" width="356" height="132" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="616.0" y="279.94" font-size="41" font-weight="750" text-anchor="middle" fill="white">next-web:v1</text><text x="615" y="404" font-size="36" font-weight="750" text-anchor="middle" fill="#4930cd">이미지 한 개</text><path d="M836 267 h240" stroke="#4930cd" stroke-width="6"/><path d="M1100 267l-29 -16v32Z" fill="#4930cd"/><text x="968" y="219" font-size="35" font-weight="750" text-anchor="middle" fill="#4930cd">세 번 실행</text><rect x="1100" y="12" width="590" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="1135" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">컨테이너 세 개</text><rect x="1134" y="103" width="522" height="110" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1395.0" y="170.24" font-size="36" font-weight="750" text-anchor="middle" fill="#094c35">컨테이너 A / 웹 서버</text><rect x="1134" y="246" width="522" height="110" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1395.0" y="313.24" font-size="36" font-weight="750" text-anchor="middle" fill="#094c35">컨테이너 B / 웹 서버</text><rect x="1134" y="389" width="522" height="110" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1395.0" y="456.24" font-size="36" font-weight="750" text-anchor="middle" fill="#094c35">컨테이너 C / 웹 서버</text></svg></div>
+<footer><div>이미지로 만든 독립된 실행 환경을 컨테이너라고 한다. 이 예제에서는 각자 웹 서버 하나를 실행한다.</div><span class="index">06 / 58</span></footer>
+</section>
+<section class="slide" aria-label="7. 컨테이너가 100개라면 누가 관리할까?">
+<header><b>02　배포 준비</b><div>같은 앱을 묶고 여러 곳에서 실행하기</div></header>
+<h2>컨테이너가 100개라면 누가 관리할까?</h2>
+<div class="content"><div class="rows"><div><b>실행할 때</b><span>어느 컴퓨터에 앱 하나를 더 띄울 여유가 있을까?</span></div><div><b>멈췄을 때</b><span>세 개를 켜 뒀는데 지금은 몇 개가 남았을까?</span></div><div><b>다시 켠 뒤</b><span>같은 주소로 새 서버에 연결할 수 있을까?</span></div></div></div>
+<footer><div>이 일을 여러 컴퓨터에 걸쳐 자동으로 조율하는 것을 컨테이너 오케스트레이션이라고 한다.</div><span class="index">07 / 58</span></footer>
+</section>
+<section class="slide" aria-label="8. 쿠버네티스에 “세 개를 유지해 줘”라고 맡긴다">
+<header><b>02　배포 준비</b><div>같은 앱을 묶고 여러 곳에서 실행하기</div></header>
+<h2>쿠버네티스에 “세 개를 유지해 줘”라고 맡긴다</h2>
+<div class="content"><div class="pods"><div><b>처음</b><span class="">A</span><span class="">B</span><span class="">C</span></div><div><b>하나 삭제</b><span class="">A</span><span class="gap">?</span><span class="">C</span></div><div><b>복구 후</b><span class="">A</span><span class="fresh">D</span><span class="">C</span></div></div><p class="prompt">B가 사라져도 목표는 세 개다. 같은 이미지로 D를 새로 실행한다.</p></div>
+<footer><div>쿠버네티스(Kubernetes, K8s)는 여러 컴퓨터에서 컨테이너의 배치와 복구를 관리하는 시스템이다.</div><span class="index">08 / 58</span></footer>
+</section>
+<section class="slide" aria-label="9. 컴퓨터가 여러 대여도 한곳에 요청할 수 있다">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>컴퓨터가 여러 대여도 한곳에 요청할 수 있다</h2>
+<div class="content"><svg class="network" role="img" aria-label="클러스터의 관리 역할은 컨트롤 플레인, 실행 역할은 워커 노드가 맡는다." viewBox="0 0 1696 534" width="1696" height="534"><rect x="8" y="16" width="720" height="500" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="43" y="77" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">관리하는 쪽</text><rect x="942" y="16" width="745" height="500" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="977" y="77" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">실행하는 쪽</text><rect x="52" y="124" width="632" height="150" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="368.0" y="212.26" font-size="39" font-weight="750" text-anchor="middle" fill="white">목표와 현재 수를 비교한다</text><text x="368" y="402" font-size="45" font-weight="750" text-anchor="middle" fill="#141a3d">컨트롤 플레인</text><path d="M728 240 h188" stroke="#4930cd" stroke-width="6"/><path d="M940 240l-29 -16v32Z" fill="#4930cd"/><g transform="translate(940 300) rotate(180)"><path d="M0 0 h188" stroke="#4930cd" stroke-width="6"/><path d="M212 0l-29 -16v32Z" fill="#4930cd"/></g><rect x="984" y="119" width="661" height="158" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1314.5" y="212.28" font-size="42" font-weight="750" text-anchor="middle" fill="#094c35">컴퓨터 A   /   워커 노드</text><rect x="984" y="311" width="661" height="158" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1314.5" y="404.28" font-size="42" font-weight="750" text-anchor="middle" fill="#094c35">컴퓨터 B   /   워커 노드</text></svg></div>
+<footer><div>관리하는 쪽과 앱이 실행될 컴퓨터들을 모두 합쳐 클러스터라고 한다.</div><span class="index">09 / 58</span></footer>
+</section>
+<section class="slide" aria-label="10. 컴퓨터 한 대에 같은 웹 서버를 두 개 띄운다면?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>컴퓨터 한 대에 같은 웹 서버를 두 개 띄운다면?</h2>
+<div class="content"><svg class="network" role="img" aria-label="파드 A와 B는 IP 주소가 달라서 한 노드에서 둘 다 3000번 포트를 쓸 수 있다." viewBox="0 0 1696 534" width="1696" height="534"><rect x="6" y="15" width="991" height="500" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="41" y="76" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">컴퓨터 한 대   /   노드</text><rect x="48" y="111" width="430" height="356" rx="20" fill="#e4deff" stroke="#b2a6f1" stroke-width="3"/><text x="263" y="183" font-size="44" font-weight="750" text-anchor="middle" fill="#4930cd">파드 A</text><rect x="75" y="226" width="376" height="113" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="263.0" y="295.42" font-size="38" font-weight="750" text-anchor="middle" fill="white">웹 앱 컨테이너</text><text x="263" y="412" font-size="35" font-weight="750" text-anchor="middle" fill="#141a3d">10.244.0.5:3000</text><rect x="528" y="111" width="430" height="356" rx="20" fill="#e4deff" stroke="#b2a6f1" stroke-width="3"/><text x="743" y="183" font-size="44" font-weight="750" text-anchor="middle" fill="#4930cd">파드 B</text><rect x="555" y="226" width="376" height="113" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="743.0" y="295.42" font-size="38" font-weight="750" text-anchor="middle" fill="white">웹 앱 컨테이너</text><text x="743" y="412" font-size="35" font-weight="750" text-anchor="middle" fill="#141a3d">10.244.0.7:3000</text><text x="1080" y="140" font-size="44" font-weight="790" text-anchor="start" fill="#141a3d">컴퓨터는 한 대</text><text x="1080" y="246" font-size="44" font-weight="790" text-anchor="start" fill="#4930cd">파드는 두 개</text><text x="1080" y="352" font-size="44" font-weight="790" text-anchor="start" fill="#141a3d">앱도 두 개</text><text x="1080" y="440" font-size="34" font-weight="520" text-anchor="start" fill="#141a3d">IP가 달라 둘 다 3000번을 쓴다.</text></svg></div>
+<footer><div>쿠버네티스가 한 노드에 함께 배치하는 컨테이너 묶음을 파드(Pod)라고 한다. 한 개만 담아도 된다.</div><span class="index">10 / 58</span></footer>
+</section>
+<section class="slide" aria-label="11. “하나 더 실행”과 “세 개 유지”는 어떻게 다를까?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>“하나 더 실행”과 “세 개 유지”는 어떻게 다를까?</h2>
+<div class="content"><table><thead><tr><th>처음에 2개가 있을 때</th><th>하나 더 실행한다</th><th>총 3개를 유지한다</th></tr></thead><tbody><tr><td>처음 적용</td><td>3개가 된다</td><td>3개로 맞춘다</td></tr><tr><td>같은 요청을 다시 적용</td><td>4개가 된다</td><td>목표는 여전히 3개다</td></tr><tr><td>그 뒤 하나가 사라지면</td><td>다음 명령을 기다린다</td><td>다시 3개로 맞춘다</td></tr></tbody></table></div>
+<footer><div>어떤 결과를 원하는지 적어 두는 방식을 선언적 관리라고 한다.</div><span class="index">11 / 58</span></footer>
+</section>
+<section class="slide" aria-label="12. 두 개만 남았다는 걸 누가 알아차릴까?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>두 개만 남았다는 걸 누가 알아차릴까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="목표와 현재 상태를 비교하고 조정한 뒤 다시 관찰한다" viewBox="0 0 1696 534" width="1696" height="534"><rect x="15" y="123" width="453" height="163" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="241.5" y="217.08" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">관찰   /   현재 2개</text><path d="M469 205 h113" stroke="#4930cd" stroke-width="6"/><path d="M606 205l-29 -16v32Z" fill="#4930cd"/><rect x="608" y="123" width="478" height="163" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="847.0" y="217.08" font-size="37" font-weight="750" text-anchor="middle" fill="white">비교   /   목표 3개</text><path d="M1087 205 h113" stroke="#4930cd" stroke-width="6"/><path d="M1224 205l-29 -16v32Z" fill="#4930cd"/><rect x="1226" y="123" width="453" height="163" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1452.5" y="216.4" font-size="35" font-weight="750" text-anchor="middle" fill="#094c35">조정   /   1개 생성 요청</text><path d="M1452 286 V403 H240 V314" fill="none" stroke="#4930cd" stroke-width="6" stroke-linejoin="round"/><path d="M240 286 l-16 30 h32Z" fill="#4930cd"/><rect x="564" y="349" width="564" height="106" rx="20" fill="#fbfbfe" stroke="#fbfbfe" stroke-width="3"/><text x="846" y="418" font-size="44" font-weight="750" text-anchor="middle" fill="#4930cd">다시 관찰한다</text></svg></div>
+<footer><div>목표에 가까워지도록 조정하는 프로그램을 컨트롤러라고 한다. 이 반복 구조가 제어 루프다.</div><span class="index">12 / 58</span></footer>
+</section>
+<section class="slide" aria-label="13. 배포 명령이 끝나도 목표는 어디에 남을까?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>배포 명령이 끝나도 목표는 어디에 남을까?</h2>
+<div class="content"><div class="path"><div><b>내 터미널</b><span>설정 전송</span></div><i aria-hidden="true">→</i><div><b>API 서버</b><span>요청 확인</span></div><i aria-hidden="true">→</i><div><b>저장소</b><span>목표 3개 기록</span></div></div><p class="prompt">나중에 컨트롤러도 API 서버를 통해 목표와 현재 상태를 읽는다.</p></div>
+<footer><div>kubectl은 관리 요청을 보내는 도구다. API 서버는 클러스터 상태를 etcd라는 저장소에 기록한다.</div><span class="index">13 / 58</span></footer>
+</section>
+<section class="slide" aria-label="14. CPU 500m을 요청한 파드를 어디에 놓을까?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>CPU 500m을 요청한 파드를 어디에 놓을까?</h2>
+<div class="content"><table><thead><tr><th>노드</th><th>추가로 배정할 수 있는 CPU</th><th>후보 판정</th></tr></thead><tbody><tr><td>노드 A</td><td>300m</td><td>배정할 CPU 부족</td></tr><tr><td>노드 B</td><td>700m</td><td>후보</td></tr><tr><td>노드 C</td><td>900m</td><td>후보</td></tr></tbody></table></div>
+<footer><div>CPU 500m은 코어 절반이다. 스케줄러는 이미 배정한 요청량을 빼고 남은 용량을 비교한다.</div><span class="index">14 / 58</span></footer>
+</section>
+<section class="slide" aria-label="15. 노드 B를 골랐다. 누가 앱을 켤까?">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>노드 B를 골랐다. 누가 앱을 켤까?</h2>
+<div class="content"><div class="path"><div><b>배정</b><span>노드 B 기록</span></div><i aria-hidden="true">→</i><div><b>kubelet</b><span>실행 설정 확인</span></div><i aria-hidden="true">→</i><div><b>런타임</b><span>컨테이너 시작</span></div><i aria-hidden="true">→</i><div><b>상태 보고</b><span>API 서버로</span></div></div><p class="prompt">파드가 만들어진 시각과 앱이 요청을 받기 시작한 시각은 다르다.</p></div>
+<footer><div>kubelet은 노드마다 동작하는 관리 프로그램이다. 컨테이너를 만들고 실행하는 도구를 런타임이라고 한다.</div><span class="index">15 / 58</span></footer>
+</section>
+<section class="slide" aria-label="16. 세 개를 유지하는 동안 각자 맡은 일">
+<header><b>03　구조</b><div>세 개를 유지하려면 누가 무엇을 해야 할까?</div></header>
+<h2>세 개를 유지하는 동안 각자 맡은 일</h2>
+<div class="content"><svg class="network" role="img" aria-label="컨트롤 플레인의 API 서버와 워커 노드의 kubelet이 정보를 주고받는다" viewBox="0 0 1696 534" width="1696" height="534"><rect x="5" y="12" width="766" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="40" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">Control Plane   /   관리</text><rect x="929" y="12" width="762" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="964" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">Worker Node   /   실행</text><rect x="43" y="102" width="690" height="112" rx="15" fill="#141a3d" stroke="#141a3d" stroke-width="3"/><text x="388.0" y="169.56" font-size="34" font-weight="750" text-anchor="middle" fill="white">API 서버   /   상태를 읽고 쓰는 창구</text><rect x="43" y="244" width="328" height="105" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="207.0" y="309.08" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">etcd</text><rect x="403" y="244" width="330" height="105" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="568.0" y="309.08" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">스케줄러</text><rect x="43" y="378" width="690" height="105" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="388.0" y="443.08" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">컨트롤러 매니저</text><rect x="967" y="102" width="686" height="112" rx="15" fill="#141a3d" stroke="#141a3d" stroke-width="3"/><text x="1310.0" y="169.56" font-size="34" font-weight="750" text-anchor="middle" fill="white">kubelet   /   이 노드의 파드 관리</text><rect x="967" y="244" width="686" height="105" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="1310.0" y="309.08" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">컨테이너 런타임</text><rect x="967" y="378" width="328" height="105" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1131.0" y="443.08" font-size="37" font-weight="750" text-anchor="middle" fill="#094c35">파드 A</text><rect x="1325" y="378" width="328" height="105" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1489.0" y="443.08" font-size="37" font-weight="750" text-anchor="middle" fill="#094c35">파드 B</text><path d="M771 148 h134" stroke="#4930cd" stroke-width="6"/><path d="M929 148l-29 -16v32Z" fill="#4930cd"/><g transform="translate(929 194) rotate(180)"><path d="M0 0 h134" stroke="#4930cd" stroke-width="6"/><path d="M158 0l-29 -16v32Z" fill="#4930cd"/></g></svg></div>
+<footer><div>목표를 기록하고, 수를 비교하고, 자리를 정하고, 실행 결과를 다시 알린다.</div><span class="index">16 / 58</span></footer>
+</section>
+<section class="slide" aria-label="17. 파드 하나만 만든 뒤 지우면 어떻게 될까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>파드 하나만 만든 뒤 지우면 어떻게 될까?</h2>
+<div class="content"><table><thead><tr><th>삭제한 대상</th><th>삭제한 뒤 남은 목표</th><th>결과</th></tr></thead><tbody><tr><td>단독으로 만든 파드</td><td>다시 만들라는 설정이 없다</td><td>그대로 사라진다</td></tr><tr><td>세 개 중 하나로 만든 파드</td><td>세 개를 유지하라는 설정이 남는다</td><td>새 파드가 생긴다</td></tr></tbody></table></div>
+<footer><div>무엇을 유지할지 남겨 둔 설정에 따라 결과가 달라진다. 클러스터에서 실행하는 앱이나 작업을 워크로드라고 한다.</div><span class="index">17 / 58</span></footer>
+</section>
+<section class="slide" aria-label="18. 세 개를 유지하려면 무엇을 적어 둬야 할까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>세 개를 유지하려면 무엇을 적어 둬야 할까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="ReplicaSet 안에 목표 수와 파드 양식이 있다. ReplicaSet 컨트롤러가 부족한 파드 D의 생성을 요청한다." viewBox="0 0 1696 534" width="1696" height="534"><rect x="6" y="12" width="650" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="41" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">ReplicaSet의 설정</text><rect x="42" y="105" width="578" height="112" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="331.0" y="173.58" font-size="37" font-weight="750" text-anchor="middle" fill="#141a3d">replicas   /   목표 3개</text><rect x="42" y="246" width="578" height="238" rx="16" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="331" y="335" font-size="38" font-weight="750" text-anchor="middle" fill="white">template   /   파드 양식</text><text x="331" y="418" font-size="36" font-weight="750" text-anchor="middle" fill="#efeaff">이미지   next-web:v1</text><path d="M657 266 h419" stroke="#4930cd" stroke-width="6"/><path d="M1100 266l-29 -16v32Z" fill="#4930cd"/><text x="878" y="185" font-size="38" font-weight="750" text-anchor="middle" fill="#4930cd">ReplicaSet</text><text x="878" y="232" font-size="36" font-weight="750" text-anchor="middle" fill="#4930cd">컨트롤러</text><text x="878" y="337" font-size="34" font-weight="750" text-anchor="middle" fill="#141a3d">부족한 1개 생성 요청</text><rect x="1100" y="12" width="590" height="510" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="1135" y="73" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">조정 후 파드 세 개</text><rect x="1134" y="103" width="522" height="110" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="1395.0" y="170.24" font-size="36" font-weight="750" text-anchor="middle" fill="#141a3d">파드 A   /   v1 유지</text><rect x="1134" y="246" width="522" height="110" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1395.0" y="313.24" font-size="36" font-weight="750" text-anchor="middle" fill="#094c35">파드 D   /   v1 새로 생성</text><rect x="1134" y="389" width="522" height="110" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="1395.0" y="456.24" font-size="36" font-weight="750" text-anchor="middle" fill="#141a3d">파드 C   /   v1 유지</text></svg></div>
+<footer><div>ReplicaSet은 설정을 담은 객체다. 이를 읽는 ReplicaSet 컨트롤러가 파드 생성을 요청한다.</div><span class="index">18 / 58</span></footer>
+</section>
+<section class="slide" aria-label="19. 실행 중인 세 개를 새 버전으로 바꾸려면?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>실행 중인 세 개를 새 버전으로 바꾸려면?</h2>
+<div class="content"><svg class="network" role="img" aria-label="Deployment web이 이전 ReplicaSet의 v1 두 개와 새 ReplicaSet의 v2 한 개를 관리하는 교체 예" viewBox="0 0 1696 534" width="1696" height="534"><rect x="12" y="194" width="420" height="137" rx="15" fill="#4930cd" stroke="#4930cd" stroke-width="3"/><text x="222.0" y="276.1" font-size="40" font-weight="750" text-anchor="middle" fill="white">Deployment web</text><text x="222" y="395" font-size="34" font-weight="750" text-anchor="middle" fill="#4930cd">목표 3개</text><path d="M432 262H526V127H582 M526 262V399H582" fill="none" stroke="#4930cd" stroke-width="5"/><path d="M570 127 h51" stroke="#4930cd" stroke-width="6"/><path d="M645 127l-29 -16v32Z" fill="#4930cd"/><rect x="647" y="63" width="405" height="128" rx="15" fill="#e9e6ff" stroke="#b4a8fa" stroke-width="3"/><text x="849.5" y="140.26" font-size="39" font-weight="750" text-anchor="middle" fill="#4930cd">이전 ReplicaSet</text><path d="M1052 127 h87" stroke="#4930cd" stroke-width="6"/><path d="M1163 127l-29 -16v32Z" fill="#4930cd"/><rect x="1164" y="14" width="524" height="226" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="1199" y="75" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">v1 파드 2개</text><rect x="1197" y="107" width="218" height="99" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="1306.0" y="170.1" font-size="40" font-weight="750" text-anchor="middle" fill="#141a3d">v1</text><rect x="1435" y="107" width="218" height="99" rx="15" fill="#fff" stroke="#b6b7d1" stroke-width="3"/><text x="1544.0" y="170.1" font-size="40" font-weight="750" text-anchor="middle" fill="#141a3d">v1</text><path d="M570 399 h51" stroke="#4930cd" stroke-width="6"/><path d="M645 399l-29 -16v32Z" fill="#4930cd"/><rect x="647" y="335" width="405" height="128" rx="15" fill="#e9e6ff" stroke="#b4a8fa" stroke-width="3"/><text x="849.5" y="412.26" font-size="39" font-weight="750" text-anchor="middle" fill="#4930cd">새 ReplicaSet</text><path d="M1052 399 h87" stroke="#4930cd" stroke-width="6"/><path d="M1163 399l-29 -16v32Z" fill="#4930cd"/><rect x="1164" y="286" width="524" height="226" rx="20" fill="#f1f0fe" stroke="#c4bee9" stroke-width="3"/><text x="1199" y="347" font-size="36" font-weight="760" text-anchor="start" fill="#4930cd">v2 파드 1개</text><rect x="1197" y="379" width="218" height="99" rx="15" fill="#aff2cb" stroke="#72d99f" stroke-width="3"/><text x="1306.0" y="442.1" font-size="40" font-weight="750" text-anchor="middle" fill="#094c35">v2</text></svg></div>
+<footer><div>Deployment 컨트롤러가 각 ReplicaSet의 목표를 바꾸면 ReplicaSet 컨트롤러가 파드 수를 맞춘다.</div><span class="index">19 / 58</span></footer>
+</section>
+<section class="slide" aria-label="20. 이름이 달라도 웹 앱만 골라내려면?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>이름이 달라도 웹 앱만 골라내려면?</h2>
+<div class="content"><table><thead><tr><th>파드</th><th>붙어 있는 라벨</th><th>app=web으로 선택</th></tr></thead><tbody><tr><td>A</td><td>app=web, version=v1</td><td>포함</td></tr><tr><td>B</td><td>app=web, version=v2</td><td>포함</td></tr><tr><td>C</td><td>app=api, version=v1</td><td>제외</td></tr></tbody></table></div>
+<footer><div>라벨 선택 예시다. 여기서 version은 설명을 위해 직접 붙인 라벨이다.</div><span class="index">20 / 58</span></footer>
+</section>
+<section class="slide" aria-label="21. 세 개를 요청했는데 왜 두 개만 준비됐을까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>세 개를 요청했는데 왜 두 개만 준비됐을까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>API 조회 결과를 단순화한 예</small><pre><code>kind: Deployment
+metadata:
+  name: web
+<mark>spec:</mark>
+  replicas: 3
+<mark>status:</mark>
+  replicas: 3
+  readyReplicas: 2</code></pre></div></div><div><div class="rows"><div><b>metadata</b><span>이름이 web인 객체다.</span></div><div><b>spec</b><span>복제본 세 개를 원한다.</span></div><div><b>status</b><span>셋 중 둘이 새 요청을 받을 수 있다.</span></div></div></div></div></div>
+<footer><div>YAML은 들여쓰기로 소속을 표시한다. spec은 원하는 상태, status는 마지막으로 관찰한 상태다.</div><span class="index">21 / 58</span></footer>
+</section>
+<section class="slide" aria-label="22. 개수와 선택 조건, 새 파드의 양식 찾기">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>개수와 선택 조건, 새 파드의 양식 찾기</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>Deployment 일부 발췌</small><pre><code>spec:
+  <mark>replicas: 3</mark>
+  selector:
+    <mark>matchLabels: {app: web}</mark>
+  template:
+    metadata:
+      <mark>labels: {app: web}</mark></code></pre></div></div><div><div class="rows"><div><b>replicas</b><span>원하는 파드 수는 세 개다.</span></div><div><b>selector</b><span>app이 web인 대상을 고른다.</span></div><div><b>template</b><span>새 파드에 app=web을 붙인다.</span></div></div></div></div></div>
+<footer><div>Deployment 컨트롤러가 pod-template-hash 라벨을 추가해 각 ReplicaSet의 대상을 구분한다.</div><span class="index">22 / 58</span></footer>
+</section>
+<section class="slide" aria-label="23. 만든 이미지를 어디에 적어야 실행될까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>만든 이미지를 어디에 적어야 실행될까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>web.yaml   /   Deployment.spec 발췌</small><pre><code>template:
+  metadata:
+    labels: {app: web}
+  spec:
+    containers:
+      - name: <mark>next</mark>
+        image: <mark>next-web:v1</mark>
+        ports:
+          - containerPort: <mark>3000</mark></code></pre></div></div><div><div class="rows"><div><b>name</b><span>파드 안에서 이 컨테이너를 next라고 부른다.</span></div><div><b>image</b><span>앞에서 만든 v1 이미지로 서버를 실행한다.</span></div><div><b>containerPort</b><span>앱이 요청을 받을 포트 번호를 적는다.</span></div></div></div></div></div>
+<footer><div>포트 번호를 적어도 서버가 켜지지는 않는다. 실제로 3000번 포트에서 기다리는 건 Next.js다.</div><span class="index">23 / 58</span></footer>
+</section>
+<section class="slide" aria-label="24. 설정 하나를 보냈는데 누가 파드 세 개를 만들까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>설정 하나를 보냈는데 누가 파드 세 개를 만들까?</h2>
+<div class="content"><div class="path"><div><b>Deployment</b><span>양식과 목표</span></div><i aria-hidden="true">→</i><div><b>ReplicaSet</b><span>복제본 관리</span></div><i aria-hidden="true">→</i><div><b>Pod</b><span>노드 배정</span></div><i aria-hidden="true">→</i><div><b>컨테이너</b><span>프로세스 실행</span></div></div><p class="prompt">앞의 세 칸은 API 객체다. 마지막 칸에서 앱이 실제로 실행된다.</p></div>
+<footer><div>선은 관리와 실행 순서를 요약한다. 각 단계의 변경은 API 서버를 통해 전달된다.</div><span class="index">24 / 58</span></footer>
+</section>
+<section class="slide" aria-label="25. 앱이 멈췄을 때와 컴퓨터가 꺼졌을 때">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>앱이 멈췄을 때와 컴퓨터가 꺼졌을 때</h2>
+<div class="content"><table><thead><tr><th>관찰된 변화</th><th>누가 확인하나</th><th>어떤 일이 생기나</th></tr></thead><tbody><tr><td>컨테이너 종료</td><td>해당 노드의 kubelet</td><td>정책에 따라 같은 파드에서 재시작</td></tr><tr><td>관리 중인 파드 삭제</td><td>ReplicaSet 컨트롤러</td><td>새 파드 생성 요청</td></tr><tr><td>노드 응답 중단</td><td>노드 컨트롤러</td><td>상태 확인 뒤 파드 교체 가능</td></tr></tbody></table></div>
+<footer><div>노드와 연결이 끊겼을 때는 실제 전원 상태를 곧바로 알 수 없다. 감지와 교체에는 시간이 걸린다.</div><span class="index">25 / 58</span></footer>
+</section>
+<section class="slide" aria-label="26. 파드가 셋인데 세 번째 서버는 왜 안 켜질까?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>파드가 셋인데 세 번째 서버는 왜 안 켜질까?</h2>
+<div class="content"><div class="terminal"><small>가상 사례 A   /   kubectl describe pod web-d 결과 요약</small><pre><code>Name:      web-d
+Node:      <mark>&lt;none&gt;</mark>
+Status:    Pending
+
+Events:
+  Warning  FailedScheduling  0/2 nodes are available: 2 Insufficient cpu.</code></pre></div><p class="prompt">파드 하나에 500m이 필요하다. 두 노드에 각각 400m이 남았다면?</p></div>
+<footer><div>파드는 이미 만들어졌다. 스케줄러가 이 파드를 통째로 배치할 노드를 찾고 있다.</div><span class="index">26 / 58</span></footer>
+</section>
+<section class="slide" aria-label="27. 같은 파드에서 서버가 계속 다시 켜진다면?">
+<header><b>04　복구</b><div>파드 수와 버전을 관리하는 설정 읽기</div></header>
+<h2>같은 파드에서 서버가 계속 다시 켜진다면?</h2>
+<div class="content"><div class="terminal"><small>가상 사례 B   /   node-b에 배정된 파드를 두 번 조회한 결과</small><pre><code>TIME      NAME     READY   STATUS              RESTARTS
+10:00     web-d    0/1     Error               1
+10:02     web-d    0/1     <mark>CrashLoopBackOff</mark>    <mark>4</mark></code></pre></div><div class="terminal"><small>직전에 종료된 컨테이너의 출력 예시</small><pre><code>$ kubectl logs web-d --previous
+Error: API_URL is required</code></pre></div></div>
+<footer><div>CrashLoopBackOff가 보이면 반복 종료로 재시작을 기다리는 중이다. 직전 로그로 원인을 찾는다.</div><span class="index">27 / 58</span></footer>
+</section>
+<section class="slide" aria-label="28. 파드가 바뀔 때마다 접속 주소도 고쳐야 할까?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>파드가 바뀔 때마다 접속 주소도 고쳐야 할까?</h2>
+<div class="content"><svg role="img" aria-label="다른 파드의 앱, Service web, 10.244.0.5 : 3000, 10.244.0.7 : 3000, 10.244.0.6 : 3000" viewBox="0 0 1696 534" width="1696" height="534" class="network"><rect x="488" y="6" width="1200" height="521" rx="28" stroke="#b6b6d4" stroke-width="3" fill="#f3f3fb" stroke-dasharray="10 9"/><text x="733" y="78" text-anchor="middle" fill="#5032d9" font-size="31" font-weight="720">첫 배포의 실제 주소</text><rect x="8" y="205" width="380" height="124" rx="16" fill="#ffffff" stroke="#959bb6" stroke-width="3"/><text x="198.0" y="261" text-anchor="middle" fill="#161930" font-size="39" font-weight="800">다른 파드의 앱</text><text x="198.0" y="305" text-anchor="middle" fill="#4a5069" font-size="30" font-weight="600">GET http://web/</text><path d="M388 267 H463 V267 H524" stroke="#5032d9" stroke-width="5" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><path d="M519 255 l19 12 -19 12Z" fill="#5032d9"/><rect x="538" y="205" width="390" height="124" rx="16" fill="#5032d9" stroke="#5032d9" stroke-width="3"/><text x="733.0" y="261" text-anchor="middle" fill="#fff" font-size="39" font-weight="800">Service web</text><text x="733.0" y="305" text-anchor="middle" fill="#efeaff" font-size="30" font-weight="600">10.96.91.171 : 80</text><path d="M928 267 H1038 V105.0 H1134" stroke="#5032d9" stroke-width="5" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><path d="M1129 93.0 l19 12 -19 12Z" fill="#5032d9"/><rect x="1148" y="43.0" width="478" height="124" rx="16" fill="#eae8ff" stroke="#9382ea" stroke-width="3"/><text x="1387.0" y="99.0" text-anchor="middle" fill="#35229c" font-size="39" font-weight="800">10.244.0.5 : 3000</text><text x="1387.0" y="143.0" text-anchor="middle" fill="#35229c" font-size="30" font-weight="600">파드 7xrmx</text><path d="M928 267 H1038 V267.0 H1134" stroke="#5032d9" stroke-width="5" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><path d="M1129 255.0 l19 12 -19 12Z" fill="#5032d9"/><rect x="1148" y="205.0" width="478" height="124" rx="16" fill="#eae8ff" stroke="#9382ea" stroke-width="3"/><text x="1387.0" y="261.0" text-anchor="middle" fill="#35229c" font-size="39" font-weight="800">10.244.0.7 : 3000</text><text x="1387.0" y="305.0" text-anchor="middle" fill="#35229c" font-size="30" font-weight="600">파드 cqxv8</text><path d="M928 267 H1038 V429.0 H1134" stroke="#5032d9" stroke-width="5" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><path d="M1129 417.0 l19 12 -19 12Z" fill="#5032d9"/><rect x="1148" y="367.0" width="478" height="124" rx="16" fill="#eae8ff" stroke="#9382ea" stroke-width="3"/><text x="1387.0" y="423.0" text-anchor="middle" fill="#35229c" font-size="39" font-weight="800">10.244.0.6 : 3000</text><text x="1387.0" y="467.0" text-anchor="middle" fill="#35229c" font-size="30" font-weight="600">파드 jgqnx</text></svg></div>
+<footer><div>Service는 여러 파드에 연결할 때 쓸 고정 주소를 제공한다. 여기서는 클러스터 안에서만 쓴다.</div><span class="index">28 / 58</span></footer>
+</section>
+<section class="slide" aria-label="29. 새로 생긴 파드의 주소는 누가 찾아 줄까?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>새로 생긴 파드의 주소는 누가 찾아 줄까?</h2>
+<div class="content"><div class="path"><div><b>Service</b><span>app=web</span></div><i aria-hidden="true">→</i><div><b>파드 선택</b><span>라벨 대조</span></div><i aria-hidden="true">→</i><div><b>EndpointSlice</b><span>주소와 준비 상태</span></div><i aria-hidden="true">→</i><div><b>네트워크</b><span>연결 규칙 반영</span></div></div><p class="prompt">조건에 맞는 파드가 바뀌면 컨트롤러가 EndpointSlice를 갱신한다.</p></div>
+<footer><div>클러스터는 이 목록을 바탕으로 연결 규칙을 갱신한다. 브라우저가 요청할 때마다 목록을 직접 읽지는 않는다.</div><span class="index">29 / 58</span></footer>
+</section>
+<section class="slide" aria-label="30. web이라고만 썼는데 어떻게 3000번에 닿을까?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>web이라고만 썼는데 어떻게 3000번에 닿을까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>web.yaml   /   Service</small><pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: {app: web}
+  ports:
+    - port: 80
+      targetPort: <mark>3000</mark></code></pre></div></div><div><div class="rows"><div><b>selector</b><span>같은 네임스페이스에서 app이 web인 파드를 찾는다.</span></div><div><b>port: 80</b><span>다른 앱이 web에 접속할 때 쓴다.</span></div><div><b>targetPort: 3000</b><span>Next.js 서버가 실제로 듣는 포트다.</span></div></div></div></div></div>
+<footer><div>이 예제에서 web은 default 네임스페이스에 있다. 다른 네임스페이스에서는 web.default로 부른다.</div><span class="index">30 / 58</span></footer>
+</section>
+<section class="slide" aria-label="31. 파드 세 개가 모두 준비됐는데 연결할 곳이 없다?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>파드 세 개가 모두 준비됐는데 연결할 곳이 없다?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>가상 사례   /   Service의 선택 조건</small><pre><code>kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: <mark>frontend</mark></code></pre></div></div><div><div class="terminal"><small>같은 네임스페이스의 파드 전체</small><pre><code>NAME    READY    LABELS
+web-a   1/1      app=<mark>web</mark>
+web-b   1/1      app=<mark>web</mark>
+web-c   1/1      app=<mark>web</mark></code></pre></div></div></div><p class="prompt">이 Service가 선택할 수 있는 파드는 몇 개일까?</p></div>
+<footer><div>Service 이름은 접속할 때 쓴다. 파드를 고르는 조건은 selector에 따로 적는다.</div><span class="index">31 / 58</span></footer>
+</section>
+<section class="slide" aria-label="32. 같은 fetch를 브라우저로 옮기면 왜 실패할까?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>같은 fetch를 브라우저로 옮기면 왜 실패할까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>브라우저   /   같은 사이트의 공개 경로</small><pre><code>fetch(&#x27;/api/time&#x27;)</code></pre></div></div><div><div class="terminal"><small>Next.js   /   같은 네임스페이스의 API</small><pre><code>fetch(&#x27;http://clock/time&#x27;)</code></pre></div></div></div><p class="prompt">예시로 clock 서비스를 추가했다. /api/time에서 내부 API를 부르도록 구현한 경우다.</p></div>
+<footer><div>클러스터 내부 이름은 일반 사용자의 DNS에서 해석되지 않는다. 이 예시는 별도 API를 가정한다.</div><span class="index">32 / 58</span></footer>
+</section>
+<section class="slide" aria-label="33. 외부 사용자의 요청은 어디로 들어올까?">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>외부 사용자의 요청은 어디로 들어올까?</h2>
+<div class="content"><div class="path"><div><b>브라우저</b><span>web.example</span></div><i aria-hidden="true">→</i><div><b>게이트웨이</b><span>도메인과 경로</span></div><i aria-hidden="true">→</i><div><b>Service</b><span>web : 80</span></div><i aria-hidden="true">→</i><div><b>파드</b><span>앱 : 3000</span></div></div><p class="prompt">Ingress나 Gateway API로 외부 요청을 어느 서비스에 보낼지 정한다.</p></div>
+<footer><div>규칙을 실제로 처리할 구현체가 필요하다. 그림은 논리적 경로이며 실제 패킷 경로는 다를 수 있다.</div><span class="index">33 / 58</span></footer>
+</section>
+<section class="slide" aria-label="34. 배포 요청과 새로고침은 다른 길로 간다">
+<header><b>05　연결</b><div>파드가 바뀌어도 같은 주소로 접속하는 원리</div></header>
+<h2>배포 요청과 새로고침은 다른 길로 간다</h2>
+<div class="content"><div class="lanes"><div><b>관리</b><span>kubectl</span><i>→</i><span>API 서버</span><i>→</i><span>etcd에 기록</span></div><div><b>사용</b><span>브라우저</span><i>→</i><span>외부 진입점</span><i>→</i><span>웹 서버 파드</span></div></div></div>
+<footer><div>위는 클러스터의 설정을 바꾸는 요청이고 아래는 웹 앱의 HTML을 받는 요청이다.</div><span class="index">34 / 58</span></footer>
+</section>
+<section class="slide" aria-label="35. 실행 중이라는데 왜 접속이 안 될까?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>실행 중이라는데 왜 접속이 안 될까?</h2>
+<div class="content"><table><thead><tr><th>READY</th><th>STATUS</th><th>지금 알 수 있는 것</th><th>먼저 확인할 곳</th></tr></thead><tbody><tr><td>0/1</td><td>Pending</td><td>실행 준비가 끝나지 않았다</td><td>노드 배정 기록</td></tr><tr><td>0/1</td><td>ContainerCreating</td><td>컨테이너를 만들고 있다</td><td>이미지와 저장 공간</td></tr><tr><td>0/1</td><td>Running</td><td>실행 중이지만 준비되지 않았다</td><td>앱의 실행 기록과 준비 검사</td></tr><tr><td>1/1</td><td>Running</td><td>컨테이너 한 개가 준비됐다</td><td>실제 요청과 응답</td></tr></tbody></table></div>
+<footer><div>kubectl의 STATUS 열에는 파드의 단계 외에 ContainerCreating 같은 대기 이유도 표시된다.</div><span class="index">35 / 58</span></footer>
+</section>
+<section class="slide" aria-label="36. 새 요청을 보낼 수 있는지 먼저 물어본다">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>새 요청을 보낼 수 있는지 먼저 물어본다</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>app/ready/route.js</small><pre><code>export function GET() {
+  return new Response(&#x27;ok&#x27;)
+}</code></pre></div></div><div><div class="terminal"><small>web.yaml   /   containers의 next 항목</small><pre><code>readinessProbe:
+  httpGet:
+    path: <mark>/ready</mark>
+    port: 3000
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3</code></pre></div></div></div><p class="prompt">kubelet이 파드의 3000번으로 요청한다. 이 예제는 응답할 수 있으면 200을 보낸다.</p></div>
+<footer><div>이 예제에서는 첫 성공으로 준비가 끝난다. 이후 세 번 연속 실패하면 새 요청 대상에서 빠진다.</div><span class="index">36 / 58</span></footer>
+</section>
+<section class="slide" aria-label="37. 요청을 끊을까, 프로그램을 다시 켤까?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>요청을 끊을까, 프로그램을 다시 켤까?</h2>
+<div class="content"><table><thead><tr><th>검사</th><th>판단할 내용</th><th>실패 기준에 도달하면</th></tr></thead><tbody><tr><td>startup</td><td>초기화가 끝났는가</td><td>컨테이너 종료 후 재시작 정책 적용</td></tr><tr><td>readiness</td><td>요청을 받아도 되는가</td><td><em>일반 트래픽 대상에서 제외</em></td></tr><tr><td>liveness</td><td>재시작하면 회복되는가</td><td>컨테이너 종료 후 재시작 정책 적용</td></tr></tbody></table></div>
+<footer><div>예제는 readiness만 사용한다. startup을 설정하면 성공할 때까지 다른 두 검사를 미룬다.</div><span class="index">37 / 58</span></footer>
+</section>
+<section class="slide" aria-label="38. 사용자가 접속하는 동안 v2로 교체하려면?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>사용자가 접속하는 동안 v2로 교체하려면?</h2>
+<div class="content"><div class="duo"><div><div class="pods"><div><b>시작</b><span class="">v1</span><span class="">v1</span><span class="">v1</span></div><div><b>추가</b><span class="">v1</span><span class="">v1</span><span class="">v1</span><span class="gap">v2</span></div><div><b>교체</b><span class="">v1</span><span class="">v1</span><span class="v2">v2</span></div><div><b>완료</b><span class="v2">v2</span><span class="v2">v2</span><span class="v2">v2</span></div></div></div><div><div class="terminal"><small>Deployment.spec 발췌</small><pre><code>replicas: 3
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: <mark>1</mark>
+    maxUnavailable: <mark>0</mark></code></pre></div></div></div></div>
+<footer><div>점선 v2는 아직 준비 중이다. 새 파드가 준비되면 v1을 하나 줄인다. 종료 중인 파드는 생략했다.</div><span class="index">38 / 58</span></footer>
+</section>
+<section class="slide" aria-label="39. v2가 계속 준비되지 않으면 v1도 사라질까?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>v2가 계속 준비되지 않으면 v1도 사라질까?</h2>
+<div class="content"><table><thead><tr><th>가상 사례</th><th>실행 중인 파드</th><th>준비된 파드</th><th>/ready 응답</th></tr></thead><tbody><tr><td>기존 v1</td><td>3개</td><td>3개</td><td>200</td></tr><tr><td>새 버전 v2</td><td>1개</td><td><em>0개</em></td><td>404</td></tr><tr><td>합계</td><td>4개</td><td>3개</td><td>3개 성공, 1개 실패</td></tr></tbody></table><p class="prompt">목표 3개, maxSurge 1, maxUnavailable 0일 때 v1을 줄일 수 있을까?</p></div>
+<footer><div>이 설정에서는 v1을 더 줄일 수도, v2를 하나 더 늘릴 수도 없다. 새 파드의 준비 검사부터 확인한다.</div><span class="index">39 / 58</span></footer>
+</section>
+<section class="slide" aria-label="40. 준비 검사는 통과했는데 JS 파일만 404라면?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>준비 검사는 통과했는데 JS 파일만 404라면?</h2>
+<div class="content"><table><thead><tr><th>가상 사례</th><th>요청</th><th>응답</th><th>결과</th></tr></thead><tbody><tr><td>배포 전</td><td>GET /</td><td>v1에서 200</td><td>HTML이 cart.a1.js를 참조</td></tr><tr><td>교체 후</td><td>GET /ready</td><td>v2에서 200</td><td>서버의 준비 검사 성공</td></tr><tr><td>기존 탭</td><td>GET /cart.a1.js</td><td><em>v2에서 404</em></td><td>장바구니 코드 로딩 실패</td></tr></tbody></table><p class="prompt">배포 전에 열어 둔 탭에서 장바구니를 처음 열어 본다.</p></div>
+<footer><div>파일명과 경로는 예시다. 이전 HTML이 참조하는 파일을 배포 후에도 받을 수 있는지 확인한다.</div><span class="index">40 / 58</span></footer>
+</section>
+<section class="slide" aria-label="41. 기존 요청이 끝나기 전에 서버를 끄면?">
+<header><b>06　교체</b><div>시작한 앱이 준비되면 새 버전으로 교체하기</div></header>
+<h2>기존 요청이 끝나기 전에 서버를 끄면?</h2>
+<div class="content"><div class="lanes"><div><b>요청 경로</b><span>종료 표시</span><i>→</i><span>대상 목록 갱신</span><i>→</i><span>라우팅 반영</span></div><div><b>노드</b><span>preStop (선택)</span><i>→</i><span>종료 신호 전달</span><i>→</i><span>프로세스 종료</span></div></div></div>
+<footer><div>종료 유예 시간 30초에 preStop 5초를 쓰면 이후 정리에 약 25초가 남는다. 예제에는 preStop이 없다.</div><span class="index">41 / 58</span></footer>
+</section>
+<section class="slide" aria-label="42. 앱 하나에 얼마만큼의 자리가 필요할까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>앱 하나에 얼마만큼의 자리가 필요할까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>web.yaml   /   containers의 next 항목</small><pre><code>resources:
+  requests:
+    cpu: <mark>500m</mark>
+    memory: 256Mi
+  limits:
+    cpu: &quot;1&quot;
+    memory: 512Mi</code></pre></div></div><div><div class="rows"><div><b>requests</b><span>스케줄러가 배치할 때 계산하는 양</span></div><div><b>limits</b><span>실행 중 컨테이너에 적용할 상한</span></div><div><b>500m</b><span>CPU 1개 분량의 절반</span></div></div></div></div></div>
+<footer><div>파드 하나에 컨테이너 하나인 예다. CPU 500m은 반 개 분량이고 Mi는 메비바이트다.</div><span class="index">42 / 58</span></footer>
+</section>
+<section class="slide" aria-label="43. 계산할 시간과 메모리가 부족하면 무슨 일이 생길까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>계산할 시간과 메모리가 부족하면 무슨 일이 생길까?</h2>
+<div class="content"><div class="rows"><div><b>CPU 제한</b><span>실행을 기다리면서 서버 렌더링과 첫 응답이 늦어질 수 있다.</span></div><div><b>메모리 부족</b><span>프로세스가 종료되면 이전 상태에 OOMKilled가 남을 수 있다.</span></div><div><b>대조할 기록</b><span>요청 지연, CPU 제한 시간, 메모리 사용량과 종료 시각을 맞춘다.</span></div></div></div>
+<footer><div>OOMKilled는 메모리 부족으로 프로세스가 종료됐다는 단서다. 컨테이너 한도와 노드 상태를 함께 본다.</div><span class="index">43 / 58</span></footer>
+</section>
+<section class="slide" aria-label="44. 할인 행사 때 어느 앱을 늘려야 할까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>할인 행사 때 어느 앱을 늘려야 할까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>hpa.yaml   /   자동 확장 대상 발췌</small><pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  <mark>scaleTargetRef</mark>:
+    apiVersion: apps/v1
+    kind: <mark>Deployment</mark>
+    name: <mark>web</mark></code></pre></div></div><div><div class="rows"><div><b>HPA</b><span>부하에 맞춰 목표 파드 수를 바꾼다.</span></div><div><b>scaleTargetRef</b><span>개수를 조절할 대상을 지정한다.</span></div><div><b>Deployment / web</b><span>상품 페이지를 만드는 서버 묶음이다.</span></div></div></div></div></div>
+<footer><div>복구할 때는 목표를 유지한다. 자동 확장할 때는 목표 자체를 바꾼다.</div><span class="index">44 / 58</span></footer>
+</section>
+<section class="slide" aria-label="45. HPA의 목표 CPU 사용률 60%는 얼마일까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>HPA의 목표 CPU 사용률 60%는 얼마일까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>HorizontalPodAutoscaler.spec 발췌</small><pre><code>minReplicas: <mark>3</mark>
+maxReplicas: <mark>8</mark>
+metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: <mark>60</mark></code></pre></div></div><div><div class="rows"><div><b>최소 3개, 최대 8개</b><span>web의 목표 파드 수를 이 범위에서 조절한다.</span></div><div><b>목표 60%</b><span>요청량 500m의 60%는 300m이다.</span></div><div><b>HPA 컨트롤러</b><span>사용률을 보고 Deployment의 목표를 조정</span></div></div></div></div></div>
+<footer><div>HPA가 파드를 늘려도 replicas: 3을 다시 적용하면 목표가 3개로 돌아갈 수 있다. 부록 B에 전환 안내가 있다.</div><span class="index">45 / 58</span></footer>
+</section>
+<section class="slide" aria-label="46. 스케일 아웃, 파드를 몇 개까지 늘릴까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>스케일 아웃, 파드를 몇 개까지 늘릴까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="세 파드가 각각 CPU 요청량 500m 중 400m을 쓴다. 평균 80%를 목표 60%로 낮추기 위해 네 개를 권장한다." viewBox="0 0 1696 534" width="1696" height="534"><text x="10" y="53" font-size="42" font-weight="750" fill="#171738" text-anchor="start">파드당 CPU 사용량</text><text x="940" y="53" font-size="42" font-weight="750" fill="#171738" text-anchor="start">필요한 파드 수</text><text x="10" y="162" font-size="36" font-weight="750" fill="#171738" text-anchor="start">파드 A</text><rect x="178" y="114" width="605" height="69" rx="15" fill="#e6e3fa"/><rect x="178" y="114" width="484" height="69" rx="15" fill="#5032d9"/><text x="420" y="161" font-size="35" font-weight="750" fill="white" text-anchor="middle">400m</text><text x="10" y="281" font-size="36" font-weight="750" fill="#171738" text-anchor="start">파드 B</text><rect x="178" y="233" width="605" height="69" rx="15" fill="#e6e3fa"/><rect x="178" y="233" width="484" height="69" rx="15" fill="#5032d9"/><text x="420" y="280" font-size="35" font-weight="750" fill="white" text-anchor="middle">400m</text><text x="10" y="400" font-size="36" font-weight="750" fill="#171738" text-anchor="start">파드 C</text><rect x="178" y="352" width="605" height="69" rx="15" fill="#e6e3fa"/><rect x="178" y="352" width="484" height="69" rx="15" fill="#5032d9"/><text x="420" y="399" font-size="35" font-weight="750" fill="white" text-anchor="middle">400m</text><path d="M541 88V440" stroke="#15172c" stroke-width="5" stroke-dasharray="11 9"/><text x="541" y="496" font-size="33" font-weight="750" fill="#171738" text-anchor="middle">목표 300m</text><text x="783" y="496" font-size="33" font-weight="750" fill="#171738" text-anchor="middle">요청량 500m</text><rect x="934" y="102" width="750" height="395" rx="15" fill="#edeaff"/><text x="1309" y="196" font-size="49" font-weight="750" fill="#171738" text-anchor="middle">400m ÷ 500m = 80%</text><text x="1309" y="290" font-size="53" font-weight="750" fill="#171738" text-anchor="middle">3 × 80 ÷ 60 = 4</text><text x="1309" y="432" font-size="90" font-weight="850" fill="#5032d9" text-anchor="middle">3개 → 4개</text></svg></div>
+<footer><div>기본 계산은 현재 파드 수 × 현재 사용률 ÷ 목표 사용률이다. 소수점이 나오면 올린다.</div><span class="index">46 / 58</span></footer>
+</section>
+<section class="slide" aria-label="47. 목표가 네 개가 되면 바로 네 곳이 응답할까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>목표가 네 개가 되면 바로 네 곳이 응답할까?</h2>
+<div class="content"><div class="pods"><div><b>변경 전</b><span>A</span><span>B</span><span>C</span></div><div><b>D 시작 중</b><span>A</span><span>B</span><span>C</span><span class="gap">D</span></div><div><b>D 준비 완료</b><span>A</span><span>B</span><span>C</span><span class="fresh">D</span></div></div><p class="prompt">D가 준비 검사를 통과하고 연결 규칙에 반영돼야 새 요청을 받는다.</p></div>
+<footer><div>HPA는 목표 수를 바꾼다. 파드를 만들고 배치하고 실행하는 과정은 앞서 본 복구 과정과 같다.</div><span class="index">47 / 58</span></footer>
+</section>
+<section class="slide" aria-label="48. 스케일 인, 행사가 끝나도 왜 네 개가 남을까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>스케일 인, 행사가 끝나도 왜 네 개가 남을까?</h2>
+<div class="content"><svg class="network" role="img" aria-label="기본 계산은 두 개다. 최근 5분에 네 개 권장이 남아 있으면 유지하고, 이후에도 부하가 낮으면 최소 세 개까지 줄인다." viewBox="0 0 1696 534" width="1696" height="534"><text x="5" y="56" font-size="41" font-weight="750" fill="#171738" text-anchor="start">CPU 30%일 때 기본 계산</text><text x="1690" y="56" font-size="50" font-weight="820" fill="#5032d9" text-anchor="end">4 × 30 ÷ 60 = 2개</text><path d="M184 220 H1504" stroke="#c4bce9" stroke-width="7"/><text x="185" y="159" font-size="37" font-weight="750" fill="#171738" text-anchor="middle">행사 중</text><circle cx="185" cy="220" r="19" fill="#5032d9"/><rect x="8" y="285" width="354" height="208" rx="15" fill="#ece9fc"/><text x="185" y="372" font-size="51" font-weight="750" fill="#5032d9" text-anchor="middle">4개</text><text x="185" y="444" font-size="32" font-weight="650" fill="#171738" text-anchor="middle">평균 사용률 60%</text><text x="627" y="159" font-size="37" font-weight="750" fill="#171738" text-anchor="middle">행사 종료 직후</text><circle cx="627" cy="220" r="19" fill="#5032d9"/><rect x="450" y="285" width="354" height="208" rx="15" fill="#ece9fc"/><text x="627" y="372" font-size="51" font-weight="750" fill="#5032d9" text-anchor="middle">4개 유지</text><text x="627" y="444" font-size="32" font-weight="650" fill="#171738" text-anchor="middle">평균 사용률 30%</text><text x="1069" y="159" font-size="37" font-weight="750" fill="#171738" text-anchor="middle">낮은 부하 지속</text><circle cx="1069" cy="220" r="19" fill="#5032d9"/><rect x="892" y="285" width="354" height="208" rx="15" fill="#ece9fc"/><text x="1069" y="372" font-size="51" font-weight="750" fill="#5032d9" text-anchor="middle">4개 유지</text><text x="1069" y="444" font-size="32" font-weight="650" fill="#171738" text-anchor="middle">4개 권장 기록이 남음</text><text x="1511" y="159" font-size="37" font-weight="750" fill="#171738" text-anchor="middle">최근 5분 모두 낮음</text><circle cx="1511" cy="220" r="19" fill="#5032d9"/><rect x="1334" y="285" width="354" height="208" rx="15" fill="#aff2cb"/><text x="1511" y="372" font-size="51" font-weight="750" fill="#094c35" text-anchor="middle">3개로 축소</text><text x="1511" y="444" font-size="32" font-weight="650" fill="#171738" text-anchor="middle">최소 3개 적용</text></svg></div>
+<footer><div>기본 축소 안정화 구간은 최근 5분이다. 그동안 나온 권장 수 중 가장 큰 값을 참고해 잦은 축소를 막는다.</div><span class="index">48 / 58</span></footer>
+</section>
+<section class="slide" aria-label="49. 페이지가 계속 느리다면 어디부터 확인할까?">
+<header><b>07　확장</b><div>부하에 따라 Next.js 파드를 늘리고 줄이는 원리</div></header>
+<h2>페이지가 계속 느리다면 어디부터 확인할까?</h2>
+<div class="content"><table><thead><tr><th>관찰한 상태</th><th>먼저 확인할 내용</th></tr></thead><tbody><tr><td>목표가 여전히 3개</td><td>CPU 사용률과 외부 API 응답 대기 시간을 비교한다.</td></tr><tr><td>목표 4개, 준비 3개</td><td>새 파드의 노드 배정 기록과 준비 검사 결과를 본다.</td></tr><tr><td>목표가 이미 8개</td><td>설정한 최대치다. 어디서 요청이 밀리는지 확인한다.</td></tr></tbody></table><p class="prompt">파드를 늘리는 일과 파드를 놓을 컴퓨터를 늘리는 일은 다르다.</p></div>
+<footer><div>kubectl get hpa web으로 지표와 복제본 수를 보고, kubectl get deployment web으로 준비된 수를 확인한다.</div><span class="index">49 / 58</span></footer>
+</section>
+<section class="slide" aria-label="50. 웹 서버가 네 개면 아침 집계도 네 번 할까?">
+<header><b>08　예약 작업</b><div>매일 아침 인기 상품 순위를 갱신하는 예약 작업</div></header>
+<h2>웹 서버가 네 개면 아침 집계도 네 번 할까?</h2>
+<div class="content"><div class="lanes"><div><b>앱 안에 예약</b><span>웹 파드 4개</span><i>→</i><span>각자 9시에 실행</span><i>→</i><span>같은 집계 4번</span></div><div><b>별도 예약</b><span>CronJob</span><i>→</i><span>오늘의 Job</span><i>→</i><span>집계 파드 실행</span></div></div><p class="prompt">웹 서버는 계속 요청을 받는다. 집계 프로그램은 순위를 저장하고 종료한다.</p></div>
+<footer><div>CronJob은 실행 일정을 관리한다. Job은 해당 회차의 작업이 완료되도록 파드를 관리한다.</div><span class="index">50 / 58</span></footer>
+</section>
+<section class="slide" aria-label="51. 매일 오전 9시를 어떻게 적을까?">
+<header><b>08　예약 작업</b><div>매일 아침 인기 상품 순위를 갱신하는 예약 작업</div></header>
+<h2>매일 오전 9시를 어떻게 적을까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>인기 상품 집계 예시   /   일부 발췌</small><pre><code>apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-ranking
+spec:
+  schedule: "<mark>0 9 * * *</mark>"
+  timeZone: "Asia/Seoul"
+  concurrencyPolicy: Forbid</code></pre></div></div><div><svg class="network" role="img" aria-label="0분, 9시, 모든 일과 월과 요일. 한국 시간으로 매일 오전 9시" viewBox="0 0 814 474" width="814" height="474"><rect x="5" y="94" rx="15" width="144" height="144" fill="#5032d9"/><text x="77" y="192" font-size="78" font-weight="770" text-anchor="middle" fill="white">0</text><text x="77" y="305" font-size="39" font-weight="770" text-anchor="middle" fill="#171738">분</text><rect x="167" y="94" rx="15" width="144" height="144" fill="#5032d9"/><text x="239" y="192" font-size="78" font-weight="770" text-anchor="middle" fill="white">9</text><text x="239" y="305" font-size="39" font-weight="770" text-anchor="middle" fill="#171738">시</text><rect x="329" y="94" rx="15" width="144" height="144" fill="#e6e3fa"/><text x="401" y="192" font-size="78" font-weight="770" text-anchor="middle" fill="#372b96">*</text><text x="401" y="305" font-size="39" font-weight="770" text-anchor="middle" fill="#171738">일</text><rect x="491" y="94" rx="15" width="144" height="144" fill="#e6e3fa"/><text x="563" y="192" font-size="78" font-weight="770" text-anchor="middle" fill="#372b96">*</text><text x="563" y="305" font-size="39" font-weight="770" text-anchor="middle" fill="#171738">월</text><rect x="653" y="94" rx="15" width="144" height="144" fill="#e6e3fa"/><text x="725" y="192" font-size="78" font-weight="770" text-anchor="middle" fill="#372b96">*</text><text x="725" y="305" font-size="39" font-weight="770" text-anchor="middle" fill="#171738">요일</text><text x="402" y="424" font-size="48" font-weight="770" text-anchor="middle" fill="#5032d9">한국 시간으로 매일 오전 9시</text></svg></div></div></div>
+<footer><div>schedule은 실행 시각을 정한다. 같은 깊이에 jobTemplate을 적어 실행할 작업을 지정한다.</div><span class="index">51 / 58</span></footer>
+</section>
+<section class="slide" aria-label="52. 오전 9시가 되면 어떤 코드가 실행될까?">
+<header><b>08　예약 작업</b><div>매일 아침 인기 상품 순위를 갱신하는 예약 작업</div></header>
+<h2>오전 9시가 되면 어떤 코드가 실행될까?</h2>
+<div class="content"><div class="duo"><div><div class="terminal"><small>CronJob.spec 발췌</small><pre><code><mark>jobTemplate</mark>:
+  spec:
+    backoffLimit: 2
+    template:
+      spec:
+        restartPolicy: <mark>Never</mark>
+        containers:
+          - name: ranking
+            image: <mark>shop-reports:v1</mark>
+            command: [node, <mark>rank.js</mark>]</code></pre></div></div><div><div class="rows"><div><b>이미지</b><span>집계 코드가 들어 있는 별도 이미지다.</span></div><div><b>실행 명령</b><span>node rank.js로 순위를 저장하고 종료한다.</span></div><div><b>backoffLimit: 2</b><span>실패하면 새 파드로 최대 두 번 재시도한다.</span></div></div></div></div></div>
+<footer><div>Never는 같은 파드 안에서 컨테이너를 다시 켜지 않는다는 뜻이다. Job의 재시도는 별개다.</div><span class="index">52 / 58</span></footer>
+</section>
+<section class="slide" aria-label="53. 이전 회차 집계가 아직 실행 중이라면?">
+<header><b>08　예약 작업</b><div>매일 아침 인기 상품 순위를 갱신하는 예약 작업</div></header>
+<h2>이전 회차 집계가 아직 실행 중이라면?</h2>
+<div class="content"><div class="terminal"><small>같은 CronJob에서 만든 작업끼리 겹칠 때</small><pre><code>concurrencyPolicy: <mark>Forbid</mark></code></pre></div><table><thead><tr><th>상황</th><th>처리 방법</th></tr></thead><tbody><tr><td>오전 9시에 이전 Job이 실행 중</td><td>새 Job을 동시에 시작하지 않는다.</td></tr><tr><td>결과를 저장한 직후 파드가 실패</td><td>다시 실행해도 같은 날짜의 순위를 갱신한다.</td></tr></tbody></table><p class="prompt">같은 날짜를 두 번 처리해도 결과는 한 벌만 남도록 만든다.</p></div>
+<footer><div>Forbid는 동시 실행을 제한한다. 예약마다 정확히 한 번 실행된다는 보장은 없다.</div><span class="index">53 / 58</span></footer>
+</section>
+<section class="slide" aria-label="54. 설정을 보낸 뒤 파드가 셋인지 확인한다">
+<header><b>09　실습</b><div>같은 Next.js 앱으로 배포와 복구 기록 읽기</div></header>
+<h2>설정을 보낸 뒤 파드가 셋인지 확인한다</h2>
+<div class="content"><div class="terminal"><pre><code>kind load docker-image next-web:v1 --name fe-demo
+kubectl apply -f ../web.yaml
+kubectl rollout status deployment/web
+kubectl get pods -l app=web</code></pre></div><div class="terminal"><small>실측   /   첫 배포 직후</small><pre><code>NAME                   READY   STATUS    RESTARTS   AGE
+web-6748756c6c-7xrmx   1/1     Running   0          2s
+web-6748756c6c-cqxv8   1/1     Running   0          2s
+web-6748756c6c-jgqnx   1/1     Running   0          2s</code></pre></div></div>
+<footer><div>이 실습에서 hostname()은 각 파드의 이름을 돌려준다. 노드 한 대에서도 세 서버의 식별자가 다르다.</div><span class="index">54 / 58</span></footer>
+</section>
+<section class="slide" aria-label="55. 하나를 지웠는데 왜 네 줄이 보일까?">
+<header><b>09　실습</b><div>같은 Next.js 앱으로 배포와 복구 기록 읽기</div></header>
+<h2>하나를 지웠는데 왜 네 줄이 보일까?</h2>
+<div class="content"><div class="terminal"><small>실측   /   삭제 직후, 이름과 READY와 STATUS만 발췌</small><pre><code>web-6748756c6c-<mark>7xrmx</mark>   1/1   Terminating
+web-6748756c6c-cqxv8   1/1   Running
+web-6748756c6c-<mark>d6fqn</mark>   0/1   ContainerCreating
+web-6748756c6c-jgqnx   1/1   Running</code></pre></div><p class="prompt">7xrmx가 종료되는 동안 d6fqn이 생겼다. 이후 세 파드 모두 1/1이 됐다.</p></div>
+<footer><div>실습용 클러스터에서만 kubectl delete pod web-6748756c6c-7xrmx --wait=false를 실행했다.</div><span class="index">55 / 58</span></footer>
+</section>
+<section class="slide" aria-label="56. 새 버전으로 바꿔도 접속 주소는 그대로다">
+<header><b>09　실습</b><div>같은 Next.js 앱으로 배포와 복구 기록 읽기</div></header>
+<h2>새 버전으로 바꿔도 접속 주소는 그대로다</h2>
+<div class="content"><table><thead><tr><th>실측 항목</th><th>v1 배포 직후</th><th>v2 교체 후</th></tr></thead><tbody><tr><td>Service IP</td><td>10.96.91.171</td><td><em>10.96.91.171</em></td></tr><tr><td>ReplicaSet</td><td>web-<em>6748756c6c</em></td><td>web-<em>5b46d8d9fd</em></td></tr><tr><td>파드 이름 끝자리</td><td>7xrmx / cqxv8 / jgqnx</td><td>4ks42 / wxddn / x9n2v</td></tr><tr><td>대상 IP 끝자리</td><td>.5 / .7 / .6</td><td>.9 / .10 / .11</td></tr></tbody></table></div>
+<footer><div>kubectl set image deployment/web next=next-web:v2로 파드 양식의 이미지를 바꿨다.</div><span class="index">56 / 58</span></footer>
+</section>
+<section class="slide" aria-label="57. 배포 완료와 요청 성공을 따로 확인하는 이유">
+<header><b>09　실습</b><div>같은 Next.js 앱으로 배포와 복구 기록 읽기</div></header>
+<h2>배포 완료와 요청 성공을 따로 확인하는 이유</h2>
+<div class="content"><div class="terminal"><small>로컬 kind 실측   /   명령 결과와 요청 순서 요약</small><pre><code>deployment &quot;web&quot; successfully rolled out
+GET http://web/    <mark>UND_ERR_CONNECT_TIMEOUT</mark>
+
+다시 요청한 결과     v2 / web-5b46d8d9fd-wxddn
+이후 새 연결 10건    4ks42 2건, wxddn 4건, x9n2v 4건</code></pre></div><p class="prompt">이후 새 연결로 보낸 10건은 모두 200이었다. 최초 실패의 원인은 확인되지 않았다.</p></div>
+<footer><div>이 실험에서는 첫 연결이 시간 안에 맺어지지 않았다. 배포할 때마다 생기는 현상으로 볼 근거는 없다.</div><span class="index">57 / 58</span></footer>
+</section>
+<section class="slide end" aria-label="58. 복구, 자동 확장, 예약 실행은 어떻게 다를까?">
+<header><b>09　실습</b><div>같은 Next.js 앱으로 배포와 복구 기록 읽기</div></header>
+<h2>복구, 자동 확장, 예약 실행은 어떻게 다를까?</h2>
+<div class="content"><div class="rows"><div><b>파드가 사라지면</b><span>ReplicaSet 컨트롤러가 목표 수만큼 다시 채운다.</span></div><div><b>부하가 달라지면</b><span>HPA가 Deployment의 목표 파드 수를 조정한다.</span></div><div><b>예약 시각이 되면</b><span>CronJob 컨트롤러가 그 회차의 Job을 만든다.</span></div></div></div>
+<footer><div>웹 파드가 바뀌어도 Service 주소는 유지된다. 배포 후에는 사용자 요청까지 확인한다.</div><span class="index">58 / 58</span></footer>
+</section>
+</main>
+</div>
+<script>
+const stage = document.querySelector('.deck-stage')
+const slides = [...stage.querySelectorAll('.slide')]
+const track = document.querySelector('.track')
+let current = -1
+
+function fit() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080)
+  stage.style.transform = `translate(${(innerWidth - 1920 * scale) / 2}px, ${(innerHeight - 1080 * scale) / 2}px) scale(${scale})`
+}
+
+function show(index) {
+  const target = Math.min(slides.length - 1, Math.max(0, index))
+  if (target === current) return
+  slides[current]?.classList.remove('active')
+  current = target
+  const slide = slides[current]
+  slide.classList.add('active')
+  track.style.width = `${(current + 1) / slides.length * 100}%`
+  document.body.classList.toggle('closing', current === slides.length - 1)
+  history.replaceState(null, '', `#${current + 1}`)
+}
+
+function fromHash() {
+  const n = Number(location.hash.slice(1))
+  show(Number.isInteger(n) ? n - 1 : 0)
+}
+
+function move(step) {
+  show(current + step)
+}
+
+addEventListener('resize', fit)
+addEventListener('hashchange', fromHash)
+addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return
+  const step = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1}[event.key]
+  if (step) move(step)
+  else if (event.key === 'Home') show(0)
+  else if (event.key === 'End') show(slides.length - 1)
+  else return
+  event.preventDefault()
+})
+
+let wheelAt = 0
+addEventListener('wheel', (event) => {
+  if (event.ctrlKey || Date.now() - wheelAt < 650) return
+  const {deltaMode, deltaX, deltaY} = event
+  const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY
+  if (Math.abs(delta) < (deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 24 : 1)) return
+  wheelAt = Date.now()
+  move(Math.sign(delta))
+}, {passive: true})
+
+let start
+addEventListener('touchstart', (event) => {
+  start = event.touches.length === 1 ? event.touches[0] : null
+}, {passive: true})
+addEventListener('touchend', (event) => {
+  if (!start || event.touches.length) return
+  const dx = event.changedTouches[0].clientX - start.clientX
+  const dy = event.changedTouches[0].clientY - start.clientY
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) move(-Math.sign(dx))
+  start = null
+}, {passive: true})
+
+fit()
+fromHash()
+</script>
+</body>
+</html>
