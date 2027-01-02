@@ -112,8 +112,8 @@
         "score": 0.38
       },
       {
-        "slug": "2026/11/number-flow-blind-agents",
-        "score": 0.32
+        "slug": "2021/08/requestIdlecallback",
+        "score": 0.34
       },
       {
         "slug": "2026/10/number-flow-compositor-performance",
@@ -142,6 +142,10 @@
         "score": 0.23
       },
       {
+        "slug": "2020/07/critical-rendering-path",
+        "score": 0.23
+      },
+      {
         "slug": "2026/10/number-flow-forced-layout",
         "score": 0.16
       },
@@ -154,20 +158,16 @@
         "score": 0.15
       },
       {
+        "slug": "2026/10/number-flow-compositor-performance",
+        "score": 0.15
+      },
+      {
         "slug": "2022/04/memo-for-referential-stability-in-react",
         "score": 0.14
       },
       {
         "slug": "2022/04/best-practice-useCallback-useMemo",
         "score": 0.13
-      },
-      {
-        "slug": "2026/10/web-vitals-report-timing",
-        "score": 0.12
-      },
-      {
-        "slug": "2026/11/view-transition-webkit-snapshot-leak",
-        "score": 0.11
       }
     ],
     "2026/12/post-quantum-key-exchange-web-service": [
@@ -376,10 +376,6 @@
     ],
     "2026/11/which-element-caused-cls": [
       {
-        "slug": "2026/10/cwv-self-hosted-blog",
-        "score": 0.61
-      },
-      {
         "slug": "2026/12/perfetto-sql-chrome-trace",
         "score": 0.49
       },
@@ -406,6 +402,10 @@
       {
         "slug": "2020/07/critical-rendering-path",
         "score": 0.26
+      },
+      {
+        "slug": "2026/10/number-flow-compositor-performance",
+        "score": 0.19
       }
     ],
     "2026/11/websocket-trade-server-securities-basics": [
@@ -676,8 +676,8 @@
         "score": 0.35
       },
       {
-        "slug": "2020/12/measuring-performance-of-javascript-functions",
-        "score": 0.23
+        "slug": "2021/06/ways-to-faster-web-fonts",
+        "score": 0.21
       }
     ],
     "2026/11/nextjs-page-preservation-memory": [
@@ -1906,10 +1906,6 @@
     ],
     "2026/08/rebuilding-a-vendor-sdk": [
       {
-        "slug": "2020/09/typescript-enum-not-treeshaked",
-        "score": 0.78
-      },
-      {
         "slug": "2026/05/pr-diff-vs-bundle",
         "score": 0.73
       },
@@ -1936,6 +1932,10 @@
       {
         "slug": "2026/08/turbopack-scope-hoisting-singleton-split",
         "score": 0.38
+      },
+      {
+        "slug": "2020/07/make-use-of-long-term-caching",
+        "score": 0.2
       }
     ],
     "2026/08/og-scraping-server-2": [
@@ -2716,8 +2716,8 @@
         "score": 0.3
       },
       {
-        "slug": "2026/06/when-job-titles-blur",
-        "score": 0.25
+        "slug": "2026/10/in-house-swe-bench-from-merged-prs",
+        "score": 0.26
       }
     ],
     "2026/03/why-still-nextjs": [
@@ -3074,10 +3074,6 @@
         "score": 0.29
       },
       {
-        "slug": "2021/08/requestIdlecallback",
-        "score": 0.27
-      },
-      {
         "slug": "2026/12/perfetto-sql-chrome-trace",
         "score": 0.24
       },
@@ -3092,6 +3088,10 @@
       {
         "slug": "2026/12/websocket-trade-batching",
         "score": 0.21
+      },
+      {
+        "slug": "2025/11/web-performance-deep-dive-beta-reader",
+        "score": 0.19
       }
     ],
     "2026/02/frontend-engineering-in-ai-era": [
@@ -8820,10 +8820,6 @@
         "score": 0.7
       },
       {
-        "slug": "2021/09/critical-request-and-prioritise-requests",
-        "score": 0.59
-      },
-      {
         "slug": "2021/08/requestIdlecallback",
         "score": 0.27
       },
@@ -8837,6 +8833,10 @@
       },
       {
         "slug": "2022/01/javascript-self-profiling",
+        "score": 0.2
+      },
+      {
+        "slug": "2020/10/http-cache",
         "score": 0.2
       }
     ],
@@ -10436,10 +10436,6 @@
         "score": 0.05
       },
       {
-        "slug": "2026/08/og-scraping-server-1",
-        "score": 0.05
-      },
-      {
         "slug": "2020/07/make-use-of-long-term-caching",
         "score": 0.04
       },
@@ -10449,6 +10445,10 @@
       },
       {
         "slug": "2022/03/rust-wasm-tutorial-1",
+        "score": 0.04
+      },
+      {
+        "slug": "2021/10/api-error-handling-nextjs",
         "score": 0.04
       }
     ],
@@ -10668,6 +10668,10 @@
         "score": 0.59
       },
       {
+        "slug": "2026/11/websocket-trade-server-rust-implementation",
+        "score": 0.46
+      },
+      {
         "slug": "2026/11/sticky-z-index-layerize",
         "score": 0.34
       },
@@ -10686,13 +10690,13 @@
       {
         "slug": "2026/11/number-flow-blind-agents",
         "score": 0.28
-      },
-      {
-        "slug": "2026/12/perfetto-sql-chrome-trace",
-        "score": 0.27
       }
     ],
     "2026/12/react-websocket-commit-count": [
+      {
+        "slug": "2026/10/performance-improvement-workflow",
+        "score": 0.24
+      },
       {
         "slug": "2026/12/perfetto-sql-chrome-trace",
         "score": 0.2
@@ -10718,12 +10722,8 @@
         "score": 0.13
       },
       {
-        "slug": "2026/09/tracing-third-party-javascript-without-sourcemaps",
-        "score": 0.12
-      },
-      {
-        "slug": "2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps",
-        "score": 0.12
+        "slug": "2026/11/number-flow-blind-agents",
+        "score": 0.13
       }
     ],
     "2026/12/post-quantum-key-exchange-web-service": [
@@ -10766,6 +10766,10 @@
         "score": 0.52
       },
       {
+        "slug": "2026/11/number-flow-blind-agents",
+        "score": 0.37
+      },
+      {
         "slug": "2026/10/number-flow-compositor-performance",
         "score": 0.36
       },
@@ -10787,10 +10791,6 @@
       },
       {
         "slug": "2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps",
-        "score": 0.28
-      },
-      {
-        "slug": "2026/10/performance-improvement-workflow",
         "score": 0.28
       }
     ],
@@ -10820,12 +10820,12 @@
         "score": 0.17
       },
       {
-        "slug": "2026/08/rebuilding-a-vendor-sdk",
-        "score": 0.14
+        "slug": "2026/06/learning-what-ai-cant-do",
+        "score": 0.17
       },
       {
-        "slug": "2026/11/how-attention-disappears",
-        "score": 0.09
+        "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.13
       }
     ],
     "2026/12/i-still-have-to-study": [
@@ -10982,6 +10982,10 @@
         "score": 0.44
       },
       {
+        "slug": "2026/12/react-websocket-commit-count",
+        "score": 0.24
+      },
+      {
         "slug": "2026/08/og-scraping-server-1",
         "score": 0.08
       },
@@ -10991,10 +10995,6 @@
       },
       {
         "slug": "2026/02/frontend-engineering-in-ai-era",
-        "score": 0.03
-      },
-      {
-        "slug": "2026/08/k8s-for-frontend-1",
         "score": 0.03
       }
     ],
@@ -11034,6 +11034,10 @@
     ],
     "2026/11/websocket-trade-server-path-and-os-basics": [
       {
+        "slug": "2026/12/rendering-every-trade",
+        "score": 0.81
+      },
+      {
         "slug": "2026/12/websocket-trade-batching",
         "score": 0.8
       },
@@ -11060,10 +11064,6 @@
       {
         "slug": "2026/05/pr-diff-vs-bundle",
         "score": 0.14
-      },
-      {
-        "slug": "2026/08/og-scraping-server-1",
-        "score": 0.11
       }
     ],
     "2026/11/view-transition-webkit-snapshot-leak": [
@@ -11228,12 +11228,12 @@
         "score": 0.38
       },
       {
-        "slug": "2026/03/react-view-transition",
-        "score": 0.16
+        "slug": "2026/10/performance-improvement-workflow",
+        "score": 0.25
       },
       {
-        "slug": "2026/08/rebuilding-a-vendor-sdk",
-        "score": 0.15
+        "slug": "2026/03/react-view-transition",
+        "score": 0.16
       }
     ],
     "2026/11/nextjs-page-preservation-memory": [
@@ -11330,12 +11330,12 @@
         "score": 0.31
       },
       {
-        "slug": "2026/10/model-swap-experiment-retrospective",
-        "score": 0.25
+        "slug": "2026/10/in-house-swe-bench-from-merged-prs",
+        "score": 0.28
       },
       {
-        "slug": "2026/11/who-pays-for-judgment",
-        "score": 0.2
+        "slug": "2026/10/model-swap-experiment-retrospective",
+        "score": 0.25
       }
     ],
     "2026/10/web-vitals-report-timing": [
@@ -11878,8 +11878,8 @@
         "score": 0.1
       },
       {
-        "slug": "2026/06/learning-what-ai-cant-do",
-        "score": 0.1
+        "slug": "2026/02/react-compiler-deep-dive",
+        "score": 0.08
       }
     ],
     "2026/09/one-web-on-multiple-webviews": [
@@ -12044,12 +12044,12 @@
         "score": 0.11
       },
       {
-        "slug": "2026/01/typescript-exhaustive-check",
-        "score": 0.08
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.1
       },
       {
-        "slug": "2026/02/effect-ts-deep-dive",
-        "score": 0.07
+        "slug": "2026/01/typescript-exhaustive-check",
+        "score": 0.08
       }
     ],
     "2026/08/turbopack-scope-hoisting-singleton-split": [
@@ -12286,8 +12286,8 @@
         "score": 0.12
       },
       {
-        "slug": "2026/08/k8s-for-frontend-2",
-        "score": 0.12
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.11
       }
     ],
     "2026/08/number-flow-fork-for-old-browsers": [
@@ -12470,6 +12470,10 @@
         "score": 0.13
       },
       {
+        "slug": "2026/03/why-still-nextjs",
+        "score": 0.13
+      },
+      {
         "slug": "2025/12/nextjs-caching-deep-dive",
         "score": 0.12
       },
@@ -12487,10 +12491,6 @@
       },
       {
         "slug": "2026/09/nextjs-cache-components-activity",
-        "score": 0.08
-      },
-      {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
         "score": 0.08
       }
     ],
@@ -12572,10 +12572,6 @@
         "score": 0.36
       },
       {
-        "slug": "2026/01/coding-agent-core-concepts",
-        "score": 0.29
-      },
-      {
         "slug": "2026/11/who-pays-for-judgment",
         "score": 0.27
       },
@@ -12593,6 +12589,10 @@
       },
       {
         "slug": "2026/04/ai-only-amplifies-what-you-see",
+        "score": 0.2
+      },
+      {
+        "slug": "2025/05/what-to-do-as-frontend-developer-in-ai-era",
         "score": 0.2
       }
     ],
@@ -12644,6 +12644,10 @@
         "score": 0.52
       },
       {
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
+        "score": 0.48
+      },
+      {
         "slug": "2026/02/frontend-engineering-in-ai-era",
         "score": 0.39
       },
@@ -12657,10 +12661,6 @@
       },
       {
         "slug": "2026/07/frontend-past-present-after-agents",
-        "score": 0.19
-      },
-      {
-        "slug": "2026/05/bun-rust-rewrite-real-story",
         "score": 0.19
       }
     ],
@@ -12830,8 +12830,8 @@
         "score": 0.16
       },
       {
-        "slug": "2023/06/react-use-hook",
-        "score": 0.13
+        "slug": "2025/12/nextjs-react-security-vulnerability",
+        "score": 0.11
       }
     ],
     "2026/05/pr-diff-vs-bundle": [
@@ -12856,16 +12856,16 @@
         "score": 0.33
       },
       {
-        "slug": "2026/10/cwv-to-tempo-and-mimir",
-        "score": 0.28
-      },
-      {
         "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
         "score": 0.22
       },
       {
         "slug": "2026/12/rendering-every-trade",
         "score": 0.2
+      },
+      {
+        "slug": "2026/12/perfetto-sql-chrome-trace",
+        "score": 0.18
       }
     ],
     "2026/05/good-package-for-long-term-users": [
@@ -13502,15 +13502,15 @@
         "score": 0.14
       },
       {
+        "slug": "2026/10/cwv-to-tempo-and-mimir",
+        "score": 0.14
+      },
+      {
         "slug": "2026/12/react-websocket-commit-count",
         "score": 0.13
       },
       {
         "slug": "2026/12/websocket-trade-candles",
-        "score": 0.13
-      },
-      {
-        "slug": "2026/09/tracing-bundle-waste-with-v8-coverage-and-sourcemaps",
         "score": 0.13
       }
     ],
@@ -13570,16 +13570,16 @@
         "score": 0.09
       },
       {
-        "slug": "2026/09/unused-javascript-cost",
-        "score": 0.09
-      },
-      {
         "slug": "2026/12/composited-follower-animation",
         "score": 0.08
       },
       {
         "slug": "2026/10/cwv-send-on-page-leave",
         "score": 0.08
+      },
+      {
+        "slug": "2025/06/web-performance-analysis-4",
+        "score": 0.07
       }
     ],
     "2025/12/use-effect-event": [
@@ -14050,12 +14050,12 @@
         "score": 0.05
       },
       {
-        "slug": "2026/08/service-worker-caching-1",
+        "slug": "2026/12/is-this-dependency-pr-safe-to-merge",
         "score": 0.04
       },
       {
-        "slug": "2026/03/react-server-functions-deep-dive",
-        "score": 0.03
+        "slug": "2026/08/service-worker-caching-1",
+        "score": 0.04
       }
     ]
   }

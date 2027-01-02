@@ -1,5 +1,5 @@
 ---
-title: 'Showing 2,000 <em>Trades</em> per Second on Screen Without Skipping One'
+title: 'I Received 8,000 Trades over WebSocket. Why Did Only 5,116 Show Up in the <em>Recording</em>?'
 tags:
   - browser
   - web-performance

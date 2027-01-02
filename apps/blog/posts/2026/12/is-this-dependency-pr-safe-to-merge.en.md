@@ -1,5 +1,5 @@
 ---
-title: 'A Tool for Merging a Flood of Security Patches with <em>Minimal Attention</em>'
+title: 'Why I Hesitate to Merge a <em>Security Patch PR</em> Even When It Passes Type Checking'
 tags:
   - npm
   - security

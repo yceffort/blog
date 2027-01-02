@@ -1,5 +1,5 @@
 ---
-title: '블로그의 <em>CLS</em>는 어느 요소가 만들었는가'
+title: '전체 <em>CLS</em> p75는 0인데, 홈에서는 왜 화면이 밀렸을까'
 tags:
   - web-performance
   - debugging

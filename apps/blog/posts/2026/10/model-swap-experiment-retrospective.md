@@ -1,5 +1,5 @@
 ---
-title: '코딩 에이전트 모델 교체 실험을 <em>마치며</em>'
+title: '코딩 에이전트를 <em>1,164번</em> 돌려 보고 모델을 그대로 쓰기로 했다'
 tags:
   - ai
 published: true

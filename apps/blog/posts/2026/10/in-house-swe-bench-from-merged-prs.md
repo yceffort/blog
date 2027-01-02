@@ -1,5 +1,5 @@
 ---
-title: '사내 PR 20건으로 <em>SWE-bench 문항</em> 36개 만들기'
+title: 'Claude Code가 나를 부르는 호칭을 보고 벤치마크 <em>488회</em>를 모델 비교에서 제외했다'
 tags:
   - ai
   - testing

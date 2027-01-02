@@ -1,5 +1,5 @@
 ---
-title: 'Building 36 <em>SWE-bench Tasks</em> from 20 Internal PRs'
+title: 'I Excluded <em>488 Benchmark Runs</em> After Noticing How Claude Code Addressed Me'
 tags:
   - ai
   - testing

@@ -1,5 +1,5 @@
 ---
-title: 'Which Element Caused This Blog''s <em>CLS</em>'
+title: 'Why Did the Home Page Shift When Sitewide p75 <em>CLS</em> Was Zero?'
 tags:
   - web-performance
   - debugging

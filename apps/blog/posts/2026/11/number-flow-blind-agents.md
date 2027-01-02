@@ -1,5 +1,5 @@
 ---
-title: '<em>number-flow</em>를 에이전트에게 맡기면 어디까지 고칠까'
+title: '코딩 에이전트 5개가 고친 애니메이션, <em>글꼴</em>을 바꾸자 성능이 갈렸다'
 tags:
   - web-performance
   - animation

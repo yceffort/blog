@@ -1,5 +1,5 @@
 ---
-title: 'Wrapping Up the Coding Agent <em>Model Swap</em> Experiment'
+title: 'After <em>1,164 Coding Agent Runs</em>, I Decided to Keep the Same Model'
 tags:
   - ai
 published: true

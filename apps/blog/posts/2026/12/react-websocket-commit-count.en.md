@@ -1,5 +1,5 @@
 ---
-title: 'How Many Times Does <em>React</em> Commit for 4,000 WebSocket Messages?'
+title: 'I Cut <em>React</em> Commits from 602 to 121. Trades Appeared One Frame Later'
 tags:
   - react
   - web-performance

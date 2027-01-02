@@ -1,5 +1,5 @@
 ---
-title: '초당 2,000건의 <em>체결</em>을 하나도 건너뛰지 않고 화면에 표시하려면'
+title: '웹소켓으로 8,000건을 받았는데 <em>녹화</em>에는 왜 5,116건만 남았을까'
 tags:
   - browser
   - web-performance

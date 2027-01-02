@@ -1,5 +1,5 @@
 ---
-title: '웹소켓 메시지 4,000건에 <em>React</em>는 몇 번 커밋할까'
+title: '<em>React</em> 커밋을 602번에서 121번으로 줄였더니 화면이 한 프레임 늦어졌다'
 tags:
   - react
   - web-performance

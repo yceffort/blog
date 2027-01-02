@@ -1,5 +1,5 @@
 ---
-title: 'How Far Will Agents Fix <em>number-flow</em>?'
+title: 'Five Coding Agents Optimized the Same Animation. A <em>Font Change</em> Revealed the Performance Gap'
 tags:
   - web-performance
   - animation
