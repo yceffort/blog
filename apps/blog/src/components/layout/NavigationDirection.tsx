@@ -7,7 +7,7 @@ const ATTR = 'data-vt-direction'
 
 export default function NavigationDirection() {
   const pathname = usePathname()
-  const fromLink = useRef(false)
+  const linkSource = useRef<string | null>(null)
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -19,7 +19,7 @@ export default function NavigationDirection() {
       if (!href || href.startsWith('http') || href.startsWith('#')) {
         return
       }
-      fromLink.current = true
+      linkSource.current = window.location.pathname
       // 이전 쪽으로 가는 링크는 data-vt-back을 달아 뒤로 가기와 같은 방향으로 미끄러지게 한다
       document.documentElement.setAttribute(
         ATTR,
@@ -28,7 +28,7 @@ export default function NavigationDirection() {
     }
 
     const onPopState = () => {
-      fromLink.current = false
+      linkSource.current = null
       document.documentElement.setAttribute(ATTR, 'back')
     }
 
@@ -41,15 +41,17 @@ export default function NavigationDirection() {
   }, [])
 
   useLayoutEffect(() => {
-    if (fromLink.current && !window.location.hash) {
+    if (
+      linkSource.current !== null &&
+      linkSource.current !== pathname &&
+      !window.location.hash
+    ) {
       window.scrollTo({top: 0, left: 0, behavior: 'instant'})
     }
-  }, [pathname])
 
-  useEffect(() => {
     const id = setTimeout(() => {
       document.documentElement.removeAttribute(ATTR)
-      fromLink.current = false
+      linkSource.current = null
     }, 350)
     return () => clearTimeout(id)
   }, [pathname])

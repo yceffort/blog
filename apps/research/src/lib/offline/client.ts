@@ -438,6 +438,38 @@ function lastCheckStartedAt() {
   }
 }
 
+async function scanOfflineUpdates() {
+  try {
+    localStorage.setItem(CHECK_STARTED_KEY, String(Date.now()))
+  } catch {
+    // Without it, tabs only lose the deduplication of queued scans.
+  }
+  const decks = await getSavedDecks()
+  if (!decks.length) return
+  publish({checkingUpdates: true, automaticUpdateError: undefined})
+  try {
+    const signal = new AbortController().signal
+    const manifest = await fetchRuntimeManifest(signal)
+    // Refresh the shared viewer as well, even if every deck returns 304.
+    await withDownloadLock(() => ensureRuntime(() => {}, signal, manifest))
+    for (const deck of decks) {
+      if (!navigator.onLine) break
+      await downloadDeck(deck.slug, {automatic: true, manifest})
+    }
+    // A deployment may replace only the shared viewer, without any deck update
+    // that would otherwise trigger collection of the superseded one.
+    void cleanUnusedDeckCaches()
+    publish({lastCheckedAt: Date.now()})
+  } catch {
+    publish({
+      automaticUpdateError:
+        '업데이트를 확인하지 못했습니다. 기존 저장본을 사용할 수 있으며 연결되면 다시 확인합니다.',
+    })
+  } finally {
+    publish({checkingUpdates: false})
+  }
+}
+
 function checkOfflineUpdates(): Promise<void> {
   if (automaticCheck) {
     // The running scan may have read the server before this trigger (e.g. a reconnect).
@@ -451,46 +483,17 @@ function checkOfflineUpdates(): Promise<void> {
   ) {
     return Promise.resolve()
   }
-  const check = async () => {
-    try {
-      localStorage.setItem(CHECK_STARTED_KEY, String(Date.now()))
-    } catch {
-      // Without it, tabs only lose the deduplication of queued scans.
-    }
-    const decks = await getSavedDecks()
-    if (!decks.length) return
-    publish({checkingUpdates: true, automaticUpdateError: undefined})
-    try {
-      const signal = new AbortController().signal
-      const manifest = await fetchRuntimeManifest(signal)
-      // Refresh the shared viewer as well, even if every deck returns 304.
-      await withDownloadLock(() => ensureRuntime(() => {}, signal, manifest))
-      for (const deck of decks) {
-        if (!navigator.onLine) break
-        await downloadDeck(deck.slug, {automatic: true, manifest})
-      }
-      // A deployment may replace only the shared viewer, without any deck update
-      // that would otherwise trigger collection of the superseded one.
-      void cleanUnusedDeckCaches()
-      publish({lastCheckedAt: Date.now()})
-    } catch {
-      publish({
-        automaticUpdateError:
-          '업데이트를 확인하지 못했습니다. 기존 저장본을 사용할 수 있으며 연결되면 다시 확인합니다.',
-      })
-    } finally {
-      publish({checkingUpdates: false})
-    }
-  }
   const requestedAt = Date.now()
   // Only one tab scans at a time. Waiting tabs skip if another tab started a scan
   // after this trigger. Per-deck writes also share the manual-download lock.
   automaticCheck = (
     navigator.locks
       ? navigator.locks.request('research-offline-update-check', () =>
-          lastCheckStartedAt() >= requestedAt ? undefined : check(),
+          lastCheckStartedAt() >= requestedAt
+            ? undefined
+            : scanOfflineUpdates(),
         )
-      : check()
+      : scanOfflineUpdates()
   )
     .catch(() => {})
     .finally(() => {
@@ -559,20 +562,21 @@ export async function cleanUnusedDeckCaches() {
   }).catch(() => {})
 }
 
+function onOfflineChange() {
+  void refreshOfflineState()
+}
+
 export function watchOfflineChanges() {
-  const onChange = () => {
-    void refreshOfflineState()
-  }
-  window.addEventListener(CHANGE_EVENT, onChange)
-  window.addEventListener('focus', onChange)
+  window.addEventListener(CHANGE_EVENT, onOfflineChange)
+  window.addEventListener('focus', onOfflineChange)
   const channel =
     'BroadcastChannel' in window
       ? new BroadcastChannel(CHANGE_EVENT)
       : undefined
-  channel?.addEventListener('message', onChange)
+  channel?.addEventListener('message', onOfflineChange)
   return () => {
-    window.removeEventListener(CHANGE_EVENT, onChange)
-    window.removeEventListener('focus', onChange)
+    window.removeEventListener(CHANGE_EVENT, onOfflineChange)
+    window.removeEventListener('focus', onOfflineChange)
     channel?.close()
   }
 }

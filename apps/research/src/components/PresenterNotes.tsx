@@ -35,16 +35,16 @@ export function PresenterNotes({
 
   const measure = useCallback(() => {
     const viewport = viewportRef.current!
-    const height = trackRef.current!.clientHeight
+    const trackHeight = trackRef.current!.clientHeight
     const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight)
     const thumb = Math.min(
-      height,
+      trackHeight,
       Math.max(
         24,
-        (height * viewport.clientHeight) / (viewport.scrollHeight || 1),
+        (trackHeight * viewport.clientHeight) / (viewport.scrollHeight || 1),
       ),
     )
-    return {viewport, max, thumb, travel: height - thumb}
+    return {viewport, max, thumb, travel: trackHeight - thumb}
   }, [])
 
   const syncScroll = useCallback(() => {

@@ -2,7 +2,14 @@
 
 import * as stylex from '@stylexjs/stylex'
 import dynamic from 'next/dynamic'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -59,6 +66,12 @@ function isInteractiveEvent(event: Event) {
   return event
     .composedPath()
     .some((node) => node instanceof Element && node.matches(INTERACTIVE_TARGET))
+}
+
+function subscribeTransition(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.body, {attributeFilter: ['data-transition']})
+  return () => observer.disconnect()
 }
 
 const NO_SLIDES: number[] = []
@@ -130,7 +143,12 @@ export function MarpSlides({
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [qrUrl, setQrUrl] = useState<string | null>(null)
   const [isPrinting, setIsPrinting] = useState(false)
-  const [transition, setTransition] = useState<TransitionType>('slide')
+  const viewerTransition = useSyncExternalStore(
+    subscribeTransition,
+    readTransition,
+    () => 'slide',
+  )
+  const transition = defaultTransition ?? viewerTransition
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isLaserMode, setIsLaserMode] = useState(false)
   const [isDrawingMode, setIsDrawingMode] = useState(false)
@@ -153,6 +171,9 @@ export function MarpSlides({
   const showHiddenSlidesRef = useRef(showHiddenSlides)
   const lastVisibleIndexRef = useRef(slideGroups.visible[0] ?? 0)
 
+  const drawing = useDrawing(isDrawingMode, activeIndex)
+  const {handleClearCanvas} = drawing
+
   const applyNavigation = useCallback(
     (index: number, includeHidden = showHiddenSlidesRef.current) => {
       if (!Number.isInteger(index) || index < 0 || index >= html.length) {
@@ -167,6 +188,9 @@ export function MarpSlides({
         return null
       }
       const next = {activeIndex: index, showHiddenSlides: nextShowHidden}
+      if (index !== activeIndexRef.current) {
+        handleClearCanvas()
+      }
       activeIndexRef.current = index
       showHiddenSlidesRef.current = nextShowHidden
       if (!isHidden) {
@@ -184,11 +208,10 @@ export function MarpSlides({
       })
       return next
     },
-    [html.length, slideGroups.hidden, onPageChange],
+    [html.length, slideGroups.hidden, onPageChange, handleClearCanvas],
   )
 
   const laserRef = useLaserPointer(isLaserMode)
-  const drawing = useDrawing(isDrawingMode, activeIndex)
 
   const {sendSlideChange} = useBroadcastChannel(channelName, {
     onSlideChange: applyNavigation,
@@ -223,18 +246,7 @@ export function MarpSlides({
     if (swiper && !swiper.destroyed && swiper.activeIndex !== activePosition) {
       swiper.slideTo(activePosition)
     }
-  }, [activePosition, showHiddenSlides])
-
-  // 클라이언트에서만 실행되는 초기화 - hash에서 초기 슬라이드 동기화
-  useEffect(() => {
-    const initialIndex = readHashIndex(html.length)
-    if (initialIndex) {
-      navigateTo(initialIndex)
-    }
-
-    setTransition(defaultTransition ?? readTransition())
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [activePosition])
 
   const handleActiveIndexChange = useCallback(
     (instance: SwiperClass) => {
@@ -445,6 +457,7 @@ export function MarpSlides({
       }
     }
 
+    handleHashChange()
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [html.length, navigateTo])

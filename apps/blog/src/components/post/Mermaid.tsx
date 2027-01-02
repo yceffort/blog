@@ -174,7 +174,12 @@ export default function Mermaid({chart}: {chart: string}) {
     }
   }, [isZoomed])
   useEffect(() => {
-    if (!isZoomed || !zoomContainerRef.current || !zoomContentRef.current) {
+    if (
+      !isZoomed ||
+      !svgMarkup ||
+      !zoomContainerRef.current ||
+      !zoomContentRef.current
+    ) {
       return undefined
     }
     const contentElement = zoomContentRef.current

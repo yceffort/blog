@@ -1,34 +1,23 @@
 'use client'
 
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 
 export function useTimer() {
   const [elapsedMs, setElapsedMs] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const startTimeRef = useRef<number>(0)
-  const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const [startedAt, setStartedAt] = useState<number | null>(null)
+  const isRunning = startedAt !== null
 
   useEffect(() => {
-    if (isRunning) {
-      startTimeRef.current = Date.now() - elapsedMs
-      intervalRef.current = setInterval(() => {
-        setElapsedMs(Date.now() - startTimeRef.current)
-      }, 100)
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-    }
+    if (startedAt === null) return undefined
+    const interval = setInterval(() => {
+      setElapsedMs(Date.now() - startedAt)
+    }, 100)
+    return () => clearInterval(interval)
+  }, [startedAt])
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRunning])
-
-  const toggle = useCallback(() => setIsRunning((prev) => !prev), [])
+  const toggle = () => setStartedAt(isRunning ? null : Date.now() - elapsedMs)
   const reset = useCallback(() => {
-    setIsRunning(false)
+    setStartedAt(null)
     setElapsedMs(0)
   }, [])
 

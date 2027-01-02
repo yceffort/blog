@@ -47,16 +47,6 @@ export function useDrawing(isDrawingMode: boolean, activeIndex: number) {
     setTextPos(null)
   }
 
-  // 슬라이드 이동 시 드로잉 클리어
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      return
-    }
-    const ctx = canvas.getContext('2d')
-    ctx?.clearRect(0, 0, canvas.width, canvas.height)
-  }, [activeIndex])
-
   // 지정한 위치에 텍스트를 캔버스로 굽는다
   const drawText = useCallback(
     (pos: {x: number; y: number}, value: string) => {
