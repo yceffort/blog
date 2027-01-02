@@ -1,8 +1,11 @@
+import {stylexRules} from '@yceffort/shared/scripts/stylex'
 import type {NextConfig} from 'next'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  turbopack: {rules: stylexRules},
   cacheComponents: true,
+  partialPrefetching: false,
   outputFileTracingIncludes: {
     '/api/og': ['../../packages/shared/src/og/fonts/*.otf'],
     '/og/home.png': ['../../packages/shared/src/og/fonts/*.otf'],

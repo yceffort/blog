@@ -3,8 +3,8 @@ import {readFile} from 'node:fs/promises'
 import {dirname, resolve} from 'node:path'
 
 import {chromium} from '@playwright/test'
-import stylexPostcss from '@stylexjs/postcss-plugin'
-import postcss from 'postcss'
+import stylexPostcss from '@stylexswc/postcss-plugin'
+import postcss, {parse} from 'postcss'
 
 import config from '../postcss.config.js'
 
@@ -15,7 +15,7 @@ const fixture = await readFile(
 )
 
 async function inlineImports(filename) {
-  const root = postcss.parse(await readFile(filename, 'utf8'))
+  const root = parse(await readFile(filename, 'utf8'))
   const imports = root.nodes.filter(
     (node) => node.type === 'atrule' && node.name === 'import',
   )
@@ -36,7 +36,10 @@ sheet.append(
   (await inlineImports(resolve(blogRoot, 'src/styles/reading.css'))).nodes,
 )
 const styles = await postcss([
-  stylexPostcss({...config.plugins['@stylexjs/postcss-plugin'], cwd: blogRoot}),
+  stylexPostcss({
+    ...config.plugins['@stylexswc/postcss-plugin'],
+    cwd: blogRoot,
+  }),
 ]).process(sheet, {from: entry})
 // 1bdfe859 이전에는 Prism 토큰 색이 .styles.ts 에 있어 cases.json 이 대조했다.
 // CSS 로 옮기면서 그 케이스가 갈 곳을 잃었으므로 여기서 같은 대조를 이어받는다.
@@ -124,11 +127,12 @@ try {
       )
       for (const [index, [kind]] of tokens.entries()) {
         const actual = await page.evaluate((i) => {
-          const pick = (id) => {
-            const css = getComputedStyle(document.getElementById(id))
-            return [css.color, css.fontStyle]
+          const token = getComputedStyle(document.getElementById(`t${i}`))
+          const reference = getComputedStyle(document.getElementById(`r${i}`))
+          return {
+            token: [token.color, token.fontStyle],
+            reference: [reference.color, reference.fontStyle],
           }
-          return {token: pick(`t${i}`), reference: pick(`r${i}`)}
         }, index)
         assert.deepEqual(
           actual.token,

@@ -3,6 +3,7 @@ import {utimes} from 'node:fs/promises'
 import {dirname, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
+import {stylexRules} from '@yceffort/shared/scripts/stylex'
 import frontMatter from 'front-matter'
 import {sync as globSync} from 'glob'
 import type {NextConfig} from 'next'
@@ -72,7 +73,9 @@ const config: NextConfig = {
     ? {distDir: '.next/coldpath', productionBrowserSourceMaps: true}
     : {}),
   reactStrictMode: true,
+  turbopack: {rules: stylexRules},
   cacheComponents: true,
+  partialPrefetching: false,
   env: {
     PUBLISHED_POSTS: JSON.stringify(getPublishedPostSlugs()),
   },

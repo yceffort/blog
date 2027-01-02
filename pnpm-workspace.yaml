@@ -5,34 +5,34 @@ packages:
 
 catalog:
   '@anthropic-ai/sdk': ^0.120.0
-  '@babel/core': ^7.29.7
   '@playwright/test': 1.64.1
-  '@stylexjs/babel-plugin': ^0.19.1
-  '@stylexjs/postcss-plugin': ^0.19.0
-  '@stylexjs/stylex': ^0.19.0
-  '@types/node': ^26.6.6
-  '@types/react': ^19.2.18
-  '@types/react-dom': ^19.2.4
+  '@stylexjs/stylex': ^0.19.2
+  '@stylexswc/postcss-plugin': 0.20.3
+  '@stylexswc/turbopack-plugin': 0.20.3
+  '@types/node': ^26.6.12
+  '@types/react': ^19.3.4
+  '@types/react-dom': ^19.3.0
   date-fns: ^4.4.0
   front-matter: ^4.0.2
   github-slugger: 2.0.0
   isbot: ^5.2.2
   mermaid: ^12.4.1
-  next: ^16.4.5
+  next: ^16.5.3
   next-themes: ^0.4.6
-  postcss: ^8.5.26
-  react: ^19.2.8
-  react-dom: ^19.2.8
+  postcss: ^8.5.35
+  react: ^19.3.1
+  react-dom: ^19.3.1
   remark-cjk-friendly: ^2.3.3
   remark-gfm: ^4.0.1
   remark-parse: 11.0.0
-  sharp: ^0.35.5
-  typescript: ^7.0.2
+  sharp: ^0.35.6
+  typescript: ^7.1.2
   undraw-svg: 2.0.0
   unified: ^11.0.5
 
 allowBuilds:
   '@parcel/watcher': false
+  '@swc/core': false
   esbuild: false
   lefthook: true
   protobufjs: false

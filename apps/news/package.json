@@ -28,9 +28,8 @@
     "unified": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "catalog:",
-    "@stylexjs/babel-plugin": "catalog:",
-    "@stylexjs/postcss-plugin": "catalog:",
+    "@stylexswc/postcss-plugin": "catalog:",
+    "@stylexswc/turbopack-plugin": "catalog:",
     "@types/hast": "^3.0.5",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

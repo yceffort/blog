@@ -32,10 +32,9 @@
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "catalog:",
-    "@babel/core": "catalog:",
     "@playwright/test": "catalog:",
-    "@stylexjs/babel-plugin": "catalog:",
-    "@stylexjs/postcss-plugin": "catalog:",
+    "@stylexswc/postcss-plugin": "catalog:",
+    "@stylexswc/turbopack-plugin": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

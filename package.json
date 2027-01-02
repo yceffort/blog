@@ -29,8 +29,8 @@
     "@yceffort/rust-markdownlint": "^0.1.3",
     "lefthook": "^2.2.2",
     "oxfmt": "^0.73.0",
-    "oxlint": "^1.82.0",
-    "oxlint-tsgolint": "^7.0.2004",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "catalog:",
     "web-push": "^4.0.0"
   },
