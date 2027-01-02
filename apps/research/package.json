@@ -6,9 +6,11 @@
   "type": "module",
   "scripts": {
     "build": "next build && node scripts/generate-offline-runtime.mjs",
+    "deck": "node scripts/deck.mjs",
     "dev": "next dev --turbopack --port 3001",
     "preview:offline": "pnpm build && next start --port 3002",
     "start": "next start",
+    "test:deck": "node --test tests/frontend-slides.test.mjs",
     "test:offline": "playwright test"
   },
   "dependencies": {
@@ -20,6 +22,7 @@
     "mermaid": "catalog:",
     "next": "catalog:",
     "next-themes": "catalog:",
+    "parse5": "7.3.0",
     "postcss": "catalog:",
     "postcss-import-url": "^7.2.0",
     "qrcode.react": "^4.2.0",

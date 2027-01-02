@@ -340,11 +340,20 @@ export function MarpSlides({
         return
       }
 
+      if (e.metaKey || e.ctrlKey || e.altKey || isInteractiveEvent(e)) return
+
       switch (e.key) {
+        case 'ArrowUp':
+        case 'PageUp':
         case 'ArrowLeft':
+          e.preventDefault()
           swiperRef.current?.slidePrev()
           break
+        case ' ':
+        case 'ArrowDown':
+        case 'PageDown':
         case 'ArrowRight':
+          e.preventDefault()
           swiperRef.current?.slideNext()
           break
         case 'Home':
@@ -375,9 +384,11 @@ export function MarpSlides({
     if (!multiple || isOverlayOpen || wheelTimeoutRef.current) {
       return
     }
-    if (e.deltaY > 0) {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+    if (e.ctrlKey || !delta) return
+    if (delta > 0) {
       swiperRef.current?.slideNext()
-    } else if (e.deltaY < 0) {
+    } else {
       swiperRef.current?.slidePrev()
     }
     wheelTimeoutRef.current = setTimeout(() => {

@@ -101,7 +101,9 @@ async function navigate(request) {
         '오프라인 자료가 없습니다. 연결 후 자료를 저장해 주세요.',
         {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}},
       )
-    const match = url.pathname.match(/^\/slides\/([^/]+)(\/presenter)?\/?$/)
+    const match = url.pathname.match(
+      /^\/(?:slides|decks)\/([^/]+)(\/presenter)?\/?$/,
+    )
     const target = new URL(
       match ? `/offline/${match[1]}${match[2] ?? ''}` : '/offline',
       url,

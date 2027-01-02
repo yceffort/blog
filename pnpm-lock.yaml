@@ -475,6 +475,9 @@ importers:
       next-themes:
         specifier: 'catalog:'
         version: 0.4.6(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      parse5:
+        specifier: 7.3.0
+        version: 7.3.0
       postcss:
         specifier: 'catalog:'
         version: 8.5.30

@@ -36,7 +36,7 @@ const HOST_CSS = `
     width: 100%;
     height: 100%;
   }
-  section {
+  :where([data-marpit-svg]:not([data-frontend-slide])) section {
     padding: var(--marp-slide-padding, 30px 40px) !important;
   }
   /* 터치 기기의 롱프레스는 컨텍스트 메뉴용이다. 텍스트 선택과 iOS 콜아웃이 겹치지 않게 막는다 */

@@ -3,8 +3,7 @@ import {cacheLife, cacheTag} from 'next/cache'
 import Hero from '@/components/Hero'
 import LayoutWrapper from '@/components/LayoutWrapper'
 import {SlideListWithFilter, type Slide} from '@/components/SlideListWithFilter'
-import {generateRenderedMarp} from '@/lib/marp'
-import {getAllSlides} from '@/lib/slidesIndex'
+import {getAllSlides, renderEntry} from '@/lib/slidesIndex'
 
 interface HomeSlidesData {
   slides: Slide[]
@@ -24,11 +23,11 @@ async function getHomeSlides(): Promise<HomeSlidesData> {
   const isDev = process.env.NODE_ENV !== 'production'
   const slides = await Promise.all(
     getAllSlides()
-      .filter((slide) => isDev || slide.published)
+      .filter((slide) => isDev || (slide.published && !slide.unlisted))
       // featured 덱을 맨 앞에 둔다. toSorted는 안정 정렬이라 나머지는 getAllSlides의 날짜순이 유지된다
       .toSorted((a, b) => Number(b.featured) - Number(a.featured))
       .map(async (slide): Promise<Slide> => {
-        const {html, css, fonts} = await generateRenderedMarp(slide.markdown)
+        const {html, css, fonts} = await renderEntry(slide)
 
         let cssIndex = cssIndexMap.get(css)
         if (cssIndex === undefined) {

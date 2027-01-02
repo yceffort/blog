@@ -1,8 +1,7 @@
 import {createHash} from 'node:crypto'
 
-import {generateRenderedMarp} from '@/lib/marp'
 import type {OfflineDeck} from '@/lib/offline/types'
-import {getSlideBySlug} from '@/lib/slidesIndex'
+import {getSlideBySlug, renderEntry} from '@/lib/slidesIndex'
 
 export async function GET(
   request: Request,
@@ -17,7 +16,7 @@ export async function GET(
   if (!entry) {
     return new Response('Not Found', {status: 404})
   }
-  const {html, css, fonts, notes} = await generateRenderedMarp(entry.markdown)
+  const {html, css, fonts, notes} = await renderEntry(entry)
   const deck: OfflineDeck = {
     schemaVersion: 1,
     slug,

@@ -24,7 +24,10 @@ export async function generateMetadata(props: {
   return {
     title: data.title,
     description: data.description,
-    robots: data.published ? undefined : {index: false, follow: false},
+    robots:
+      data.published && !data.unlisted
+        ? undefined
+        : {index: false, follow: false},
     alternates: {
       canonical: `${SiteConfig.url}/slides/${params.slug}`,
       types: {

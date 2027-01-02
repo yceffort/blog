@@ -33,8 +33,8 @@ export const SHORTCUT_GROUPS: {
   {
     title: '네비게이션',
     items: [
-      {keys: ['←'], desc: '이전 슬라이드'},
-      {keys: ['→'], desc: '다음 슬라이드'},
+      {keys: ['←', '↑', 'PageUp'], desc: '이전 슬라이드'},
+      {keys: ['→', '↓', 'PageDown', 'Space'], desc: '다음 슬라이드'},
       {keys: ['Home'], desc: '첫 슬라이드'},
       {keys: ['End'], desc: '마지막 슬라이드'},
     ],

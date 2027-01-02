@@ -8,6 +8,7 @@ import {cache} from 'react'
 import {isTransitionType} from '@/components/MarpSlides.constants'
 import type {TransitionType} from '@/components/MarpSlides.constants'
 
+import {readFrontendSlides} from './frontendSlides'
 import {generateRenderedMarp} from './marp'
 
 export interface SlideIndexEntry {
@@ -21,6 +22,8 @@ export interface SlideIndexEntry {
   post?: string
   transition?: TransitionType
   markdown: string
+  unlisted?: boolean
+  rendered?: Awaited<ReturnType<typeof generateRenderedMarp>>
 }
 
 const RESEARCH_DIR = path.join(process.cwd(), 'research')
@@ -55,24 +58,36 @@ function toEntry(slug: string, markdown: string): SlideIndexEntry {
   }
 }
 
+function readEntry(slug: string): SlideIndexEntry | null {
+  if (!/^[a-zA-Z0-9_-]+$/.test(slug)) return null
+  const md = path.join(RESEARCH_DIR, `${slug}.md`)
+  if (fs.existsSync(path.join(RESEARCH_DIR, `${slug}.html`))) {
+    return {slug, ...readFrontendSlides(slug)}
+  }
+  return fs.existsSync(md) ? toEntry(slug, fs.readFileSync(md, 'utf-8')) : null
+}
+
+export function renderEntry({
+  rendered,
+  markdown,
+}: Pick<SlideIndexEntry, 'markdown' | 'rendered'>) {
+  return rendered ?? generateRenderedMarp(markdown)
+}
+
 export const getAllSlides = cache(
   function getAllSlidesImpl(): SlideIndexEntry[] {
     return fs
       .readdirSync(RESEARCH_DIR)
-      .filter((f) => f.endsWith('.md'))
-      .map((file) =>
-        toEntry(
-          file.replace(/\.md$/, ''),
-          fs.readFileSync(path.join(RESEARCH_DIR, file), 'utf-8'),
-        ),
-      )
+      .filter((f) => /\.(md|html)$/.test(f))
+      .map((file) => readEntry(path.parse(file).name))
+      .filter((entry): entry is SlideIndexEntry => entry !== null)
       .toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
   },
 )
 
 // 목록, 피드, 사이트맵, llms에 싣는 덱
 export function getPublishedSlides() {
-  return getAllSlides().filter((slide) => slide.published)
+  return getAllSlides().filter((slide) => slide.published && !slide.unlisted)
 }
 
 // published: false 덱은 프로덕션에서 직접 접근(뷰어, 발표자, raw, offline)도 막는다. dev에서는 초안 확인용으로 연다
@@ -83,12 +98,8 @@ function isAccessible(slide: SlideIndexEntry) {
 export const getSlideBySlug = cache(function getSlideBySlugImpl(
   slug: string,
 ): SlideIndexEntry | null {
-  const filePath = path.join(RESEARCH_DIR, `${slug}.md`)
-  if (!fs.existsSync(filePath)) {
-    return null
-  }
-  const entry = toEntry(slug, fs.readFileSync(filePath, 'utf-8'))
-  return isAccessible(entry) ? entry : null
+  const entry = readEntry(slug)
+  return entry && isAccessible(entry) ? entry : null
 })
 
 export function getSlideStaticParams() {
@@ -120,10 +131,10 @@ export async function getRenderedSlide(slug: string) {
   if (!entry) {
     return null
   }
-  const {markdown, ...meta} = entry
+  const {markdown, rendered, ...meta} = entry
   return {
     ...meta,
-    ...(await generateRenderedMarp(markdown)),
+    ...(await renderEntry({markdown, rendered})),
     thumbnail: resolveThumbnail(slug),
   }
 }
